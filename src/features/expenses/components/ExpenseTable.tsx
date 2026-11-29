@@ -9,6 +9,7 @@ interface ExpenseTableProps {
   expenses: ExpenseResponse[]
   isLoading: boolean
   currentPage: number
+  pageSize?: number
   totalPages: number
   totalElements: number
   onPageChange: (newPage: number) => void
@@ -20,6 +21,7 @@ export function ExpenseTable({
   expenses,
   isLoading,
   currentPage,
+  pageSize = 10,
   totalPages,
   totalElements,
   onPageChange,
@@ -83,7 +85,7 @@ export function ExpenseTable({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-surface/40 border-b border-border text-text font-semibold">
-                <th className="py-3.5 px-4 w-16 text-center">Mã</th>
+                <th className="py-3.5 px-4 w-16 text-center">STT</th>
                 <th className="py-3.5 px-4 min-w-[180px]">Khoản chi / Mục đích</th>
                 <th className="py-3.5 px-4 w-32 text-right">Số tiền</th>
                 <th className="py-3.5 px-4 w-28 text-center">Ngày chi</th>
@@ -94,7 +96,7 @@ export function ExpenseTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {expenses.map((item) => {
+              {expenses.map((item, index) => {
                 const isCancelled = item.status === 'CANCELLED'
 
                 return (
@@ -102,9 +104,9 @@ export function ExpenseTable({
                     key={item.id}
                     className="hover:bg-surface/20 transition-colors"
                   >
-                    {/* ID */}
+                    {/* STT */}
                     <td className="py-3.5 px-4 text-center font-mono font-medium text-muted">
-                      #{item.id}
+                      {currentPage * pageSize + index + 1}
                     </td>
 
                     {/* Name */}

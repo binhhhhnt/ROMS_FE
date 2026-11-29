@@ -176,7 +176,7 @@ export function StockMovementsPage() {
           <table className="w-full min-w-[780px] text-left text-sm">
             <thead className="bg-surface/60 border-b border-border text-xs uppercase text-primary font-semibold tracking-wider">
               <tr>
-                <th className="py-3 px-4 w-16">Mã</th>
+                <th className="py-3 px-4 w-16">STT</th>
                 <th className="py-3 px-4 w-44">Thời gian</th>
                 <th className="py-3 px-4">Nguyên liệu</th>
                 <th className="py-3 px-4 w-40">Loại giao dịch</th>
@@ -205,15 +205,15 @@ export function StockMovementsPage() {
                   </td>
                 </tr>
               ) : (
-                pageData.content.map((item) => {
+                pageData.content.map((item, index) => {
                   const isPositive = item.quantityChange > 0
                   const isNegative = item.quantityChange < 0
 
                   return (
                     <tr key={item.id} className="hover:bg-surface/20 transition-colors">
-                      {/* ID */}
+                      {/* STT */}
                       <td className="py-3.5 px-4 font-mono text-xs text-muted">
-                        #{item.id}
+                        {page * PAGE_SIZE + index + 1}
                       </td>
 
                       {/* Occurred At */}

@@ -209,20 +209,9 @@ export function IngredientsPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="text-text hover:bg-surface/50"
-            title="Làm mới dữ liệu"
-          >
-            <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
             disabled={isDownloadingTemplate}
             onClick={handleDownloadTemplate}
-            className="gap-1.5 text-xs font-semibold"
+            className="gap-1.5 text-xs font-semibold h-9"
           >
             <FileCheck className="h-3.5 w-3.5 text-accent" />
             {isDownloadingTemplate ? 'Đang tải...' : 'Tải file mẫu'}
@@ -233,7 +222,7 @@ export function IngredientsPage() {
             size="sm"
             disabled={isExportingExcel}
             onClick={handleExportExcel}
-            className="gap-1.5 text-xs font-semibold"
+            className="gap-1.5 text-xs font-semibold h-9"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-primary" />
             {isExportingExcel ? 'Đang xuất...' : 'Xuất Excel'}
@@ -244,21 +233,33 @@ export function IngredientsPage() {
               variant="outline"
               size="sm"
               onClick={() => setIsImportModalOpen(true)}
-              className="gap-1.5 text-xs font-semibold"
+              className="gap-1.5 text-xs font-semibold h-9"
             >
               <Upload className="h-3.5 w-3.5 text-status-ready" />
               Nhập Excel
             </Button>
           )}
 
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="gap-1.5 text-xs font-semibold h-9"
+            title="Làm mới dữ liệu"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+            Làm mới
+          </Button>
+
           {canModify && (
             <Button
               variant="primary"
-              size="md"
+              size="sm"
               onClick={handleOpenCreate}
-              className="shadow-sm font-semibold text-xs md:text-sm"
+              className="gap-1.5 text-xs font-semibold h-9 shadow-xs"
             >
-              <Plus className="w-4 h-4 mr-1.5" />
+              <Plus className="h-4 w-4" />
               Thêm nguyên liệu
             </Button>
           )}

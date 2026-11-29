@@ -253,7 +253,7 @@ export function PurchasesPage() {
           <table className="w-full min-w-[740px] text-xs">
             <thead className="bg-surface/60 border-b border-border text-muted font-medium">
               <tr>
-                <th className="px-4 py-3 text-left w-20 whitespace-nowrap">Mã phiếu</th>
+                <th className="px-4 py-3 text-left w-20 whitespace-nowrap">STT</th>
                 <th className="px-4 py-3 text-left whitespace-nowrap">Ngày nhập kho</th>
                 <th className="px-4 py-3 text-left whitespace-nowrap">Người tạo</th>
                 <th className="px-4 py-3 text-left">Ghi chú</th>
@@ -294,14 +294,14 @@ export function PurchasesPage() {
                   </td>
                 </tr>
               ) : (
-                purchases.map((purchase) => (
+                purchases.map((purchase, index) => (
                   <tr
                     key={purchase.id}
                     className="hover:bg-muted-bg/40 transition-colors cursor-pointer"
                     onClick={() => navigate(`/inventory/purchases/${purchase.id}`)}
                   >
                     <td className="px-4 py-3 font-mono font-semibold text-primary whitespace-nowrap">
-                      #{purchase.id}
+                      {page * pageSize + index + 1}
                     </td>
 
                     <td className="px-4 py-3 font-medium text-text tabular-nums whitespace-nowrap">

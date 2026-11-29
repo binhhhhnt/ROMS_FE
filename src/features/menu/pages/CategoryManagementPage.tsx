@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Download, FileDown, FolderOpen, Pencil, Plus, RefreshCw, Upload } from 'lucide-react'
+import { FileCheck, FileSpreadsheet, FolderOpen, Pencil, Plus, RefreshCw, Search, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/app/store/authStore'
 import { Button } from '@/shared/components/ui/button'
@@ -20,7 +20,23 @@ export function CategoryManagementPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const rawPage = Number(searchParams.get('page') ?? 0)
   const page = Number.isSafeInteger(rawPage) && rawPage >= 0 && rawPage < 2147483647 ? rawPage : 0
-  const query = useCategories(userId, page, PAGE_SIZE)
+  const [searchInput, setSearchInput] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchInput.trim())
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [searchInput])
+
+  const isActiveFilter = statusFilter === 'all' ? undefined : statusFilter === 'active'
+  const hasFilters = Boolean(debouncedSearch) || statusFilter !== 'all'
+  const query = useCategories(userId, page, PAGE_SIZE, {
+    search: debouncedSearch || undefined,
+    isActive: isActiveFilter,
+  })
   const saveCategory = useSaveCategory()
   const [editor, setEditor] = useState<CategoryResponse | 'create' | null>(null)
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
@@ -93,22 +109,102 @@ export function CategoryManagementPage() {
           <h1 id="categories-title" className="text-2xl font-bold text-primary">Danh mục món</h1>
           <p className="mt-2 text-sm text-muted">Tổ chức nhóm món và thứ tự hiển thị trên thực đơn.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching}>
-            <RefreshCw aria-hidden="true" className={`h-4 w-4 ${query.isFetching ? 'animate-spin' : ''}`} />Làm mới
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleDownloadTemplate}
+            disabled={isDownloadingTemplate}
+            className="gap-1.5 text-xs font-semibold h-9"
+          >
+            <FileCheck aria-hidden="true" className="h-3.5 w-3.5 text-accent" />
+            {isDownloadingTemplate ? 'Đang tải...' : 'Tải file mẫu'}
           </Button>
-          <Button variant="outline" onClick={handleDownloadTemplate} disabled={isDownloadingTemplate} className="gap-1.5">
-            <Download aria-hidden="true" className="h-4 w-4" />{isDownloadingTemplate ? 'Đang tải...' : 'Tải file mẫu'}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportExcel}
+            disabled={isExportingExcel}
+            className="gap-1.5 text-xs font-semibold h-9"
+          >
+            <FileSpreadsheet aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+            {isExportingExcel ? 'Đang xuất...' : 'Xuất Excel'}
           </Button>
-          <Button variant="outline" onClick={handleExportExcel} disabled={isExportingExcel} className="gap-1.5">
-            <FileDown aria-hidden="true" className="h-4 w-4" />{isExportingExcel ? 'Đang xuất...' : 'Xuất file Excel'}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsImportModalOpen(true)}
+            className="gap-1.5 text-xs font-semibold h-9"
+          >
+            <Upload aria-hidden="true" className="h-3.5 w-3.5 text-status-ready" />
+            Nhập Excel
           </Button>
-          <Button variant="outline" onClick={() => setIsImportModalOpen(true)} className="gap-1.5">
-            <Upload aria-hidden="true" className="h-4 w-4" />Nhập file Excel
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void query.refetch()}
+            disabled={query.isFetching}
+            className="gap-1.5 text-xs font-semibold h-9"
+          >
+            <RefreshCw aria-hidden="true" className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />
+            Làm mới
           </Button>
-          <Button onClick={() => setEditor('create')}><Plus aria-hidden="true" className="h-4 w-4" />Thêm danh mục</Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setEditor('create')}
+            className="gap-1.5 text-xs font-semibold h-9 shadow-xs"
+          >
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Thêm danh mục
+          </Button>
         </div>
       </header>
+
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3.5">
+        <div className="relative flex-1 min-w-56">
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(e) => {
+              setSearchInput(e.target.value)
+              if (page !== 0) changePage(0)
+            }}
+            placeholder="Tìm theo tên danh mục hoặc mô tả..."
+            aria-label="Tìm kiếm danh mục"
+            className="w-full rounded-md border border-border bg-card py-2 pl-9 pr-3 text-sm text-text placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')
+            if (page !== 0) changePage(0)
+          }}
+          aria-label="Lọc theo trạng thái phục vụ"
+          className="rounded-md border border-border bg-card px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">Đang phục vụ</option>
+          <option value="inactive">Tạm ngưng</option>
+        </select>
+        {hasFilters && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setSearchInput('')
+              setDebouncedSearch('')
+              setStatusFilter('all')
+              if (page !== 0) changePage(0)
+            }}
+          >
+            Xóa bộ lọc
+          </Button>
+        )}
+      </div>
 
       <div className="overflow-hidden rounded-lg border border-border bg-card" aria-busy={query.isFetching}>
         <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-5 py-3.5">
@@ -125,9 +221,37 @@ export function CategoryManagementPage() {
         ) : data?.content.length === 0 ? (
           <div className="flex flex-col items-center gap-3 p-12 text-center">
             <FolderOpen aria-hidden="true" className="h-10 w-10 text-accent" />
-            <h3 className="font-semibold">{page > 0 ? 'Trang này không có danh mục' : 'Chưa có danh mục món'}</h3>
-            <p className="text-sm text-muted">{page > 0 ? 'Quay về trang đầu để xem danh sách hiện tại.' : 'Tạo danh mục đầu tiên để sắp xếp thực đơn nhà hàng.'}</p>
-            <Button variant="outline" onClick={() => page > 0 ? changePage(0) : setEditor('create')}>{page > 0 ? 'Về trang đầu' : 'Thêm danh mục'}</Button>
+            <h3 className="font-semibold">
+              {hasFilters
+                ? 'Không có danh mục phù hợp'
+                : page > 0
+                  ? 'Trang này không có danh mục'
+                  : 'Chưa có danh mục món'}
+            </h3>
+            <p className="text-sm text-muted">
+              {hasFilters
+                ? 'Thử đổi từ khóa tìm kiếm hoặc bộ lọc trạng thái.'
+                : page > 0
+                  ? 'Quay về trang đầu để xem danh sách hiện tại.'
+                  : 'Tạo danh mục đầu tiên để sắp xếp thực đơn nhà hàng.'}
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (hasFilters) {
+                  setSearchInput('')
+                  setDebouncedSearch('')
+                  setStatusFilter('all')
+                  if (page !== 0) changePage(0)
+                } else if (page > 0) {
+                  changePage(0)
+                } else {
+                  setEditor('create')
+                }
+              }}
+            >
+              {hasFilters ? 'Xóa bộ lọc' : page > 0 ? 'Về trang đầu' : 'Thêm danh mục'}
+            </Button>
           </div>
         ) : (
           <div className="overflow-x-auto">

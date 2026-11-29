@@ -13,10 +13,18 @@ export const categoryApi = {
   async remove(id: number) {
     await apiClient.delete(`/api/categories/${id}`)
   },
-  async list(page: number, size: number, signal?: AbortSignal) {
+  async list(
+    page: number,
+    size: number,
+    signal?: AbortSignal,
+    filters?: { search?: string; isActive?: boolean },
+  ) {
+    const params: Record<string, unknown> = { page, size, sort: 'displayOrder,asc' }
+    if (filters?.search?.trim()) params.search = filters.search.trim()
+    if (filters?.isActive !== undefined) params.isActive = filters.isActive
     const response = await apiClient.get<ApiResponse<PageResponse<CategoryResponse>>>(
       '/api/categories',
-      { params: { page, size, sort: 'displayOrder,asc' }, signal },
+      { params, signal },
     )
     return response.data.data
   },
