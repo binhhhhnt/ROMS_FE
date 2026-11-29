@@ -79,6 +79,7 @@ export function QrLayout() {
 
     const unsubMenu = subscribeQrTopic(qrToken, '/topic/menu', () => {
       void queryClient.invalidateQueries({ queryKey: ['qrMenu', qrToken] })
+      void queryClient.invalidateQueries({ queryKey: ['qrCategories', qrToken] })
     })
 
     return () => {

@@ -25,6 +25,7 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [fileName, setFileName] = useState('')
   const [error, setError] = useState('')
+  const [serverErrors, setServerErrors] = useState<string[]>([])
   const [isReading, setIsReading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
@@ -82,6 +83,7 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
     if (!selectedFile) return
 
     setError('')
+    setServerErrors([])
     setRows([])
     setSelected(new Set())
     setFileName('')
@@ -113,6 +115,7 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
 
   const toggleRow = (rowNumber: number) => {
     setError('')
+    setServerErrors([])
     setSelected((current) => {
       const next = new Set(current)
       if (next.has(rowNumber)) next.delete(rowNumber)
@@ -154,17 +157,22 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
     submitLock.current = true
     setIsSubmitting(true)
     setError('')
+    setServerErrors([])
     try {
       const result = await menuApi.importExcel(file)
+      const successCount = result.insertedCount + result.updatedCount
       if (result.errorCount === 0) {
-        toast.success(`Đã nhập thành công ${result.insertedCount + result.updatedCount} món ăn!`)
-      } else {
-        toast.warning(
-          `Hoàn tất nhập: ${result.insertedCount + result.updatedCount} món thành công, ${result.errorCount} lỗi.`
-        )
+        toast.success(`Đã nhập thành công ${successCount} món ăn!`)
+        onSuccess()
+        onClose()
+        return
       }
-      onSuccess()
-      onClose()
+      if (successCount > 0) {
+        onSuccess()
+      }
+      toast.warning(`Hoàn tất nhập: ${successCount} món thành công, ${result.errorCount} lỗi.`)
+      setError(`Có ${result.errorCount} dòng bị lỗi khi nhập trên máy chủ${successCount > 0 ? ` (${successCount} món hợp lệ đã được lưu)` : ''}:`)
+      setServerErrors(result.errors ?? [])
     } catch (err) {
       setError(`${getApiErrorMessage(err)} Vui lòng kiểm tra lại danh sách trước khi xác nhận.`)
     } finally {
@@ -249,9 +257,18 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
 
           {/* Status Message / Error Banner */}
           {error && (
-            <div className="flex items-center gap-2 rounded-xl bg-status-cancelled/10 border border-status-cancelled/30 p-3.5 text-sm text-status-cancelled">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
+            <div className="flex flex-col gap-2 rounded-xl bg-status-cancelled/10 border border-status-cancelled/30 p-3.5 text-sm text-status-cancelled">
+              <div className="flex items-center gap-2 font-medium">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+              {serverErrors.length > 0 && (
+                <ul className="max-h-40 list-disc space-y-1 overflow-y-auto pl-6 text-xs">
+                  {serverErrors.map((msg, idx) => (
+                    <li key={idx}>{msg}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 

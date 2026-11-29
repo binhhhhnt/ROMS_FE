@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import {
   History,
   Filter,
@@ -23,7 +24,7 @@ export function StockMovementsPage() {
   const [selectedMovementType, setSelectedMovementType] = useState<StockMovementType | undefined>(undefined)
 
   // Fetch ingredients for filter dropdown
-  const { data: ingredientsData } = useQuery({
+  const { data: ingredientsData, refetch: refetchIngredients } = useQuery({
     queryKey: ['ingredients-for-filter'],
     queryFn: () => ingredientApi.getIngredients({ size: 100 }),
     staleTime: 5 * 60 * 1000,
@@ -97,7 +98,7 @@ export function StockMovementsPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => refetch()}
+            onClick={() => void Promise.all([refetch(), refetchIngredients()])}
             disabled={isFetching}
             className="text-text hover:bg-surface/50"
             title="Làm mới dữ liệu"
@@ -286,7 +287,10 @@ export function StockMovementsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((prev) => Math.max(0, prev - 1))}
+                onClick={() => {
+                  setPage((prev) => Math.max(0, prev - 1))
+                  scrollPageToTop()
+                }}
                 disabled={pageData.page === 0}
                 className="h-8 px-2"
               >
@@ -296,7 +300,10 @@ export function StockMovementsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((prev) => Math.min(pageData.totalPages - 1, prev + 1))}
+                onClick={() => {
+                  setPage((prev) => Math.min(pageData.totalPages - 1, prev + 1))
+                  scrollPageToTop()
+                }}
                 disabled={pageData.page >= pageData.totalPages - 1}
                 className="h-8 px-2"
               >

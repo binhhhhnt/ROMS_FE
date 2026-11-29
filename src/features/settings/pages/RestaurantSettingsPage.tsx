@@ -66,7 +66,7 @@ export function RestaurantSettingsPage() {
     queryFn: () => settingsApi.getAvailablePrinters(),
   })
 
-  const { data: printAgentStatus } = useQuery({
+  const { data: printAgentStatus, refetch: refetchPrintAgentStatus } = useQuery({
     queryKey: ['print-agent-status'],
     queryFn: () => settingsApi.getPrintAgentStatus(),
     refetchInterval: 15000,
@@ -217,6 +217,7 @@ export function RestaurantSettingsPage() {
             onClick={() => {
               refetchSettings()
               refetchPrinters()
+              refetchPrintAgentStatus()
               refetchTaxCategories()
             }}
             className="h-9 px-2.5"

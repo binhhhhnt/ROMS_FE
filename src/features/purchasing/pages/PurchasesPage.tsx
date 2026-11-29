@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import { purchaseApi } from '@/features/purchasing/api/purchaseApi'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -365,7 +366,10 @@ export function PurchasesPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                onClick={() => {
+                  setPage((p) => Math.max(0, p - 1))
+                  scrollPageToTop()
+                }}
                 disabled={page === 0}
                 className="h-8 px-2.5 text-xs"
               >
@@ -375,7 +379,10 @@ export function PurchasesPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages - 1, p + 1))
+                  scrollPageToTop()
+                }}
                 disabled={page >= totalPages - 1}
                 className="h-8 px-2.5 text-xs"
               >

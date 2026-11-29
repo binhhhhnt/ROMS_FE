@@ -1,11 +1,13 @@
 import axios from 'axios'
 import { apiClient } from '@/shared/lib/axios'
+import { ERROR_CODE_MESSAGES, getApiErrorCode } from '@/shared/lib/errorMessages'
 import type { ApiResponse, PageResponse } from '@/shared/types/api.types'
 import type {
   CategoryResponse,
   CategoryWriteRequest,
   CategoryFilterParams,
 } from '../types/category.types'
+import type { ExcelImportResult } from '../types/menu.types'
 
 export const categoryApi = {
   async remove(id: number) {
@@ -64,9 +66,40 @@ export const categoryApi = {
     }
     return this.update(category.id, updatedData)
   },
+
+  async downloadTemplate(): Promise<Blob> {
+    const res = await apiClient.get('/api/categories/excel/template', {
+      responseType: 'blob',
+    })
+    return res.data
+  },
+
+  async exportExcel(): Promise<Blob> {
+    const res = await apiClient.get('/api/categories/excel/export', {
+      responseType: 'blob',
+    })
+    return res.data
+  },
+
+  async importExcel(file: File): Promise<ExcelImportResult> {
+    const body = new FormData()
+    body.append('file', file)
+    const res = await apiClient.post<ApiResponse<ExcelImportResult>>(
+      '/api/categories/excel/import',
+      body,
+      {
+        headers: { 'Content-Type': undefined },
+      }
+    )
+    return res.data.data
+  },
 }
 
 export function getCategoryErrorMessage(error: unknown): string {
+  const code = getApiErrorCode(error)
+  if (code && ERROR_CODE_MESSAGES[code]) {
+    return ERROR_CODE_MESSAGES[code]
+  }
   if (axios.isAxiosError(error)) {
     switch (error.response?.status) {
       case 400: return 'Thông tin danh mục chưa hợp lệ. Vui lòng kiểm tra lại các trường.'

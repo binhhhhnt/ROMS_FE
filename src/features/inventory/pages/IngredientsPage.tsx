@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import {
   Boxes,
   Plus,
@@ -524,7 +525,10 @@ export function IngredientsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((prev) => Math.max(0, prev - 1))}
+                onClick={() => {
+                  setPage((prev) => Math.max(0, prev - 1))
+                  scrollPageToTop()
+                }}
                 disabled={pageData.page === 0}
                 className="h-8 px-2"
               >
@@ -534,7 +538,10 @@ export function IngredientsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((prev) => Math.min(pageData.totalPages - 1, prev + 1))}
+                onClick={() => {
+                  setPage((prev) => Math.min(pageData.totalPages - 1, prev + 1))
+                  scrollPageToTop()
+                }}
                 disabled={pageData.page >= pageData.totalPages - 1}
                 className="h-8 px-2"
               >

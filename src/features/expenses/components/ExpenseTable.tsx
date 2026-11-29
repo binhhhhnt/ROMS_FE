@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Edit2, Ban, Info, Receipt, ChevronLeft, ChevronRight, User, Calendar, AlertCircle } from 'lucide-react'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import type { ExpenseResponse } from '@/features/expenses/types/expense.types'
 
 interface ExpenseTableProps {
@@ -205,7 +206,10 @@ export function ExpenseTable({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => onPageChange(currentPage - 1)}
+              onClick={() => {
+                onPageChange(currentPage - 1)
+                scrollPageToTop()
+              }}
               disabled={currentPage <= 0}
               className="h-8 px-2.5 text-xs"
             >
@@ -216,7 +220,10 @@ export function ExpenseTable({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => onPageChange(currentPage + 1)}
+              onClick={() => {
+                onPageChange(currentPage + 1)
+                scrollPageToTop()
+              }}
               disabled={currentPage >= totalPages - 1}
               className="h-8 px-2.5 text-xs"
             >

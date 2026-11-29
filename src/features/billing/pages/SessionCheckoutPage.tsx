@@ -56,7 +56,7 @@ export function SessionCheckoutPage() {
   const [cashTenderedInput, setCashTenderedInput] = useState<string>('')
   const [cashPartInput, setCashPartInput] = useState<string>('')
 
-  const { data: settings } = useQuery({
+  const { data: settings, refetch: refetchSettings } = useQuery({
     queryKey: ['restaurant-settings'],
     queryFn: () => settingsApi.getSettings(),
   })
@@ -88,8 +88,8 @@ export function SessionCheckoutPage() {
     return Math.round(parsed)
   }, [surchargeInput])
 
-  const { discountAmount, roundingAdjustment, totalAmount } = useMemo(() => {
-    if (!preview) return { discountAmount: 0, roundingAdjustment: 0, totalAmount: 0 }
+  const { discountAmount, totalAmount } = useMemo(() => {
+    if (!preview) return { discountAmount: 0, totalAmount: 0 }
     const base = Math.round(preview.amountBeforeDiscount)
 
     let discount = 0
@@ -103,11 +103,9 @@ export function SessionCheckoutPage() {
     }
 
     const rawTotal = Math.max(0, base - discount) + surchargeAmount
-    const finalTotal = Math.round(rawTotal / 1000) * 1000
     return {
       discountAmount: discount,
-      roundingAdjustment: finalTotal - rawTotal,
-      totalAmount: finalTotal,
+      totalAmount: rawTotal,
     }
   }, [preview, activePromo, surchargeAmount])
 
@@ -356,7 +354,7 @@ export function SessionCheckoutPage() {
             <Button size="sm" variant="outline" onClick={() => navigate(backPath)}>
               Quay lại
             </Button>
-            <Button size="sm" variant="primary" onClick={() => refetch()}>
+            <Button size="sm" variant="primary" onClick={() => void Promise.all([refetch(), refetchSettings()])}>
               Thử lại
             </Button>
           </div>
@@ -489,7 +487,7 @@ export function SessionCheckoutPage() {
                   <input
                     type="number"
                     min={0}
-                    step={1000}
+                    step={1}
                     placeholder="Số tiền phụ phí (VNĐ)..."
                     value={surchargeInput}
                     onKeyDown={(e) => handleNumericKeyDown(e, 'integer')}
@@ -571,16 +569,6 @@ export function SessionCheckoutPage() {
                 </div>
               )}
 
-              {roundingAdjustment !== 0 && (
-                <div className="flex justify-between text-xs font-medium text-muted">
-                  <span>Làm tròn thanh toán:</span>
-                  <span className="tabular-nums">
-                    {roundingAdjustment > 0 ? '+' : ''}
-                    {roundingAdjustment.toLocaleString('vi-VN')} đ
-                  </span>
-                </div>
-              )}
-
               <div className="pt-3 border-t border-border flex justify-between items-center font-bold text-text">
                 <span className="text-base">Tổng cộng thanh toán:</span>
                 <span className="text-2xl text-primary font-bold tabular-nums">
@@ -651,7 +639,7 @@ export function SessionCheckoutPage() {
                     <input
                       type="number"
                       min={0}
-                      step={1000}
+                      step={1}
                       placeholder={totalAmount.toLocaleString('vi-VN')}
                       value={cashTenderedInput}
                       onKeyDown={(e) => handleNumericKeyDown(e, 'integer')}
@@ -733,7 +721,7 @@ export function SessionCheckoutPage() {
                       type="number"
                       min={0}
                       max={totalAmount}
-                      step={1000}
+                      step={1}
                       value={cashPartInput}
                       onKeyDown={(e) => handleNumericKeyDown(e, 'integer')}
                       onPaste={(e) => handleNumericPaste(e, 'integer')}

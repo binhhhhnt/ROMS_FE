@@ -1,6 +1,7 @@
 import { Edit2, Eye, EyeOff, Layers, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { CategoryResponse } from '@/features/menu/types/category.types'
 import { Button } from '@/shared/components/ui/button'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 
 interface CategoryTableProps {
   categories: CategoryResponse[]
@@ -173,7 +174,10 @@ export function CategoryTable({
               variant="outline"
               size="sm"
               disabled={pagination.page <= 0}
-              onClick={() => pagination.onPageChange(pagination.page - 1)}
+              onClick={() => {
+                pagination.onPageChange(pagination.page - 1)
+                scrollPageToTop()
+              }}
               className="h-8 px-2 text-xs"
             >
               <ChevronLeft className="w-4 h-4 mr-0.5" /> Trước
@@ -182,7 +186,10 @@ export function CategoryTable({
               variant="outline"
               size="sm"
               disabled={pagination.page >= pagination.totalPages - 1}
-              onClick={() => pagination.onPageChange(pagination.page + 1)}
+              onClick={() => {
+                pagination.onPageChange(pagination.page + 1)
+                scrollPageToTop()
+              }}
               className="h-8 px-2 text-xs"
             >
               Sau <ChevronRight className="w-4 h-4 ml-0.5" />

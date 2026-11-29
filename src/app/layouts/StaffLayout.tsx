@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, Link, NavLink, useNavigate, useMatch, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/app/store/authStore'
 import { authApi } from '@/features/auth/api/authApi'
@@ -74,6 +74,7 @@ export function StaffLayout() {
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [activePanel, setActivePanel] = useState<'qr' | 'ready' | 'calls' | null>(null)
+  const mainRef = useRef<HTMLElement>(null)
 
   const closeAllPanels = useCallback(() => setActivePanel(null), [])
   const toggleQrPanel = useCallback(
@@ -89,9 +90,11 @@ export function StaffLayout() {
     []
   )
 
-  // Close mobile drawer when route changes
+  // Close mobile drawer and reset scroll position when route changes
   useEffect(() => {
     setIsMobileOpen(false)
+    window.scrollTo(0, 0)
+    mainRef.current?.scrollTo(0, 0)
   }, [location.pathname])
 
   const handleLogout = async () => {
@@ -385,7 +388,7 @@ export function StaffLayout() {
         </aside>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 md:p-6 overflow-auto min-w-0">
+        <main ref={mainRef} className="flex-1 p-4 md:p-6 overflow-auto min-w-0">
           <Outlet />
         </main>
       </div>

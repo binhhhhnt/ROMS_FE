@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import {
   RefreshCw,
   Search,
@@ -322,7 +323,10 @@ export function StaffOrdersPage() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  onClick={() => {
+                    setPage((p) => Math.max(0, p - 1))
+                    scrollPageToTop()
+                  }}
                   disabled={page === 0}
                   className="h-8 px-2.5 text-xs"
                 >
@@ -333,7 +337,10 @@ export function StaffOrdersPage() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                  onClick={() => {
+                    setPage((p) => Math.min(totalPages - 1, p + 1))
+                    scrollPageToTop()
+                  }}
                   disabled={page >= totalPages - 1}
                   className="h-8 px-2.5 text-xs"
                 >

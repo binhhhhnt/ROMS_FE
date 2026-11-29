@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import { toast } from 'sonner'
 import {
   Plus,
@@ -452,7 +453,10 @@ export function PromotionsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                onClick={() => {
+                  setPage((p) => Math.max(0, p - 1))
+                  scrollPageToTop()
+                }}
                 disabled={page === 0}
                 className="h-8 px-2.5 text-xs"
               >
@@ -462,7 +466,10 @@ export function PromotionsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((p) => Math.min(pageData.totalPages - 1, p + 1))}
+                onClick={() => {
+                  setPage((p) => Math.min(pageData.totalPages - 1, p + 1))
+                  scrollPageToTop()
+                }}
                 disabled={page >= pageData.totalPages - 1}
                 className="h-8 px-2.5 text-xs"
               >

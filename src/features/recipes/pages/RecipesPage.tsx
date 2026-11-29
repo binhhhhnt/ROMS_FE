@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/app/store/authStore'
 import { recipeApi } from '@/features/recipes/api/recipeApi'
@@ -7,6 +7,7 @@ import { RecipeEditorDrawer } from '@/features/recipes/components/RecipeEditorDr
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Badge } from '@/shared/components/ui/badge'
+import { fetchAllPages, scrollPageToTop } from '@/shared/utils/pagination'
 import {
   Search,
   Filter,
@@ -20,7 +21,11 @@ import {
   Eye,
   SlidersHorizontal,
   AlertCircle,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
+
+const PAGE_SIZE = 30
 
 export function RecipesPage() {
   const { user } = useAuthStore()
@@ -29,12 +34,13 @@ export function RecipesPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL')
+  const [page, setPage] = useState(0)
 
   // Drawer state
   const [activeMenuItem, setActiveMenuItem] = useState<RecipeMenuItem | null>(null)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
 
-  // Fetch Menu Items (size=100 for comprehensive catalog)
+  // Fetch all Menu Items across pages
   const {
     data: menuData,
     isLoading: isLoadingMenu,
@@ -42,11 +48,11 @@ export function RecipesPage() {
     refetch: refetchMenuItems,
   } = useQuery({
     queryKey: ['recipes', 'menu-items'],
-    queryFn: () => recipeApi.getMenuItems({ page: 0, size: 100 }),
+    queryFn: () => fetchAllPages((p) => recipeApi.getMenuItems({ page: p, size: 100 })),
   })
 
   // Fetch Categories
-  const { data: categoryData } = useQuery({
+  const { data: categoryData, refetch: refetchCategories } = useQuery({
     queryKey: ['recipes', 'categories'],
     queryFn: () => recipeApi.getCategories(),
   })
@@ -77,6 +83,17 @@ export function RecipesPage() {
       return true
     })
   }, [menuItems, searchQuery, selectedCategory, selectedStatus])
+
+  useEffect(() => {
+    setPage(0)
+  }, [searchQuery, selectedCategory, selectedStatus])
+
+  const totalPages = Math.max(1, Math.ceil(filteredMenuItems.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages - 1)
+  const paginatedMenuItems = useMemo(() => {
+    const start = currentPage * PAGE_SIZE
+    return filteredMenuItems.slice(start, start + PAGE_SIZE)
+  }, [filteredMenuItems, currentPage])
 
   const handleOpenDrawer = (item: RecipeMenuItem) => {
     setActiveMenuItem(item)
@@ -131,7 +148,7 @@ export function RecipesPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => refetchMenuItems()}
+            onClick={() => void Promise.all([refetchMenuItems(), refetchCategories()])}
             disabled={isRefetching}
             className="text-xs flex items-center gap-1.5"
           >
@@ -281,7 +298,7 @@ export function RecipesPage() {
                   </td>
                 </tr>
               ) : (
-                filteredMenuItems.map((item) => {
+                paginatedMenuItems.map((item) => {
                   const isAvailable = item.status === 'AVAILABLE'
                   const isTempUnavailable = item.status === 'TEMPORARILY_UNAVAILABLE'
                   const isDiscontinued = item.status === 'DISCONTINUED'
@@ -417,6 +434,44 @@ export function RecipesPage() {
             </tbody>
           </table>
         </div>
+
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/30 px-4 py-3 text-xs text-muted-foreground">
+            <span>
+              Trang <strong className="text-text">{currentPage + 1}</strong> / {totalPages} ({filteredMenuItems.length} món)
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 px-2.5 text-xs"
+                disabled={currentPage <= 0}
+                onClick={() => {
+                  setPage((p) => Math.max(0, p - 1))
+                  scrollPageToTop()
+                }}
+              >
+                <ChevronLeft className="w-3.5 h-3.5 mr-1" />
+                Trước
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 px-2.5 text-xs"
+                disabled={currentPage >= totalPages - 1}
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages - 1, p + 1))
+                  scrollPageToTop()
+                }}
+              >
+                Sau
+                <ChevronRight className="w-3.5 h-3.5 ml-1" />
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Recipe Editor Drawer */}

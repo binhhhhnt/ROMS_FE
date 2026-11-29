@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Minus, Plus, Search, X, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -32,18 +32,36 @@ export function QrMenuPage() {
   })
 
   const { data: menuData, isLoading } = useQuery({
-    queryKey: ['qrMenu', qrToken, selectedCategoryId],
-    queryFn: () => qrApi.getMenu(qrToken, selectedCategoryId),
+    queryKey: ['qrMenu', qrToken],
+    queryFn: () => qrApi.getMenu(qrToken),
     enabled: Boolean(qrToken),
   })
 
   const categories = categoriesData?.content || []
+
+  useEffect(() => {
+    if (
+      selectedCategoryId !== undefined &&
+      categoriesData &&
+      !categories.some((c) => c.id === selectedCategoryId)
+    ) {
+      setSelectedCategoryId(undefined)
+    }
+  }, [categoriesData, categories, selectedCategoryId])
+
   const menuItems = useMemo(() => {
     const list = menuData?.content || []
     const q = searchTerm.trim().toLowerCase()
-    if (!q) return list
-    return list.filter((item) => item.name.toLowerCase().includes(q))
-  }, [menuData?.content, searchTerm])
+    return list.filter((item) => {
+      if (selectedCategoryId !== undefined && item.category?.id !== selectedCategoryId) {
+        return false
+      }
+      if (q && !item.name.toLowerCase().includes(q)) {
+        return false
+      }
+      return true
+    })
+  }, [menuData?.content, selectedCategoryId, searchTerm])
 
   const selectedImages = useMemo(
     () => (selectedItem ? orderedMenuImages(selectedItem.images) : []),

@@ -4,7 +4,7 @@ import { Plus, RefreshCw, Upload, FileSpreadsheet, FileCheck } from 'lucide-reac
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 import { toast } from 'sonner'
-import { useMenuItems } from '../hooks/useMenu'
+import { useMenuItems, useRefreshMenu } from '../hooks/useMenu'
 import { useMenuFilters } from '../hooks/useMenuFilters'
 import { MenuFilters } from '../components/MenuFilters'
 import { MenuFeedback } from '../components/MenuFeedback'
@@ -20,6 +20,7 @@ import { getApiErrorMessage } from '@/shared/lib/axios'
 export function MenuItemListPage() {
   const filters = useMenuFilters()
   const query = useMenuItems(filters.params, !filters.invalid)
+  const refreshMenu = useRefreshMenu()
   const data = query.data
 
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
@@ -116,7 +117,7 @@ export function MenuItemListPage() {
             variant="outline"
             size="sm"
             disabled={query.isFetching || filters.invalid}
-            onClick={() => void query.refetch()}
+            onClick={() => void refreshMenu()}
             className="gap-1.5 text-xs font-semibold"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />

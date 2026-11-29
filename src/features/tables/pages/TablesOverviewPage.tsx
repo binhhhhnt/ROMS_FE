@@ -77,7 +77,7 @@ export function TablesOverviewPage({ initialActiveOnly = true }: TablesOverviewP
   })
 
   // Fetch areas
-  const { data: areas = [] } = useQuery({
+  const { data: areas = [], refetch: refetchAreas } = useQuery({
     queryKey: ['tableAreas'],
     queryFn: () => tableApi.getAreas(),
   })
@@ -97,6 +97,7 @@ export function TablesOverviewPage({ initialActiveOnly = true }: TablesOverviewP
   const isRefreshing = isFetching || isFetchingReadyOrders
   const handleRefresh = () => {
     refetch()
+    refetchAreas()
     refetchReadyOrders()
   }
 

@@ -5,7 +5,7 @@ export const menuItemSchema = z.object({
   categoryId: z.number({ error: 'Vui lòng chọn danh mục' }).int().positive('Vui lòng chọn danh mục'),
   taxCategoryId: z.number({ error: 'Vui lòng chọn thuế suất' }).int().positive('Vui lòng chọn thuế suất').optional(),
   description: z.string(),
-  price: z.string().trim().regex(/^\d{1,10}(\.\d{1,2})?$/, 'Giá phải không âm, tối đa 10 chữ số nguyên và 2 chữ số thập phân'),
+  price: z.string().trim().regex(/^\d{1,10}$/, 'Giá phải là số nguyên không âm (tối đa 10 chữ số)'),
   isFeatured: z.boolean(),
   isDirectSale: z.boolean(),
   status: z.enum(['AVAILABLE', 'TEMPORARILY_UNAVAILABLE', 'DISCONTINUED']).optional(),

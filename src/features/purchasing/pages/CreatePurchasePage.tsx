@@ -463,7 +463,9 @@ export function CreatePurchasePage() {
                         <Input
                           aria-label={`Đơn giá dòng ${idx + 1}`}
                           type="number"
-                          step="0.01"
+                          step="1"
+                          inputMode="numeric"
+                          numericMode="integer"
                           min="0"
                           placeholder="0"
                           value={row.unitPrice}

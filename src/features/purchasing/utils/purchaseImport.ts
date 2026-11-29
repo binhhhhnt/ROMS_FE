@@ -129,11 +129,11 @@ export function getPurchaseRowIssues(row: PurchaseFormRow, ingredients: Ingredie
   else if (!ingredient.isActive) issues.push('Nguyên liệu đã ngưng sử dụng; vui lòng chọn nguyên liệu khác.')
   if (row.quantityIssue) issues.push(`Số lượng: ${row.quantityIssue}`)
   else if (!/^\d+(?:\.\d{1,3})?$/.test(row.quantity) || Number(row.quantity) <= 0 || Number(row.quantity) > 999999999.999) {
-    issues.push('Số lượng phải lớn hơn 0, tối đa 999999999,999 và 3 chữ số thập phân.')
+    issues.push('Số lượng phải lớn hơn 0 (tối đa 3 chữ số thập phân).')
   }
   if (row.unitPriceIssue) issues.push(`Đơn giá: ${row.unitPriceIssue}`)
-  else if (!/^\d+(?:\.\d{1,2})?$/.test(row.unitPrice) || Number(row.unitPrice) > 9999999999.99) {
-    issues.push('Đơn giá phải từ 0 đến 9999999999,99 và tối đa 2 chữ số thập phân.')
+  else if (!/^\d+$/.test(row.unitPrice) || Number(row.unitPrice) > 9999999999) {
+    issues.push('Đơn giá phải là số nguyên lớn hơn hoặc bằng 0.')
   }
   return issues
 }

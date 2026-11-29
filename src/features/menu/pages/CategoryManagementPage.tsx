@@ -1,21 +1,21 @@
 import { useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { FolderOpen, Pencil, Plus, RefreshCw, Upload } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Download, FileDown, FolderOpen, Pencil, Plus, RefreshCw, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/app/store/authStore'
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 import { CategoryFormModal } from '../components/CategoryFormModal'
+import { CategoryExcelImportModal } from '../components/CategoryExcelImportModal'
 import { CatalogDeleteButton } from '../components/CatalogDeleteButton'
 import { useCategories, useSaveCategory } from '../hooks/useCategories'
-import { getCategoryErrorMessage } from '../api/categoryApi'
+import { categoryApi, getCategoryErrorMessage } from '../api/categoryApi'
 import type { CategoryFormValues } from '../schemas/categorySchema'
 import type { CategoryResponse } from '../types/category.types'
 
 const PAGE_SIZE = 20
 
 export function CategoryManagementPage() {
-  const location = useLocation()
   const userId = useAuthStore((state) => state.user?.id)
   const [searchParams, setSearchParams] = useSearchParams()
   const rawPage = Number(searchParams.get('page') ?? 0)
@@ -23,6 +23,46 @@ export function CategoryManagementPage() {
   const query = useCategories(userId, page, PAGE_SIZE)
   const saveCategory = useSaveCategory()
   const [editor, setEditor] = useState<CategoryResponse | 'create' | null>(null)
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false)
+  const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false)
+  const [isExportingExcel, setIsExportingExcel] = useState(false)
+
+  const triggerBlobDownload = (blob: Blob, filename: string) => {
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+  }
+
+  const handleDownloadTemplate = async () => {
+    try {
+      setIsDownloadingTemplate(true)
+      const blob = await categoryApi.downloadTemplate()
+      triggerBlobDownload(blob, 'categories_template.xlsx')
+      toast.success('Đã tải file mẫu Excel danh mục!')
+    } catch (err) {
+      toast.error('Lỗi khi tải file mẫu: ' + getCategoryErrorMessage(err))
+    } finally {
+      setIsDownloadingTemplate(false)
+    }
+  }
+
+  const handleExportExcel = async () => {
+    try {
+      setIsExportingExcel(true)
+      const blob = await categoryApi.exportExcel()
+      triggerBlobDownload(blob, `categories_${new Date().toISOString().split('T')[0]}.xlsx`)
+      toast.success('Đã xuất danh sách danh mục ra file Excel!')
+    } catch (err) {
+      toast.error('Lỗi khi xuất file Excel: ' + getCategoryErrorMessage(err))
+    } finally {
+      setIsExportingExcel(false)
+    }
+  }
 
   const changePage = (nextPage: number) => {
     setSearchParams((current) => {
@@ -57,8 +97,16 @@ export function CategoryManagementPage() {
           <Button variant="outline" onClick={() => void query.refetch()} disabled={query.isFetching}>
             <RefreshCw aria-hidden="true" className={`h-4 w-4 ${query.isFetching ? 'animate-spin' : ''}`} />Làm mới
           </Button>
+          <Button variant="outline" onClick={handleDownloadTemplate} disabled={isDownloadingTemplate} className="gap-1.5">
+            <Download aria-hidden="true" className="h-4 w-4" />{isDownloadingTemplate ? 'Đang tải...' : 'Tải file mẫu'}
+          </Button>
+          <Button variant="outline" onClick={handleExportExcel} disabled={isExportingExcel} className="gap-1.5">
+            <FileDown aria-hidden="true" className="h-4 w-4" />{isExportingExcel ? 'Đang xuất...' : 'Xuất file Excel'}
+          </Button>
+          <Button variant="outline" onClick={() => setIsImportModalOpen(true)} className="gap-1.5">
+            <Upload aria-hidden="true" className="h-4 w-4" />Nhập file Excel
+          </Button>
           <Button onClick={() => setEditor('create')}><Plus aria-hidden="true" className="h-4 w-4" />Thêm danh mục</Button>
-          <Link to="/owner/categories/import" state={{ returnTo: location.pathname + location.search }} className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text hover:bg-muted-bg focus-visible:outline-accent"><Upload aria-hidden="true" className="h-4 w-4" />Chọn file Excel</Link>
         </div>
       </header>
 
@@ -113,6 +161,11 @@ export function CategoryManagementPage() {
         )}
       </div>
       {editor !== null && <CategoryFormModal category={editor === 'create' ? null : editor} onClose={() => setEditor(null)} onSave={handleSave} onDeleted={handleDeleted} />}
+      <CategoryExcelImportModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSuccess={() => void query.refetch()}
+      />
     </section>
   )
 }
