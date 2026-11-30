@@ -53,6 +53,10 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   TARGET_TABLE_ACCOUNT_LOCKED: 'Tài khoản máy tính bảng của bàn đích đang bị khóa.',
 
   // 4. Thực đơn, Danh mục, Công thức & Excel
+  CATEGORY_NOT_FOUND: 'Không tìm thấy danh mục món ăn yêu cầu.',
+  MENU_ITEM_NOT_FOUND: 'Không tìm thấy món ăn yêu cầu.',
+  MENU_ITEM_IMAGE_NOT_FOUND: 'Không tìm thấy hình ảnh của món ăn.',
+  RECIPE_ITEM_NOT_FOUND: 'Không tìm thấy nguyên liệu trong công thức món.',
   CATEGORY_IN_USE: 'Danh mục đang chứa món ăn. Vui lòng chuyển hoặc xóa món trước.',
   MENU_ITEM_IN_USE: 'Món ăn đã phát sinh đơn hàng, không thể xóa. Bạn có thể chọn Ngưng phục vụ.',
   MENU_ITEM_NOT_SELLABLE: 'Món ăn hiện không đủ nguyên liệu hoặc đang tạm ngưng phục vụ.',
@@ -64,9 +68,10 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_FILE_FORMAT: 'Định dạng file không được hỗ trợ. Vui lòng kiểm tra lại.',
   EMPTY_SHEET: 'File Excel không có dữ liệu. Vui lòng kiểm tra lại.',
   EXCEL_PARSE_ERROR: 'Không đọc được nội dung file Excel. Vui lòng dùng đúng file mẫu.',
-  EXCEL_DUPLICATES_CONFIRMATION_REQUIRED: 'Phát hiện dữ liệu trùng lặp trong file Excel cần xác nhận.',
 
   // 5. Order & Bếp
+  ORDER_NOT_FOUND: 'Không tìm thấy đơn hàng yêu cầu.',
+  ORDER_ITEM_NOT_FOUND: 'Không tìm thấy món trong đơn hàng.',
   EMPTY_ORDER_ITEMS: 'Đơn hàng phải có ít nhất một món.',
   EMPTY_ITEMS: 'Danh sách món không được để trống.',
   INVALID_ORDER_STATUS: 'Trạng thái đơn hàng không hợp lệ cho thao tác này.',
@@ -82,6 +87,11 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   ITEM_CANCELLED: 'Món này đã được hủy trước đó.',
 
   // 6. Thanh toán, Hóa đơn, Thuế & Khuyến mãi
+  BILL_NOT_FOUND: 'Không tìm thấy hóa đơn yêu cầu.',
+  PROMOTION_NOT_FOUND: 'Không tìm thấy chương trình khuyến mãi yêu cầu.',
+  EXPENSE_NOT_FOUND: 'Không tìm thấy phiếu chi phí yêu cầu.',
+  EXPENSE_ALREADY_CANCELLED: 'Phiếu chi phí này đã được hủy trước đó.',
+  INVALID_EXPENSE_STATUS_FILTER: 'Bộ lọc trạng thái chi phí không hợp lệ.',
   BILL_ALREADY_EXISTS: 'Phiên phục vụ này đã được xuất hóa đơn trước đó.',
   EMPTY_BILL: 'Không thể tạo hóa đơn khi phiên chưa có món hợp lệ.',
   PAYMENT_REQUIRED: 'Vui lòng hoàn tất thanh toán trước khi thực hiện thao tác này.',
@@ -99,8 +109,12 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   PROMOTION_MAX_USES_REACHED: 'Mã khuyến mãi đã hết lượt sử dụng.',
 
   // 7. Kho & Nhập hàng
+  INGREDIENT_NOT_FOUND: 'Không tìm thấy nguyên liệu yêu cầu.',
+  INVENTORY_CHECK_NOT_FOUND: 'Không tìm thấy phiếu kiểm kho yêu cầu.',
+  PURCHASE_NOT_FOUND: 'Không tìm thấy phiếu nhập hàng yêu cầu.',
+  PURCHASE_ITEM_NOT_FOUND: 'Không tìm thấy dòng nguyên liệu trong phiếu nhập hàng.',
   INSUFFICIENT_STOCK: 'Nguyên liệu trong kho không đủ để đáp ứng yêu cầu.',
-  INGREDIENT_IN_USE: 'Nguyên liệu đang được sử dụng trong công thức món, không thể xóa.',
+  INGREDIENT_IN_USE: 'Nguyên liệu đang được sử dụng trong công thức món, không thể tắt.',
   INGREDIENT_INACTIVE: 'Nguyên liệu đang tạm ngưng sử dụng.',
   DUPLICATE_INGREDIENT_NAME: 'Tên nguyên liệu này đã tồn tại.',
   INVALID_MINIMUM_STOCK: 'Mức tồn kho tối thiểu không hợp lệ.',

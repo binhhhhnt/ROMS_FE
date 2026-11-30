@@ -26,3 +26,8 @@ export async function fetchAllPages<T>(
     ],
   }
 }
+
+export function scrollPageToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })
+}

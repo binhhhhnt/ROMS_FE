@@ -2,10 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { categoryApi } from '../api/categoryApi'
 import type { CategoryWriteRequest } from '../types/category.types'
 
-export function useCategories(userId: number | undefined, page: number, size: number) {
+export function useCategories(
+  userId: number | undefined,
+  page: number,
+  size: number,
+  filters?: { search?: string; isActive?: boolean },
+) {
   return useQuery({
-    queryKey: ['menu', 'categories', 'owner', userId, { page, size }],
-    queryFn: ({ signal }) => categoryApi.list(page, size, signal),
+    queryKey: ['menu', 'categories', 'owner', userId, { page, size, ...filters }],
+    queryFn: ({ signal }) => categoryApi.list(page, size, signal, filters),
     enabled: userId !== undefined,
   })
 }

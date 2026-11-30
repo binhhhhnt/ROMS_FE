@@ -98,4 +98,32 @@ export const settingsApi = {
     const res = await apiClient.post<ApiResponse<TaxCategoryResponse>>('/api/tax-categories', data)
     return res.data.data
   },
+
+  async getPrintAgentStatus(): Promise<{ online: boolean; printerCount: number; printers: string[] }> {
+    const res = await apiClient.get<
+      ApiResponse<{ online: boolean; printerCount: number; printers: string[] }>
+    >('/api/print-agent/status')
+    return res.data.data ?? { online: false, printerCount: 0, printers: [] }
+  },
+
+  async isPrintAgentOnline(): Promise<boolean> {
+    try {
+      const status = await this.getPrintAgentStatus()
+      return Boolean(status.online)
+    } catch {
+      return false
+    }
+  },
+
+  async getPrintTemplatePreview(
+    type: 'BILL' | 'PROFORMA' | 'KITCHEN_READY' | 'KITCHEN_ORDER',
+    paperSize?: 'K80' | 'K58' | 'A5'
+  ): Promise<{ type: string; paperSize?: string; html: string }> {
+    const params = new URLSearchParams({ type })
+    if (paperSize) params.append('paperSize', paperSize)
+    const res = await apiClient.get<
+      ApiResponse<{ type: string; paperSize?: string; html: string }>
+    >(`/api/print-templates/preview?${params.toString()}`)
+    return res.data.data
+  },
 }

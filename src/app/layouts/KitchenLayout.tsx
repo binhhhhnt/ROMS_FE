@@ -47,6 +47,7 @@ export function KitchenLayout() {
   const queryClient = useQueryClient()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [pendingBellOrders, setPendingBellOrders] = useState<PendingBellOrder[]>([])
+  const mainRef = useRef<HTMLElement>(null)
   const { overdueMinutes, setOverdueMinutes, bellMode, setBellMode } = useKdsSettingsStore()
   const bellModeRef = useRef<KdsBellMode>(bellMode)
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -79,6 +80,8 @@ export function KitchenLayout() {
 
   useEffect(() => {
     setIsSidebarOpen(false)
+    window.scrollTo(0, 0)
+    mainRef.current?.scrollTo(0, 0)
   }, [location.pathname])
 
   // Khởi tạo audio thông báo order mới vào bếp
@@ -158,9 +161,14 @@ export function KitchenLayout() {
 
         const currentSettings = settingsRef.current
         if (currentSettings?.printKitchenOrderTicket) {
-          kitchenApi
-            .getKitchenOrderById(orderId)
-            .then((order) => {
+          settingsApi
+            .isPrintAgentOnline()
+            .then(async (agentOnline) => {
+              if (agentOnline) {
+                await kitchenApi.printOrderTicket(orderId)
+                return
+              }
+              const order = await kitchenApi.getKitchenOrderById(orderId)
               const activeItems = order.items.filter(
                 (i) => i.status === 'PENDING' || i.status === 'COOKING'
               )
@@ -460,7 +468,7 @@ export function KitchenLayout() {
       )}
 
       {/* KDS Main Screen */}
-      <main className="flex-1 p-4 md:p-6 overflow-auto bg-background min-w-0">
+      <main ref={mainRef} className="flex-1 p-4 md:p-6 overflow-auto bg-background min-w-0">
         <Outlet />
       </main>
     </div>

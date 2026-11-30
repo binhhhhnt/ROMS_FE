@@ -79,6 +79,8 @@ export interface BillResponse {
   promotionCode?: string
   promotionName?: string
   discountAmount: number
+  taxBreakdowns?: TaxBreakdownDto[]
+  totalTax?: number
   totalAmount: number
   items: BillItemResponse[]
   payments: PaymentResponse[]

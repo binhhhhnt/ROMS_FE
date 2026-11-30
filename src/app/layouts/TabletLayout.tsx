@@ -7,6 +7,7 @@ import { tableApi } from '@/features/tables/api/tableApi'
 import { useAiChatStore } from '@/features/tables/store/aiChatStore'
 import { useCartStore } from '@/features/ordering/store/cartStore'
 import { subscribeToTopic } from '@/shared/lib/stomp'
+import { useMenuRealtime } from '@/features/menu/hooks/useMenuRealtime'
 import { Button } from '@/shared/components/ui/button'
 import { CartItemCountBadge } from '@/features/ordering/components/CartItemCountBadge'
 import { TableLogoutConfirmModal } from '@/features/auth/components/TableLogoutConfirmModal'
@@ -14,13 +15,20 @@ import { Home, Utensils, ShoppingCart, Clock, LogOut, Sparkles } from 'lucide-re
 import { toast } from 'sonner'
 
 export function TabletLayout() {
+  useMenuRealtime()
   const { user, clearAuth } = useAuthStore()
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
   const tableId = user?.tableId
   const prevSessionIdRef = useRef<number | null | undefined>(undefined)
+  const mainRef = useRef<HTMLElement>(null)
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    mainRef.current?.scrollTo(0, 0)
+  }, [location.pathname])
 
   // Query current table information and session status
   const { data: table } = useQuery({
@@ -134,11 +142,13 @@ export function TabletLayout() {
           {/* Table Badge and Restaurant Brand */}
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-bold shadow-sm">
-              {user?.tableName || (user?.tableId ? `B${user.tableId}` : 'TB')}
+              {table?.tableCode || user?.tableName || (user?.tableId ? `B${user.tableId}` : 'TB')}
             </div>
             <div>
               <h1 className="font-bold text-base leading-tight text-primary">
-                {user?.tableName ? `Bàn ${user.tableName}` : `Bàn #${user?.tableId || '—'}`}
+                {table?.tableCode || user?.tableName
+                  ? `Bàn ${table?.tableCode || user?.tableName}`
+                  : `Bàn #${user?.tableId || '—'}`}
               </h1>
               <p className="text-[11px] text-muted">Gọi món tại bàn · ROMS</p>
             </div>
@@ -181,7 +191,7 @@ export function TabletLayout() {
       </header>
 
       {/* Main Tablet Content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-8 md:py-8">
+      <main ref={mainRef} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-8 md:py-8">
         <Outlet />
       </main>
 

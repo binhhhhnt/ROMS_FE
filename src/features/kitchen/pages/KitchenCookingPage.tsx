@@ -70,19 +70,22 @@ export function KitchenCookingPage() {
 
       await kitchenApi.updateOrderItemStatus(orderId, itemId, targetStatus)
       if (targetStatus === 'READY' && settings?.printReadyTicket !== false && order && currentItem) {
-        printKitchenReadyTicketViaBrowser({
-          tableCode: order.tableCode || `Bàn #${order.tableId}`,
-          orderId: order.id,
-          orderCreatedAt: order.createdAt,
-          items: [
-            {
-              itemName: currentItem.menuItemName,
-              quantity: currentItem.quantity,
-              note: currentItem.note,
-            },
-          ],
-          paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
-        })
+        const agentOnline = await settingsApi.isPrintAgentOnline()
+        if (!agentOnline) {
+          printKitchenReadyTicketViaBrowser({
+            tableCode: order.tableCode || `Bàn #${order.tableId}`,
+            orderId: order.id,
+            orderCreatedAt: order.createdAt,
+            items: [
+              {
+                itemName: currentItem.menuItemName,
+                quantity: currentItem.quantity,
+                note: currentItem.note,
+              },
+            ],
+            paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+          })
+        }
       }
       await queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
     } catch (err) {
@@ -112,17 +115,20 @@ export function KitchenCookingPage() {
       }
       await kitchenApi.readyAll(orderId)
       if (settings?.printReadyTicket !== false) {
-        printKitchenReadyTicketViaBrowser({
-          tableCode: order.tableCode || `Bàn #${order.tableId}`,
-          orderId: order.id,
-          orderCreatedAt: order.createdAt,
-          items: cookingItems.map((i) => ({
-            itemName: i.menuItemName,
-            quantity: i.quantity,
-            note: i.note,
-          })),
-          paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
-        })
+        const agentOnline = await settingsApi.isPrintAgentOnline()
+        if (!agentOnline) {
+          printKitchenReadyTicketViaBrowser({
+            tableCode: order.tableCode || `Bàn #${order.tableId}`,
+            orderId: order.id,
+            orderCreatedAt: order.createdAt,
+            items: cookingItems.map((i) => ({
+              itemName: i.menuItemName,
+              quantity: i.quantity,
+              note: i.note,
+            })),
+            paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+          })
+        }
       }
       await queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
     } catch (err) {
@@ -130,11 +136,17 @@ export function KitchenCookingPage() {
     }
   }
 
-  const handlePrintOrderTicket = (order: KitchenOrderResponse) => {
+  const handlePrintOrderTicket = async (order: KitchenOrderResponse) => {
     const activeItems = order.items.filter(
       (i) => i.status === 'PENDING' || i.status === 'COOKING'
     )
     if (activeItems.length === 0) return
+    const agentOnline = await settingsApi.isPrintAgentOnline()
+    if (agentOnline) {
+      await kitchenApi.printOrderTicket(order.id)
+      toast.success('Đã gửi phiếu bếp tới Print Agent')
+      return
+    }
     printKitchenOrderTicketViaBrowser({
       tableCode: order.tableCode || `Bàn #${order.tableId}`,
       orderId: order.id,

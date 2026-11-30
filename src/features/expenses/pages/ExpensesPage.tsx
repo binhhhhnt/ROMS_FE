@@ -229,6 +229,7 @@ export function ExpensesPage() {
         expenses={pageData?.content || []}
         isLoading={isLoading}
         currentPage={page}
+        pageSize={pageSize}
         totalPages={pageData?.totalPages || 0}
         totalElements={pageData?.totalElements || 0}
         onPageChange={(newPage) => setPage(newPage)}

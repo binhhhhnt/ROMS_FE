@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { Search, X } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { useMenuCategoryOptions } from '../hooks/useMenu'
 import { menuStatuses, type MenuListParams } from '../types/menu.types'
@@ -8,6 +10,21 @@ export function MenuFilters({ params, onChange, onReset, tablet = false }: {
 }) {
   const categories = useMenuCategoryOptions()
   const options = categories.data?.filter((category) => !tablet || category.isActive) ?? []
+  const [searchInput, setSearchInput] = useState(params.search ?? '')
+
+  useEffect(() => {
+    setSearchInput(params.search ?? '')
+  }, [params.search])
+
+  useEffect(() => {
+    const trimmed = searchInput.trim()
+    const current = params.search ?? ''
+    if (trimmed === current) return
+    const timer = window.setTimeout(() => {
+      onChange('search', trimmed)
+    }, 500)
+    return () => window.clearTimeout(timer)
+  }, [searchInput, params.search, onChange])
   if (tablet) return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -35,6 +52,39 @@ export function MenuFilters({ params, onChange, onReset, tablet = false }: {
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-end gap-4">
+        <div className="min-w-56 flex-[1.4]">
+          <label htmlFor="menu-search-filter" className="mb-2 block text-sm font-semibold">Tìm kiếm món</label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              id="menu-search-filter"
+              type="text"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  onChange('search', searchInput.trim())
+                }
+              }}
+              placeholder="Nhập tên món ăn..."
+              className={`${menuControlClass} pl-9 pr-8`}
+            />
+            {searchInput && (
+              <button
+                type="button"
+                aria-label="Xóa từ khóa tìm kiếm"
+                onClick={() => {
+                  setSearchInput('')
+                  onChange('search', '')
+                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
         <div className="min-w-40 flex-1"><label htmlFor="menu-category-filter" className="mb-2 block text-sm font-semibold">Danh mục</label>
           <select id="menu-category-filter" className={menuControlClass} value={params.categoryId ?? ''} onChange={(event) => onChange('categoryId', event.target.value)} disabled={categories.isPending || categories.isError}>
             <option value="">Tất cả danh mục</option>

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { RefreshCw, Search } from 'lucide-react'
-import { useAuthStore } from '@/app/store/authStore'
 import { Button } from '@/shared/components/ui/button'
 import { useAllOrderableMenuItems } from '../hooks/useMenu'
 import { useMenuFilters } from '../hooks/useMenuFilters'
@@ -11,32 +10,30 @@ import { useMenuRealtime } from '../hooks/useMenuRealtime'
 import { getMenuErrorMessage } from '../utils/menu'
 
 export function TabletMenuPage() {
-  const user = useAuthStore((state) => state.user)
   useMenuRealtime()
   const filters = useMenuFilters(true)
-  const { page: _page, size: _size, ...tabletParams } = filters.params
+  const { page: _page, size: _size, categoryId: selectedCategoryId, ...tabletParams } = filters.params
   const query = useAllOrderableMenuItems(tabletParams, !filters.invalid)
   const [search, setSearch] = useState('')
   const data = query.data
   const allItems = data?.items ?? []
   const normalizedSearch = search.trim().toLocaleLowerCase('vi')
-  const visibleItems = normalizedSearch
-    ? allItems.filter((item) => item.name.toLocaleLowerCase('vi').includes(normalizedSearch))
+  const hasLocalFilter = Boolean(selectedCategoryId || normalizedSearch)
+  const visibleItems = hasLocalFilter
+    ? allItems.filter((item) => {
+        if (selectedCategoryId && item.category?.id !== selectedCategoryId) return false
+        if (normalizedSearch && !item.name.toLocaleLowerCase('vi').includes(normalizedSearch)) return false
+        return true
+      })
     : allItems
-  const tableLabel = user?.tableName || (user?.tableId ? String(user.tableId).padStart(2, '0') : '—')
 
   return (
     <section className="flex flex-col gap-6 pb-8 md:gap-7">
-      <header className="flex items-center justify-between gap-5 border-b border-border pb-6 md:pb-7">
+      <header className="border-b border-border pb-6 md:pb-7">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">Gọi món tại bàn · ROMS</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-primary md:text-3xl">Hôm nay, bạn muốn ăn gì?</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">Chọn món yêu thích, để bếp lo phần còn lại.</p>
-        </div>
-        <div className="flex min-w-20 shrink-0 flex-col items-center rounded-2xl bg-surface/50 px-4 py-3 text-primary md:min-w-24 md:px-5">
-          <span className="text-[10px] font-medium tracking-wider text-muted">BẠN ĐANG Ở</span>
-          <strong className="max-w-40 break-words text-center text-3xl font-semibold leading-tight md:text-4xl">{tableLabel}</strong>
-          <span className="text-[10px] tracking-widest text-muted">BÀN</span>
         </div>
       </header>
       <MenuFilters params={filters.params} onChange={filters.change} onReset={filters.reset} tablet />
@@ -46,7 +43,7 @@ export function TabletMenuPage() {
           {data && (
             <p className="mt-1 text-xs text-muted">
               {allItems.length} món trong thực đơn
-              {normalizedSearch ? ` · ${visibleItems.length} kết quả phù hợp` : ''}
+              {hasLocalFilter ? ` · ${visibleItems.length} kết quả phù hợp` : ''}
             </p>
           )}
         </div>

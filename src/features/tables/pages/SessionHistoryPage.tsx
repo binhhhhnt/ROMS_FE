@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import { RefreshCw, Filter, Search, RotateCcw } from 'lucide-react'
 
 import { tableApi } from '@/features/tables/api/tableApi'
@@ -228,7 +229,10 @@ export function SessionHistoryPage() {
                 variant="outline"
                 size="sm"
                 disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                onClick={() => {
+                  setPage((p) => Math.max(0, p - 1))
+                  scrollPageToTop()
+                }}
                 className="h-8 px-2.5"
               >
                 Trước
@@ -240,7 +244,10 @@ export function SessionHistoryPage() {
                 variant="outline"
                 size="sm"
                 disabled={page + 1 >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => {
+                  setPage((p) => p + 1)
+                  scrollPageToTop()
+                }}
                 className="h-8 px-2.5"
               >
                 Sau

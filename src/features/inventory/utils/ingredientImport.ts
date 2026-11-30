@@ -13,7 +13,7 @@ export interface IngredientImportRow {
 }
 
 const normalizeHeader = (value: string) => value.trim().toLowerCase().normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[\s_]+/g, '')
+  .replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[\s_*()]+/g, '')
 
 function cellText(value: CellValue): string {
   if (value === null || value === undefined) return ''
@@ -41,7 +41,7 @@ export async function readIngredientExcel(data: ArrayBuffer): Promise<Ingredient
   const aliases: Record<string, 'name' | 'unit' | 'minimumStock'> = {
     tennguyenlieu: 'name', name: 'name',
     donvitinh: 'unit', donvi: 'unit', unit: 'unit',
-    muctontoithieu: 'minimumStock', tontoithieu: 'minimumStock', minimumstock: 'minimumStock',
+    muctontoithieu: 'minimumStock', dinhmuctontoithieu: 'minimumStock', tontoithieu: 'minimumStock', minimumstock: 'minimumStock',
   }
   sheet.getRow(1).eachCell((cell, col) => {
     const key = aliases[normalizeHeader(cellText(cell.value))]
@@ -92,24 +92,4 @@ export function toIngredientRequest(row: IngredientImportRow): CreateIngredientR
     unit: row.unit,
     minimumStock: row.minimumStock ? Number(row.minimumStock.replace(',', '.')) : null,
   }
-}
-
-export async function downloadIngredientTemplate() {
-  const { default: ExcelJS } = await import('exceljs')
-  const workbook = new ExcelJS.Workbook()
-  const sheet = workbook.addWorksheet('Nguyên liệu')
-  sheet.addRow(['Tên nguyên liệu', 'Đơn vị tính', 'Mức tồn tối thiểu'])
-  sheet.addRow(['Gạo ST25', 'kg', 5])
-  sheet.addRow(['Dầu ăn', 'lít', 2.5])
-  sheet.getRow(1).font = { bold: true }
-  sheet.columns.forEach((column) => { column.width = 26 })
-  const buffer = await workbook.xlsx.writeBuffer()
-  const url = URL.createObjectURL(new Blob([new Uint8Array(buffer)], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'mau-nhap-nguyen-lieu.xlsx'
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
