@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { scrollPageToTop } from '@/shared/utils/pagination'
 import { toast } from 'sonner'
 import {
   Search,
@@ -16,6 +17,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Badge } from '@/shared/components/ui/badge'
 import { billApi } from '@/features/billing/api/billApi'
+import { settingsApi } from '@/features/settings/api/settingsApi'
 import { printReceiptViaBrowser } from '@/features/billing/utils/receiptPrinter'
 import { BillDetailModal } from '@/features/billing/components/BillDetailModal'
 import { getApiErrorMessage } from '@/shared/lib/axios'
@@ -85,7 +87,13 @@ export function BillsPage() {
     toast.success(`Đã sao chép mã HĐ: ${code}`)
   }
 
-  const handleQuickPrint = (bill: BillResponse) => {
+  const handleQuickPrint = async (bill: BillResponse) => {
+    const agentOnline = await settingsApi.isPrintAgentOnline()
+    if (agentOnline) {
+      await billApi.printBill(bill.id)
+      toast.success(`Đã gửi lệnh in hóa đơn ${bill.billCode} tới Print Agent`)
+      return
+    }
     printReceiptViaBrowser({
       title: 'HÓA ĐƠN THANH TOÁN',
       billCode: bill.billCode,
@@ -100,9 +108,16 @@ export function BillsPage() {
         unitPrice: it.unitPrice,
         subtotal: it.subtotal || it.unitPrice * it.quantity,
       })),
-      amountBeforeDiscount: bill.amountBeforeDiscount,
+      amountBeforeDiscount: Math.max(
+        0,
+        bill.amountBeforeDiscount - (bill.totalTax ?? 0)
+      ),
       discountAmount: bill.discountAmount,
       promotionCode: bill.promotionCode,
+      taxRows: (bill.taxBreakdowns || []).map((t) => ({
+        rate: t.rate,
+        amount: t.taxAmount,
+      })),
       totalAmount: bill.totalAmount,
       payments: (bill.payments || []).map((p) => ({
         method: p.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản',
@@ -364,7 +379,10 @@ export function BillsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                onClick={() => {
+                  setPage((p) => Math.max(0, p - 1))
+                  scrollPageToTop()
+                }}
                 disabled={page === 0}
                 className="h-8 px-2.5 text-xs"
               >
@@ -374,7 +392,10 @@ export function BillsPage() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setPage((p) => Math.min(pageData.totalPages - 1, p + 1))}
+                onClick={() => {
+                  setPage((p) => Math.min(pageData.totalPages - 1, p + 1))
+                  scrollPageToTop()
+                }}
                 disabled={page >= pageData.totalPages - 1}
                 className="h-8 px-2.5 text-xs"
               >

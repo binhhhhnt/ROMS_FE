@@ -69,6 +69,7 @@ export interface MenuListParams {
   size: number
   categoryId?: number
   status?: MenuStatus
+  search?: string
   sort: string
   quantity?: number
   forOrder?: boolean

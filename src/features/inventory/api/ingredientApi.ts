@@ -5,7 +5,6 @@ import type {
   CreateIngredientRequest,
   UpdateIngredientRequest,
   IngredientFilterParams,
-  ExcelImportResult,
 } from '@/features/inventory/types/ingredient.types'
 
 export const ingredientApi = {
@@ -73,18 +72,5 @@ export const ingredientApi = {
       responseType: 'blob',
     })
     return res.data
-  },
-
-  async importExcel(file: File): Promise<ExcelImportResult> {
-    const body = new FormData()
-    body.append('file', file)
-    const res = await apiClient.post<ApiResponse<ExcelImportResult>>(
-      '/api/ingredients/excel/import',
-      body,
-      {
-        headers: { 'Content-Type': undefined },
-      }
-    )
-    return res.data.data
   },
 }

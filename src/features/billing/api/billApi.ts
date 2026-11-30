@@ -55,8 +55,14 @@ export const billApi = {
     await apiClient.post(`/api/bills/${id}/print`)
   },
 
-  async printProforma(sessionId: number): Promise<void> {
-    await apiClient.post(`/api/bills/sessions/${sessionId}/print-proforma`)
+  async printProforma(
+    sessionId: number,
+    options?: {
+      promotionCode?: string
+      discountAmount?: number
+    }
+  ): Promise<void> {
+    await apiClient.post(`/api/bills/sessions/${sessionId}/print-proforma`, options ?? {})
   },
 }
 

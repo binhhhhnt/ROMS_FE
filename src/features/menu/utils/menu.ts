@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { ERROR_CODE_MESSAGES, getApiErrorCode } from '@/shared/lib/errorMessages'
 import { menuStatuses, type MenuItemImage, type MenuStatus } from '../types/menu.types'
 
 export const menuStatusLabels: Record<MenuStatus, string> = {
@@ -28,6 +29,10 @@ export function positiveMenuId(value: string | null | undefined): number | null 
 }
 
 export function getMenuErrorMessage(error: unknown): string {
+  const code = getApiErrorCode(error)
+  if (code && ERROR_CODE_MESSAGES[code]) {
+    return ERROR_CODE_MESSAGES[code]
+  }
   if (axios.isAxiosError(error)) {
     switch (error.response?.status) {
       case 400: return 'Thông tin chưa hợp lệ. Vui lòng kiểm tra dữ liệu và thử lại.'

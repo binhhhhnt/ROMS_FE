@@ -11,6 +11,7 @@ export function useMenuFilters(tablet = false) {
   const categoryValue = search.get('categoryId') ?? ''
   const categoryId = positiveMenuId(categoryValue)
   const statusValue = search.get('status') ?? ''
+  const searchValue = search.get('search')?.trim() ?? ''
   const sort = search.get('sort') ?? 'id,asc'
   const invalid = !/^\d+$/.test(pageValue) || !Number.isSafeInteger(page) || page >= 2147483647
     || (!!categoryValue && categoryId === null) || !sorts.includes(sort)
@@ -20,6 +21,7 @@ export function useMenuFilters(tablet = false) {
     size: tablet ? 100 : 20,
     categoryId: categoryId ?? undefined,
     status: tablet ? undefined : isMenuStatus(statusValue) ? statusValue : undefined,
+    search: searchValue || undefined,
     forOrder: tablet ? true : undefined,
     sort,
   }
