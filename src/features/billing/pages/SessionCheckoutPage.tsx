@@ -169,7 +169,10 @@ export function SessionCheckoutPage() {
             closedAt: savedBill.closedAt || savedBill.createdAt || new Date().toISOString(),
             billCode: savedBill.billCode,
             items: receiptItems,
-            amountBeforeDiscount: savedBill.amountBeforeDiscount,
+            amountBeforeDiscount: Math.max(
+              0,
+              savedBill.amountBeforeDiscount - (savedBill.totalTax ?? preview?.totalTax ?? 0)
+            ),
             discountAmount: savedBill.discountAmount,
             promotionCode: savedBill.promotionCode,
             taxRows,
@@ -245,7 +248,7 @@ export function SessionCheckoutPage() {
       openedAt: preview.openedAt,
       closedAt: new Date().toISOString(),
       items: receiptItems,
-      amountBeforeDiscount: preview.amountBeforeDiscount,
+      amountBeforeDiscount: preview.subtotal,
       discountAmount,
       promotionCode: activePromo?.code,
       taxRows,
