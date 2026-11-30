@@ -165,7 +165,7 @@ export function KitchenLayout() {
             .isPrintAgentOnline()
             .then(async (agentOnline) => {
               if (agentOnline) {
-                await kitchenApi.printOrderTicket(orderId)
+                // Print Agent đã nhận lệnh KITCHEN_ORDER tự động từ Backend OrderServiceImpl
                 return
               }
               const order = await kitchenApi.getKitchenOrderById(orderId)

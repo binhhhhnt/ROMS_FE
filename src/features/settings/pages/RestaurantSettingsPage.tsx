@@ -158,9 +158,9 @@ export function RestaurantSettingsPage() {
       receiptFooter: receiptFooter.trim(),
       printReadyTicket,
       printKitchenOrderTicket,
-      billPrinterName: billPrinterName.trim() ? billPrinterName.trim() : null,
+      billPrinterName: billPrinterName.trim(),
       billPaperSize,
-      readyTicketPrinterName: readyTicketPrinterName.trim() ? readyTicketPrinterName.trim() : null,
+      readyTicketPrinterName: readyTicketPrinterName.trim(),
       readyTicketPaperSize,
     })
   }
