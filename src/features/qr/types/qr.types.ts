@@ -47,7 +47,13 @@ export interface QrOrdersTrackingResponse {
   tableId: number
   tableCode: string
   pendingRequests: QrOrderRequestResponse[]
+  cancelledRequests: QrOrderRequestResponse[]
   confirmedOrders: OrderResponse[]
+}
+
+export interface ConfirmQrOrderItemInput {
+  id: number
+  quantity: number
 }
 
 export interface QrOrderRequestCreateRequest {

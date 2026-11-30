@@ -4,6 +4,7 @@ import type { ApiResponse, PageResponse } from '@/shared/types/api.types'
 import type { CategoryResponse } from '@/features/menu/types/category.types'
 import type { MenuItemReadResponse } from '@/features/menu/types/menu.types'
 import type {
+  ConfirmQrOrderItemInput,
   GenerateTableQrResponse,
   QrContextResponse,
   QrOrderRequestCreateRequest,
@@ -73,9 +74,13 @@ export const qrApi = {
     return res.data.data
   },
 
-  confirmQrOrder: async (id: number): Promise<QrOrderRequestResponse> => {
+  confirmQrOrder: async (
+    id: number,
+    items?: ConfirmQrOrderItemInput[]
+  ): Promise<QrOrderRequestResponse> => {
     const res = await apiClient.post<ApiResponse<QrOrderRequestResponse>>(
-      `/api/qr-orders/${id}/confirm`
+      `/api/qr-orders/${id}/confirm`,
+      items ? { items } : undefined
     )
     return res.data.data
   },
