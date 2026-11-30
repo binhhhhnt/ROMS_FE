@@ -85,6 +85,8 @@ export interface BillResponse {
   discountAmount: number
   surchargeAmount?: number
   surchargeNote?: string | null
+  taxBreakdowns?: TaxBreakdownDto[]
+  totalTax?: number
   totalAmount: number
   items: BillItemResponse[]
   payments: PaymentResponse[]

@@ -108,9 +108,18 @@ export function BillsPage() {
         unitPrice: it.unitPrice,
         subtotal: it.subtotal || it.unitPrice * it.quantity,
       })),
-      amountBeforeDiscount: bill.amountBeforeDiscount,
+      amountBeforeDiscount: Math.max(
+        0,
+        bill.amountBeforeDiscount - (bill.totalTax ?? 0)
+      ),
       discountAmount: bill.discountAmount,
       promotionCode: bill.promotionCode,
+      surchargeAmount: bill.surchargeAmount,
+      surchargeNote: bill.surchargeNote,
+      taxRows: (bill.taxBreakdowns || []).map((t) => ({
+        rate: t.rate,
+        amount: t.taxAmount,
+      })),
       totalAmount: bill.totalAmount,
       payments: (bill.payments || []).map((p) => ({
         method: p.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản',

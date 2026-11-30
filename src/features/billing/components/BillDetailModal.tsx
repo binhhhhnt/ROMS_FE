@@ -48,11 +48,18 @@ export function BillDetailModal({ isOpen, onClose, bill }: BillDetailModalProps)
         unitPrice: it.unitPrice,
         subtotal: it.subtotal || it.unitPrice * it.quantity,
       })),
-      amountBeforeDiscount: bill.amountBeforeDiscount,
+      amountBeforeDiscount: Math.max(
+        0,
+        bill.amountBeforeDiscount - (bill.totalTax ?? 0)
+      ),
       discountAmount: bill.discountAmount,
       promotionCode: bill.promotionCode,
       surchargeAmount: bill.surchargeAmount,
       surchargeNote: bill.surchargeNote,
+      taxRows: (bill.taxBreakdowns || []).map((t) => ({
+        rate: t.rate,
+        amount: t.taxAmount,
+      })),
       totalAmount: bill.totalAmount,
       payments: (bill.payments || []).map((p) => ({
         method: p.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản',
@@ -152,8 +159,21 @@ export function BillDetailModal({ isOpen, onClose, bill }: BillDetailModalProps)
           <div className="p-4 bg-card rounded-lg border border-border space-y-2 text-xs">
             <div className="flex justify-between text-muted">
               <span>Tổng tiền món trước giảm</span>
-              <span className="font-semibold text-text tabular-nums">{formatVnd(bill.amountBeforeDiscount)}</span>
+              <span className="font-semibold text-text tabular-nums">
+                {formatVnd(Math.max(0, bill.amountBeforeDiscount - (bill.totalTax ?? 0)))}
+              </span>
             </div>
+
+            {bill.taxBreakdowns && bill.taxBreakdowns.length > 0 && (
+              <div className="space-y-1">
+                {bill.taxBreakdowns.map((tax) => (
+                  <div key={tax.rate} className="flex justify-between text-muted">
+                    <span>Thuế VAT ({tax.rate}%)</span>
+                    <span className="font-semibold text-text tabular-nums">+{formatVnd(tax.taxAmount)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {bill.discountAmount > 0 && (
               <div className="flex justify-between items-center text-status-completed">
