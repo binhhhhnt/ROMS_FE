@@ -485,19 +485,6 @@ export function SessionCheckoutPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <input
-                    type="number"
-                    min={0}
-                    step={1}
-                    placeholder="Số tiền phụ phí (VNĐ)..."
-                    value={surchargeInput}
-                    onKeyDown={(e) => handleNumericKeyDown(e, 'integer')}
-                    onPaste={(e) => handleNumericPaste(e, 'integer')}
-                    onChange={(e) => setSurchargeInput(sanitizeNumericString(e.target.value, 'integer'))}
-                    className="w-full h-10 px-3 text-xs bg-card border border-border rounded-md text-text tabular-nums focus:outline-hidden focus:ring-2 focus:ring-accent"
-                  />
-                </div>
-                <div>
-                  <input
                     type="text"
                     maxLength={255}
                     placeholder={surchargeAmount > 0 ? 'Lý do phụ phí (bắt buộc)...' : 'Lý do phụ phí...'}
@@ -508,6 +495,19 @@ export function SessionCheckoutPage() {
                         ? 'border-amber-500'
                         : 'border-border'
                     }`}
+                  />
+                </div>
+                <div>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Số tiền phụ phí (VNĐ)..."
+                    value={surchargeInput}
+                    onKeyDown={(e) => handleNumericKeyDown(e, 'integer')}
+                    onPaste={(e) => handleNumericPaste(e, 'integer')}
+                    onChange={(e) => setSurchargeInput(sanitizeNumericString(e.target.value, 'integer'))}
+                    className="w-full h-10 px-3 text-xs bg-card border border-border rounded-md text-text tabular-nums focus:outline-hidden focus:ring-2 focus:ring-accent"
                   />
                 </div>
               </div>

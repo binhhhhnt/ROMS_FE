@@ -18,7 +18,7 @@ import {
 import { Button } from '@/shared/components/ui/button'
 import { Card } from '@/shared/components/ui/card'
 
-type PrintTab = 'bill' | 'ready' | 'order'
+type PrintTab = 'bill' | 'proforma' | 'ready' | 'order'
 type PaperOption = 'DEFAULT' | 'K80' | 'K58' | 'A5'
 
 const SAMPLE_NOW = '2026-11-28T18:30:00.000Z'
@@ -35,15 +35,29 @@ export function PrintTemplatesPage() {
 
   const activePaperSize: 'K80' | 'K58' | 'A5' = useMemo(() => {
     if (paperOverride !== 'DEFAULT') return paperOverride
-    if (activeTab === 'bill') {
+    if (activeTab === 'bill' || activeTab === 'proforma') {
       return (settings?.billPaperSize as 'K80' | 'K58' | 'A5') || 'K80'
     }
     return (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80'
   }, [activeTab, paperOverride, settings])
 
+  const backendTemplateType: 'BILL' | 'PROFORMA' | 'KITCHEN_READY' | 'KITCHEN_ORDER' =
+    activeTab === 'bill'
+      ? 'BILL'
+      : activeTab === 'proforma'
+        ? 'PROFORMA'
+        : activeTab === 'ready'
+          ? 'KITCHEN_READY'
+          : 'KITCHEN_ORDER'
+
+  const { data: backendPreview, isLoading: isLoadingPreview } = useQuery({
+    queryKey: ['print-template-preview', backendTemplateType, activePaperSize],
+    queryFn: () => settingsApi.getPrintTemplatePreview(backendTemplateType, activePaperSize),
+  })
+
   const sampleReceiptData: ReceiptPrintData = useMemo(
     () => ({
-      title: 'HÓA ĐƠN THANH TOÁN',
+      title: activeTab === 'proforma' ? 'PHIẾU TẠM TÍNH' : 'HÓA ĐƠN THANH TOÁN',
       restaurantName: settings?.restaurantName || 'Nhà hàng ROMS',
       address: settings?.address || '123 Đường Ẩm Thực, TP. Hồ Chí Minh',
       phone: settings?.phone || '0901 234 567',
@@ -79,7 +93,7 @@ export function PrintTemplatesPage() {
       payments: [{ method: 'CASH', amount: 194000 }],
       paperSize: activePaperSize,
     }),
-    [activePaperSize, settings]
+    [activePaperSize, activeTab, settings]
   )
 
   const sampleKitchenTicketData: KitchenReadyTicketPrintData = useMemo(
@@ -105,14 +119,15 @@ export function PrintTemplatesPage() {
   )
 
   const previewHtml = useMemo(() => {
-    if (activeTab === 'bill') return buildReceiptHtml(sampleReceiptData)
+    if (backendPreview?.html) return backendPreview.html
+    if (activeTab === 'bill' || activeTab === 'proforma') return buildReceiptHtml(sampleReceiptData)
     if (activeTab === 'ready')
       return buildKitchenReadyTicketHtml(sampleKitchenTicketData)
     return buildKitchenOrderTicketHtml(sampleKitchenTicketData)
-  }, [activeTab, sampleReceiptData, sampleKitchenTicketData])
+  }, [activeTab, backendPreview?.html, sampleReceiptData, sampleKitchenTicketData])
 
   const handleTestPrint = () => {
-    if (activeTab === 'bill') {
+    if (activeTab === 'bill' || activeTab === 'proforma') {
       printReceiptViaBrowser(sampleReceiptData)
       return
     }
@@ -131,7 +146,7 @@ export function PrintTemplatesPage() {
         : 'w-full max-w-[350px]'
 
   const configuredPaperLabel =
-    activeTab === 'bill'
+    activeTab === 'bill' || activeTab === 'proforma'
       ? settings?.billPaperSize || 'K80'
       : settings?.readyTicketPaperSize || 'K80'
 
@@ -180,6 +195,18 @@ export function PrintTemplatesPage() {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('proforma')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+              activeTab === 'proforma'
+                ? 'bg-card text-primary shadow-xs'
+                : 'text-muted hover:text-text'
+            }`}
+          >
+            <Receipt className="w-3.5 h-3.5" />
+            Phiếu tạm tính
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('ready')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
               activeTab === 'ready'
@@ -221,7 +248,7 @@ export function PrintTemplatesPage() {
 
       {/* Live Thermal Ticket Preview */}
       <Card className="p-6 border border-border bg-surface/40 flex flex-col items-center justify-center">
-        {isLoading ? (
+        {isLoading || isLoadingPreview ? (
           <div className="h-[460px] flex items-center justify-center text-sm text-muted">
             Đang tải cấu hình phiếu in...
           </div>

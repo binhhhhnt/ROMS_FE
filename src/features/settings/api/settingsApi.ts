@@ -121,6 +121,18 @@ export const settingsApi = {
     }
   },
 
+  async getPrintTemplatePreview(
+    type: 'BILL' | 'PROFORMA' | 'KITCHEN_READY' | 'KITCHEN_ORDER',
+    paperSize?: 'K80' | 'K58' | 'A5'
+  ): Promise<{ type: string; paperSize?: string; html: string }> {
+    const params = new URLSearchParams({ type })
+    if (paperSize) params.append('paperSize', paperSize)
+    const res = await apiClient.get<
+      ApiResponse<{ type: string; paperSize?: string; html: string }>
+    >(`/api/print-templates/preview?${params.toString()}`)
+    return res.data.data
+  },
+
   async getTaxCategories(): Promise<TaxCategoryResponse[]> {
     const res = await apiClient.get<ApiResponse<TaxCategoryResponse[]>>('/api/tax-categories')
     return res.data.data

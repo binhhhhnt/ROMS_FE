@@ -492,7 +492,7 @@ export function RestaurantSettingsPage() {
                 <Badge variant="secondary" className="text-[10px]">Thu ngân / Quầy Bar</Badge>
               </div>
               <p className="text-xs text-text-secondary">
-                Dùng khi in phiếu tạm tính tại bàn hoặc xuất hóa đơn thanh toán cho khách hàng.
+                Dùng khi in phiếu tạm tính tại bàn hoặc xuất hóa đơn thanh toán cho khách hàng. (Nếu máy POS đã chọn máy in Local trong app ROMS Print Agent, hệ thống sẽ ưu tiên máy in Local đó.)
               </p>
 
               <div className="space-y-3 pt-2">
