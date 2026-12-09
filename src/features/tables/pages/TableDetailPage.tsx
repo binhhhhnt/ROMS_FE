@@ -107,7 +107,7 @@ export function TableDetailPage() {
         refetchOrders()
         if (payload?.newStatus === 'READY') {
           toast.success(
-            `Bàn ${table?.tableCode}: Món "${payload.itemName || 'Món ăn'}" đã nấu xong, hãy bưng ra bàn!`,
+            `Bàn ${table?.tableCode}: Món "${payload.itemName || 'Món'}" đã xử lý xong, hãy trả món!`,
             { duration: 8000 }
           )
         }
@@ -313,7 +313,7 @@ export function TableDetailPage() {
   const handleOpenCheckout = () => {
     if (hasUnfinishedDishes) {
       toast.error(
-        'Bàn vẫn còn món chưa hoàn thành (đang chờ, đang nấu hoặc chưa bưng ra bàn). Vui lòng hoàn tất hoặc hủy trước khi thanh toán!',
+        'Bàn vẫn còn món chưa hoàn thành (đang chờ, đang xử lý hoặc chưa trả ra bàn). Vui lòng hoàn tất hoặc hủy trước khi thanh toán!',
         { duration: 6000 }
       )
       return
@@ -328,7 +328,7 @@ export function TableDetailPage() {
   const handleOpenCloseConfirm = () => {
     if (hasUnfinishedDishes) {
       toast.error(
-        'Bàn vẫn còn món chưa hoàn thành (đang chờ, đang nấu hoặc chưa bưng ra bàn). Vui lòng hoàn tất hoặc hủy trước khi đóng phiên!',
+        'Bàn vẫn còn món chưa hoàn thành (đang chờ, đang xử lý hoặc chưa trả ra bàn). Vui lòng hoàn tất hoặc hủy trước khi đóng phiên!',
         { duration: 6000 }
       )
       return
@@ -539,10 +539,10 @@ export function TableDetailPage() {
             <div className="bg-card border border-border border-l-4 border-l-status-ready rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="font-semibold text-sm text-text">
-                  Có {allReadyItems.reduce((s, i) => s + i.quantity, 0)} suất món đã nấu xong
+                  Có {allReadyItems.reduce((s, i) => s + i.quantity, 0)} suất đã xử lý xong
                 </div>
                 <p className="text-xs text-muted mt-0.5">
-                  Sẵn sàng bưng ra phục vụ Bàn {table.tableCode}.
+                  Sẵn sàng trả ra phục vụ Bàn {table.tableCode}.
                 </p>
               </div>
 
@@ -554,7 +554,7 @@ export function TableDetailPage() {
                   className="h-11 px-4 text-sm font-semibold shrink-0"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-1.5" />
-                  Bưng tất cả ({allReadyItems.length} món)
+                  Trả tất cả ({allReadyItems.length} món)
                 </Button>
               )}
             </div>
@@ -623,7 +623,7 @@ export function TableDetailPage() {
 
             {isOrdersLoading ? (
               <div className="py-8 text-center text-xs text-muted bg-card border border-border rounded-lg">
-                Đang tải danh sách món ăn của bàn...
+                Đang tải danh sách món của bàn...
               </div>
             ) : sessionOrders.length === 0 ? (
               <div className="text-center py-8 bg-card border border-dashed border-border rounded-lg text-xs text-muted">
@@ -655,7 +655,7 @@ export function TableDetailPage() {
                           {order.status === 'COOKING' && (
                             <Badge variant="cooking">
                               <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
-                              Đang nấu
+                              Đang xử lý
                             </Badge>
                           )}
                           {order.status === 'COMPLETED' && (
@@ -745,7 +745,7 @@ export function TableDetailPage() {
                                     <>
                                       <Badge variant="pending">
                                         <span className="w-2 h-2 rounded-full bg-status-pending shrink-0" />
-                                        Chờ nấu
+                                        Chờ tiếp nhận
                                       </Badge>
                                       <Button
                                         type="button"
@@ -780,14 +780,14 @@ export function TableDetailPage() {
                                       className="h-9 px-3.5 text-xs font-semibold"
                                     >
                                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                                      Đã bưng ra bàn
+                                      Đã trả ra bàn
                                     </Button>
                                   ) : item.status === 'COMPLETED' ? (
-                                    <Badge variant="completed">Đã phục vụ</Badge>
+                                    <Badge variant="completed">Hoàn thành</Badge>
                                   ) : item.status === 'COOKING' ? (
                                     <Badge variant="cooking">
                                       <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
-                                      Đang nấu
+                                      Đang xử lý
                                     </Badge>
                                   ) : item.status === 'CANCELLED' ? (
                                     <Badge variant="cancelled">Đã hủy</Badge>
@@ -932,7 +932,7 @@ export function TableDetailPage() {
           <span>
             {hasBillableOrders ? (
               <>
-                Phiên phục vụ của <strong className="text-text">Bàn {table?.tableCode}</strong> đang có món ăn phát sinh. Bạn có chắc chắn muốn đóng phiên trực tiếp mà không qua bước lập hóa đơn thanh toán?
+                Phiên phục vụ của <strong className="text-text">Bàn {table?.tableCode}</strong> đang có món phát sinh. Bạn có chắc chắn muốn đóng phiên trực tiếp mà không qua bước lập hóa đơn thanh toán?
               </>
             ) : (
               <>

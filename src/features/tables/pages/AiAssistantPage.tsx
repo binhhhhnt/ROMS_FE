@@ -130,7 +130,7 @@ export function AiAssistantPage() {
       try {
         recognitionRef.current.start()
         setIsListening(true)
-        toast.info('Đang lắng nghe... Quý khách hãy nói yêu cầu món ăn (tiếng Việt)')
+        toast.info('Đang lắng nghe... Quý khách hãy nói yêu cầu món')
       } catch {
         setIsListening(false)
       }
@@ -173,7 +173,7 @@ export function AiAssistantPage() {
       const botMessage: ChatMessage = {
         id: `bot-${Date.now()}`,
         sender: 'bot',
-        text: res.message || 'Dưới đây là các món ăn được lựa chọn riêng theo khẩu vị của quý khách:',
+        text: res.message || 'Dưới đây là các món được lựa chọn riêng theo khẩu vị của quý khách:',
         timestamp: new Date().toISOString(),
         recommendations: res.recommendations || [],
       }
@@ -235,7 +235,7 @@ export function AiAssistantPage() {
               )}
             </div>
             <p className="text-xs text-white/80">
-              Gợi ý món ăn chuẩn vị • Kiểm tra nguyên liệu tồn kho theo thời gian thực
+              Gợi ý món chuẩn vị • Kiểm tra nguyên liệu tồn kho theo thời gian thực
             </p>
           </div>
         </div>
@@ -266,8 +266,8 @@ export function AiAssistantPage() {
             {/* Avatar */}
             <div
               className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-xs ${msg.sender === 'user'
-                  ? 'bg-primary text-white'
-                  : 'bg-primary/10 text-primary border border-primary/20'
+                ? 'bg-primary text-white'
+                : 'bg-primary/10 text-primary border border-primary/20'
                 }`}
             >
               {msg.sender === 'user' ? (
@@ -281,8 +281,8 @@ export function AiAssistantPage() {
             <div className={`space-y-3 max-w-[85%] sm:max-w-[78%]`}>
               <div
                 className={`p-4 rounded-2xl shadow-xs text-sm leading-relaxed ${msg.sender === 'user'
-                    ? 'bg-primary text-white rounded-tr-xs'
-                    : 'bg-card border border-border text-text rounded-tl-xs'
+                  ? 'bg-primary text-white rounded-tr-xs'
+                  : 'bg-card border border-border text-text rounded-tl-xs'
                   }`}
               >
                 <div className="whitespace-pre-line">{msg.text}</div>

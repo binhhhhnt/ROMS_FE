@@ -292,7 +292,7 @@ export function SessionDetailPage() {
                     {order.status === 'COOKING' && (
                       <Badge variant="cooking">
                         <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
-                        Đang nấu
+                        Đang xử lý
                       </Badge>
                     )}
                     {order.status === 'COMPLETED' && (
@@ -354,13 +354,13 @@ export function SessionDetailPage() {
 
                           <div className="shrink-0">
                             {item.status === 'PENDING' ? (
-                              <Badge variant="pending">Chờ nấu</Badge>
+                              <Badge variant="pending">Chờ tiếp nhận</Badge>
                             ) : item.status === 'READY' ? (
-                              <Badge variant="ready">Sẵn sàng</Badge>
+                              <Badge variant="ready">Sẵn sàng phục vụ</Badge>
                             ) : item.status === 'COMPLETED' ? (
-                              <Badge variant="completed">Đã phục vụ</Badge>
+                              <Badge variant="completed">Hoàn thành</Badge>
                             ) : item.status === 'COOKING' ? (
-                              <Badge variant="cooking">Đang nấu</Badge>
+                              <Badge variant="cooking">Đang xử lý</Badge>
                             ) : item.status === 'CANCELLED' ? (
                               <Badge variant="cancelled">Đã hủy</Badge>
                             ) : null}

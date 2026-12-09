@@ -26,10 +26,10 @@ export function KitchenSummaryTableBreakdown({
       <div className="h-full bg-card border border-dashed border-border rounded-lg p-12 flex flex-col items-center justify-center text-center">
         <UtensilsCrossed className="w-8 h-8 text-muted/60 mb-3" />
         <h3 className="font-semibold text-sm text-text mb-1">
-          Chưa chọn món ăn
+          Chưa chọn món
         </h3>
         <p className="text-xs text-muted max-w-sm leading-relaxed">
-          Chọn một món ăn ở danh sách bên trái để xem chi tiết từng bàn đang gọi món này.
+          Chọn một món ở danh sách bên trái để xem chi tiết từng bàn đang gọi món này.
         </p>
       </div>
     )
@@ -125,9 +125,9 @@ export function KitchenSummaryTableBreakdown({
                     onClick={() => onUpdateItemStatus(item.orderId, item.itemId, 'COOKING')}
                     disabled={isDishBatchProcessing || updatingItemIds.has(item.itemId)}
                     className="h-9 px-3.5 text-xs font-semibold"
-                    title="Nhận nấu cho bàn này"
+                    title="Nhận xử lý cho bàn này"
                   >
-                    Nấu
+                    Nhận
                   </Button>
                 ) : (
                   <Button
@@ -137,9 +137,9 @@ export function KitchenSummaryTableBreakdown({
                     onClick={() => onUpdateItemStatus(item.orderId, item.itemId, 'READY')}
                     disabled={isDishBatchProcessing || updatingItemIds.has(item.itemId)}
                     className="h-9 px-3.5 text-xs font-semibold"
-                    title="Ra món cho bàn này"
+                    title="Xong món cho bàn này"
                   >
-                    Ra món
+                    Xong
                   </Button>
                 )}
               </div>

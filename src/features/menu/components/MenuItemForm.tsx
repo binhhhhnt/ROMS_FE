@@ -101,7 +101,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
       if (deleting) { event.preventDefault(); return }
       void handleSubmit(submit)(event)
     }} noValidate className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6" aria-busy={isSubmitting || pending || deleting}>
-      <h2 className="text-lg font-bold text-primary">Thông tin món ăn</h2>
+      <h2 className="text-lg font-bold text-primary">Thông tin món</h2>
       <fieldset disabled={isSubmitting || pending || deleting} className="mt-5 grid min-w-0 gap-5 md:grid-cols-2">
         {/* Name */}
         <div className="md:col-span-2">
@@ -200,7 +200,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
       </fieldset>
       {submitError && <p role="alert" className="mt-5 rounded-lg bg-status-cancelled/5 p-3 text-sm text-status-cancelled">{submitError}</p>}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-        {item && <CatalogDeleteButton kind="dish" id={item.id} name={item.name} label="Xóa món ăn" disabled={isSubmitting || pending || deleting} onBusyChange={setDeleting} onDeleted={onDeleted} />}
+        {item && <CatalogDeleteButton kind="dish" id={item.id} name={item.name} label="Xóa món" disabled={isSubmitting || pending || deleting} onBusyChange={setDeleting} onDeleted={onDeleted} />}
         <Button className="ml-auto" type="submit" isLoading={isSubmitting || pending} disabled={deleting || !categories.isSuccess || categories.data.length === 0}>{item ? 'Lưu thông tin' : 'Tạo món và tiếp tục'}</Button>
       </div>
     </form>

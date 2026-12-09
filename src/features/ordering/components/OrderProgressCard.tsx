@@ -42,9 +42,9 @@ export function OrderProgressCard({
       case 'PENDING':
         return <Badge variant="pending">Chờ tiếp nhận</Badge>
       case 'COOKING':
-        return <Badge variant="cooking">Đang chế biến</Badge>
+        return <Badge variant="cooking">Đang xử lý</Badge>
       case 'COMPLETED':
-        return <Badge variant="completed">Đã hoàn thành</Badge>
+        return <Badge variant="completed">Hoàn thành</Badge>
       case 'CANCELLED':
         return <Badge variant="cancelled">Đã hủy</Badge>
       default:
@@ -57,11 +57,11 @@ export function OrderProgressCard({
       case 'PENDING':
         return <Badge variant="pending" className="text-[11px]">Chờ tiếp nhận</Badge>
       case 'COOKING':
-        return <Badge variant="cooking" className="text-[11px]">Đang nấu</Badge>
+        return <Badge variant="cooking" className="text-[11px]">Đang xử lý</Badge>
       case 'READY':
         return <Badge variant="ready" className="text-[11px] animate-pulse">Sẵn sàng phục vụ</Badge>
       case 'COMPLETED':
-        return <Badge variant="completed" className="text-[11px]">Đã bưng món</Badge>
+        return <Badge variant="completed" className="text-[11px]">Hoàn thành</Badge>
       case 'CANCELLED':
         return <Badge variant="cancelled" className="text-[11px]">Đã hủy</Badge>
       default:

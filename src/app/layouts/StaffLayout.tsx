@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, Link, NavLink, useNavigate, useMatch, useLocation } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/app/store/authStore'
 import { authApi } from '@/features/auth/api/authApi'
+import { settingsApi } from '@/features/settings/api/settingsApi'
 import { Button } from '@/shared/components/ui/button'
 import {
   UtensilsCrossed,
@@ -27,6 +29,7 @@ import {
   PanelLeftOpen,
   Menu,
   X,
+  QrCode,
   ChefHat,
   Printer,
   type LucideIcon,
@@ -34,6 +37,7 @@ import {
 import { cn } from '@/shared/utils/cn'
 import { StaffCallPanel } from '@/features/tables/components/StaffCallPanel'
 import { ReadyDishesPanel } from '@/features/tables/components/ReadyDishesPanel'
+import { QrOrderNotificationPanel } from '@/features/qr/components/QrOrderNotificationPanel'
 
 interface SidebarNavItem {
   to: string
@@ -72,10 +76,14 @@ export function StaffLayout() {
 
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
-  const [activePanel, setActivePanel] = useState<'ready' | 'calls' | null>(null)
+  const [activePanel, setActivePanel] = useState<'qr' | 'ready' | 'calls' | null>(null)
   const mainRef = useRef<HTMLElement>(null)
 
   const closeAllPanels = useCallback(() => setActivePanel(null), [])
+  const toggleQrPanel = useCallback(
+    () => setActivePanel((prev) => (prev === 'qr' ? null : 'qr')),
+    []
+  )
   const toggleReadyPanel = useCallback(
     () => setActivePanel((prev) => (prev === 'ready' ? null : 'ready')),
     []
@@ -104,20 +112,28 @@ export function StaffLayout() {
   }
 
   const isOwner = user?.role === 'OWNER'
-  const isServiceOrOwner = isOwner || user?.role === 'SERVICE_STAFF'
+  const isCashierOrOwner = isOwner || user?.role === 'CASHIER_STAFF'
+  const isServiceOrOwner = isOwner || user?.role === 'SERVICE_STAFF' || user?.role === 'CASHIER_STAFF'
   const isInventoryOrOwner = isOwner || user?.role === 'INVENTORY_STAFF'
+
+  const { data: settings } = useQuery({
+    queryKey: ['restaurant-settings'],
+    queryFn: () => settingsApi.getSettings(),
+    enabled: isServiceOrOwner,
+  })
+  const qrOrderingEnabled = settings?.qrOrderingEnabled ?? true
 
   const navGroups: SidebarNavGroup[] = [
     {
       id: 'overview',
       title: 'Tổng quan & Báo cáo',
       items: [
-        { to: '/owner/dashboard', label: 'Tổng quan', icon: LayoutDashboard, visible: isOwner },
+        { to: '/owner/dashboard', label: 'Tổng quan', icon: LayoutDashboard, visible: isCashierOrOwner },
         {
           to: '/owner/reports/revenue',
           label: 'Báo cáo & Thống kê',
           icon: BarChart3,
-          visible: isOwner,
+          visible: isCashierOrOwner,
           isActiveOverride: isReportsPage,
         },
       ],
@@ -126,8 +142,8 @@ export function StaffLayout() {
       id: 'finance',
       title: 'Tài chính',
       items: [
-        { to: '/owner/bills', label: 'Lịch sử hóa đơn', icon: ReceiptText, visible: isOwner },
-        { to: '/owner/expenses', label: 'Quản lý Chi phí', icon: Receipt, visible: isOwner },
+        { to: '/owner/bills', label: 'Lịch sử hóa đơn', icon: ReceiptText, visible: isServiceOrOwner },
+        { to: '/owner/expenses', label: 'Quản lý Chi phí', icon: Receipt, visible: isCashierOrOwner },
       ],
     },
     {
@@ -135,6 +151,7 @@ export function StaffLayout() {
       title: 'Vận hành bàn & Order',
       items: [
         { to: '/tables', label: 'Sơ đồ bàn', icon: Layers, visible: isServiceOrOwner },
+        { to: '/staff/qr-orders', label: 'Xác nhận đơn QR', icon: QrCode, visible: isServiceOrOwner && qrOrderingEnabled },
         { to: '/staff/orders', label: 'Danh sách Order', icon: ClipboardList, visible: isServiceOrOwner },
         { to: '/sessions/history', label: 'Lịch sử phiên bàn', icon: History, visible: isServiceOrOwner },
         { to: '/ai-assistant', label: 'Trợ lý AI Gemini', icon: Sparkles, visible: isServiceOrOwner },
@@ -166,6 +183,7 @@ export function StaffLayout() {
       items: [
         { to: '/kitchen/cooking', label: 'Bếp', icon: ChefHat, visible: isOwner },
         { to: '/owner/users', label: 'Quản lý tài khoản', icon: Users, visible: isOwner },
+        { to: '/owner/qr-tables', label: 'Quản lý QR bàn', icon: QrCode, visible: isOwner },
         { to: '/owner/print-templates', label: 'Quản lý phiếu in', icon: Printer, visible: isOwner },
         { to: '/owner/settings', label: 'Cài đặt & Thuế', icon: Sliders, visible: isOwner },
       ],
@@ -272,8 +290,15 @@ export function StaffLayout() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          {(user?.role === 'SERVICE_STAFF' || user?.role === 'OWNER') && (
+          {isServiceOrOwner && (
             <>
+              {qrOrderingEnabled && (
+                <QrOrderNotificationPanel
+                  isOpen={activePanel === 'qr'}
+                  onToggle={toggleQrPanel}
+                  onClose={closeAllPanels}
+                />
+              )}
               <ReadyDishesPanel
                 isOpen={activePanel === 'ready'}
                 onToggle={toggleReadyPanel}

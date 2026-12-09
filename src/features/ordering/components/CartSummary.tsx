@@ -34,7 +34,7 @@ export function CartSummary() {
       <div className="flex flex-col justify-between gap-4">
         <div className="flex items-start gap-2.5 rounded-xl bg-surface/40 p-3 text-xs leading-relaxed text-text/80">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-          <p>Món ăn sau khi gửi sẽ được chuyển trực tiếp vào bếp. Vui lòng kiểm tra kỹ danh sách món trước khi xác nhận.</p>
+          <p>Món sau khi gửi sẽ được chuyển trực tiếp vào bếp. Vui lòng kiểm tra kỹ danh sách món trước khi xác nhận.</p>
         </div>
         <Link to="/tablet/checkout" className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-accent">
           Kiểm tra và gửi đơn

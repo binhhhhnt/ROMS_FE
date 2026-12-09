@@ -152,8 +152,8 @@ export function ReadyDishesPanel({
             ? 'text-status-ready bg-status-ready/10 hover:bg-status-ready/20 animate-pulse'
             : 'text-white/80 hover:bg-primary-hover hover:text-white'
         )}
-        title="Món ăn chờ bưng ra bàn"
-        aria-label="Món ăn chờ bưng ra bàn"
+        title="Món chờ bưng ra bàn"
+        aria-label="Món chờ bưng ra bàn"
       >
         <Utensils className="w-5 h-5" />
 
@@ -178,7 +178,7 @@ export function ReadyDishesPanel({
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-status-ready" />
                 <span className="font-semibold text-sm text-text">
-                  Món ăn chờ bưng ({totalReadyDishes})
+                  Món chờ bưng ({totalReadyDishes})
                 </span>
               </div>
               <button

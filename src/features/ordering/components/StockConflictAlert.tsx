@@ -32,7 +32,7 @@ export function StockConflictAlert({
         <div className="bg-white/80 rounded-lg p-3.5 border border-status-cancelled/20 flex flex-col gap-2">
           <span className="text-xs font-semibold text-text flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 text-status-pending" />
-            Các món ăn bị ảnh hưởng:
+            Các món bị ảnh hưởng:
           </span>
           <ul className="text-xs text-text flex flex-col gap-1.5 pl-2">
             {details.affectedMenuItems.map((item) => (

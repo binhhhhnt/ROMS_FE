@@ -3,6 +3,7 @@ import { AuthLayout } from '@/app/layouts/AuthLayout'
 import { StaffLayout } from '@/app/layouts/StaffLayout'
 import { KitchenLayout } from '@/app/layouts/KitchenLayout'
 import { TabletLayout } from '@/app/layouts/TabletLayout'
+import { QrLayout } from '@/features/qr/layouts/QrLayout'
 import { AuthGuard, PublicOnlyGuard, RoleGuard } from '@/app/routes/guards'
 
 import { LoginPage } from '@/features/auth/pages/LoginPage'
@@ -20,6 +21,11 @@ import { TabletCartPage } from '@/features/ordering/pages/TabletCartPage'
 import { TabletCheckoutPage } from '@/features/ordering/pages/TabletCheckoutPage'
 import { TabletOrderSuccessPage } from '@/features/ordering/pages/TabletOrderSuccessPage'
 import { TabletOrderTrackingPage } from '@/features/ordering/pages/TabletOrderTrackingPage'
+import { QrMenuPage } from '@/features/qr/pages/QrMenuPage'
+import { QrCartPage } from '@/features/qr/pages/QrCartPage'
+import { QrOrderTrackingPage } from '@/features/qr/pages/QrOrderTrackingPage'
+import { StaffQrOrdersPage } from '@/features/qr/pages/StaffQrOrdersPage'
+import { OwnerQrTablesPage } from '@/features/qr/pages/OwnerQrTablesPage'
 import { StaffOrdersPage } from '@/features/ordering/pages/StaffOrdersPage'
 import { StaffOrderDetailPage } from '@/features/ordering/pages/StaffOrderDetailPage'
 import { KitchenCookingPage } from '@/features/kitchen/pages/KitchenCookingPage'
@@ -65,6 +71,14 @@ export function AppRoutes() {
         </Route>
       </Route>
 
+      {/* Public QR Ordering Routes (Mobile-First) */}
+      <Route path="/qr/:qrToken" element={<QrLayout />}>
+        <Route index element={<Navigate to="menu" replace />} />
+        <Route path="menu" element={<QrMenuPage />} />
+        <Route path="cart" element={<QrCartPage />} />
+        <Route path="orders" element={<QrOrderTrackingPage />} />
+      </Route>
+
       {/* Access Denied Route */}
       <Route path="/access-denied" element={<AccessDeniedPage />} />
 
@@ -73,29 +87,38 @@ export function AppRoutes() {
         {/* Staff & Owner Layout */}
         <Route
           element={
-            <RoleGuard allowedRoles={['OWNER', 'SERVICE_STAFF', 'INVENTORY_STAFF']} />
+            <RoleGuard allowedRoles={['OWNER', 'SERVICE_STAFF', 'CASHIER_STAFF', 'INVENTORY_STAFF']} />
           }
         >
           <Route element={<StaffLayout />}>
             {/* Owner Only Routes */}
             <Route element={<RoleGuard allowedRoles={['OWNER']} />}>
-              <Route path="/owner/dashboard" element={<OwnerDashboardPage />} />
               <Route path="/owner/users" element={<UserManagementPage />} />
               <Route path="/owner/users/:userId" element={<UserManagementPage />} />
               <Route path="/owner/categories" element={<CategoryManagementPage />} />
               <Route path="/owner/menu-items" element={<MenuItemListPage />} />
               <Route path="/owner/menu-items/new" element={<MenuItemCreatePage />} />
               <Route path="/owner/menu-items/:itemId" element={<MenuItemDetailPage />} />
-              <Route path="/owner/expenses" element={<ExpensesPage />} />
               <Route path="/owner/promotions" element={<PromotionsPage />} />
-              <Route path="/owner/bills" element={<BillsPage />} />
+              <Route path="/owner/settings" element={<RestaurantSettingsPage />} />
+              <Route path="/owner/print-templates" element={<PrintTemplatesPage />} />
+              <Route path="/owner/qr-tables" element={<OwnerQrTablesPage />} />
+              <Route path="/owner/recipes" element={<RecipesPage />} />
+            </Route>
+
+            {/* Cashier & Owner Routes */}
+            <Route element={<RoleGuard allowedRoles={['CASHIER_STAFF', 'OWNER']} />}>
+              <Route path="/owner/dashboard" element={<OwnerDashboardPage />} />
+              <Route path="/owner/expenses" element={<ExpensesPage />} />
               <Route path="/owner/reports/revenue" element={<RevenueReportPage />} />
               <Route path="/owner/reports/popular-items" element={<PopularItemsReportPage />} />
               <Route path="/owner/reports/profit" element={<ProfitReportPage />} />
               <Route path="/owner/reports/operations" element={<OperationsReportPage />} />
-              <Route path="/owner/settings" element={<RestaurantSettingsPage />} />
-              <Route path="/owner/print-templates" element={<PrintTemplatesPage />} />
-              <Route path="/owner/recipes" element={<RecipesPage />} />
+            </Route>
+
+            {/* Bill History Routes (Service Staff, Cashier & Owner) */}
+            <Route element={<RoleGuard allowedRoles={['SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
+              <Route path="/owner/bills" element={<BillsPage />} />
             </Route>
 
             {/* Inventory Staff & Owner Routes */}
@@ -108,8 +131,8 @@ export function AppRoutes() {
               <Route path="/inventory/purchases/:purchaseId" element={<PurchaseDetailPage />} />
             </Route>
 
-            {/* Service Staff & Owner Routes */}
-            <Route element={<RoleGuard allowedRoles={['SERVICE_STAFF', 'OWNER']} />}>
+            {/* Service Staff, Cashier & Owner Routes */}
+            <Route element={<RoleGuard allowedRoles={['SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
               <Route path="/tables" element={<TablesOverviewPage />} />
               <Route path="/staff/tables" element={<TablesOverviewPage />} />
               <Route path="/staff/active-tables" element={<TablesOverviewPage initialActiveOnly={true} />} />
@@ -123,6 +146,7 @@ export function AppRoutes() {
               <Route path="/staff/sessions/history" element={<SessionHistoryPage />} />
               <Route path="/sessions/:sessionId/history" element={<SessionHistoryPage />} />
               <Route path="/staff/orders" element={<StaffOrdersPage />} />
+              <Route path="/staff/qr-orders" element={<StaffQrOrdersPage />} />
               <Route path="/staff/orders/:orderId" element={<StaffOrderDetailPage />} />
               <Route path="/orders" element={<StaffOrdersPage />} />
               <Route path="/orders/:orderId" element={<StaffOrderDetailPage />} />

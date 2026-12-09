@@ -140,7 +140,7 @@ export function RecipesPage() {
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Thiết lập định lượng nguyên vật liệu tiêu hao cho từng món ăn để tự động tính toán tồn kho và khấu trừ khi bán hàng.
+            Thiết lập định lượng nguyên vật liệu tiêu hao cho từng món để tự động tính toán tồn kho và khấu trừ khi bán hàng.
           </p>
         </div>
 
@@ -199,7 +199,7 @@ export function RecipesPage() {
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Tìm kiếm món ăn theo tên hoặc mô tả..."
+              placeholder="Tìm kiếm món theo tên hoặc mô tả..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-xs"
@@ -244,7 +244,7 @@ export function RecipesPage() {
           <div className="flex items-center gap-1.5">
             <Filter className="w-3.5 h-3.5 text-accent" />
             <span>
-              Hiển thị <strong>{filteredMenuItems.length}</strong> / {totalCount} món ăn
+              Hiển thị <strong>{filteredMenuItems.length}</strong> / {totalCount} món
             </span>
           </div>
           {(searchQuery || selectedCategory !== 'ALL' || selectedStatus !== 'ALL') && (
@@ -269,7 +269,7 @@ export function RecipesPage() {
             <thead className="bg-surface/50 border-b border-border text-muted-foreground font-medium">
               <tr>
                 <th className="px-4 py-3 text-left w-16">ID</th>
-                <th className="px-4 py-3 text-left">Món ăn</th>
+                <th className="px-4 py-3 text-left">Món</th>
                 <th className="px-4 py-3 text-left">Danh mục</th>
                 <th className="px-4 py-3 text-right">Giá bán</th>
                 <th className="px-4 py-3 text-center">Trạng thái bán</th>
@@ -283,7 +283,7 @@ export function RecipesPage() {
                   <td colSpan={7} className="py-16 text-center text-muted-foreground">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <RefreshCw className="w-6 h-6 animate-spin text-accent" />
-                      <span>Đang tải danh sách món ăn...</span>
+                      <span>Đang tải danh sách món...</span>
                     </div>
                   </td>
                 </tr>
@@ -292,7 +292,7 @@ export function RecipesPage() {
                   <td colSpan={7} className="py-16 text-center text-muted-foreground">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <UtensilsCrossed className="w-8 h-8 text-muted-foreground/40" />
-                      <span className="font-medium text-sm">Không tìm thấy món ăn nào phù hợp</span>
+                      <span className="font-medium text-sm">Không tìm thấy món nào phù hợp</span>
                       <span className="text-xs">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc danh mục.</span>
                     </div>
                   </td>
@@ -395,8 +395,8 @@ export function RecipesPage() {
                               {maxPossible != null && maxPossible === 0
                                 ? 'Hết nguyên liệu (0 suất)'
                                 : maxPossible != null && maxPossible > 0
-                                ? `Kho còn ${maxPossible} suất (Tạm ngưng)`
-                                : 'Hết nguyên liệu'}
+                                  ? `Kho còn ${maxPossible} suất (Tạm ngưng)`
+                                  : 'Hết nguyên liệu'}
                             </span>
                           </div>
                         )}

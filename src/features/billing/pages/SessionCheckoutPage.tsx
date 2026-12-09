@@ -303,7 +303,7 @@ export function SessionCheckoutPage() {
               Thanh toán — {displayTableCode}
             </h1>
             <p className="text-xs text-muted mt-0.5">
-              Kiểm tra chi tiết món ăn, áp mã ưu đãi và hoàn tất thu tiền
+              Kiểm tra chi tiết món, áp mã ưu đãi và hoàn tất thu tiền
             </p>
           </div>
         </div>
@@ -347,7 +347,7 @@ export function SessionCheckoutPage() {
         </div>
       ) : !preview || preview.items.length === 0 ? (
         <div className="bg-card border border-border rounded-lg py-16 text-center space-y-3">
-          <p className="text-muted text-sm">Phiên bàn chưa có món ăn nào để thanh toán.</p>
+          <p className="text-muted text-sm">Phiên bàn chưa có món nào để thanh toán.</p>
           <Button size="sm" variant="outline" onClick={() => navigate(backPath)}>
             Quay lại
           </Button>
@@ -532,11 +532,10 @@ export function SessionCheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('CASH')}
-                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
-                    activeTab === 'CASH'
+                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${activeTab === 'CASH'
                       ? 'bg-primary text-white border-primary'
                       : 'bg-card text-text border-border hover:bg-muted-bg'
-                  }`}
+                    }`}
                 >
                   <Banknote className={`w-4 h-4 ${activeTab === 'CASH' ? 'text-white' : 'text-emerald-600'}`} />
                   Tiền mặt
@@ -544,11 +543,10 @@ export function SessionCheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('BANK_TRANSFER')}
-                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
-                    activeTab === 'BANK_TRANSFER'
+                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${activeTab === 'BANK_TRANSFER'
                       ? 'bg-primary text-white border-primary'
                       : 'bg-card text-text border-border hover:bg-muted-bg'
-                  }`}
+                    }`}
                 >
                   <QrCode className={`w-4 h-4 ${activeTab === 'BANK_TRANSFER' ? 'text-white' : 'text-sky-600'}`} />
                   Chuyển khoản
@@ -556,11 +554,10 @@ export function SessionCheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('SPLIT')}
-                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
-                    activeTab === 'SPLIT'
+                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${activeTab === 'SPLIT'
                       ? 'bg-primary text-white border-primary'
                       : 'bg-card text-text border-border hover:bg-muted-bg'
-                  }`}
+                    }`}
                 >
                   <Split className={`w-4 h-4 ${activeTab === 'SPLIT' ? 'text-white' : 'text-amber-600'}`} />
                   Kết hợp
@@ -592,11 +589,10 @@ export function SessionCheckoutPage() {
                           key={amt}
                           type="button"
                           onClick={() => setCashTenderedInput(String(amt))}
-                          className={`h-9 px-3 rounded-md text-xs font-semibold border tabular-nums transition-colors cursor-pointer ${
-                            cashTendered === amt
+                          className={`h-9 px-3 rounded-md text-xs font-semibold border tabular-nums transition-colors cursor-pointer ${cashTendered === amt
                               ? 'bg-primary text-white border-primary'
                               : 'bg-card hover:bg-muted-bg text-text border-border'
-                          }`}
+                            }`}
                         >
                           {amt === totalAmount
                             ? `Đủ (${amt.toLocaleString('vi-VN')}đ)`
@@ -617,11 +613,10 @@ export function SessionCheckoutPage() {
 
                   {changeAmount !== null && (
                     <div
-                      className={`p-3.5 rounded-md border border-border border-l-4 flex items-center justify-between bg-card ${
-                        changeAmount >= 0
+                      className={`p-3.5 rounded-md border border-border border-l-4 flex items-center justify-between bg-card ${changeAmount >= 0
                           ? 'border-l-status-ready text-status-ready'
                           : 'border-l-status-cancelled text-status-cancelled'
-                      }`}
+                        }`}
                     >
                       <span className="text-sm font-medium text-text">
                         {changeAmount >= 0 ? 'Tiền thừa trả khách:' : 'Còn thiếu:'}

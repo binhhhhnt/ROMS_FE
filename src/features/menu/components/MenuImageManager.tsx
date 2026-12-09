@@ -46,7 +46,7 @@ export function MenuImageManager({ menuItemId, images, onChanged }: {
       setFile(null)
       if (inputRef.current) inputRef.current.value = ''
       await onChanged()
-      toast.success('Đã tải ảnh món ăn.')
+      toast.success('Đã tải ảnh món.')
     } catch (failure) {
       setError(getMenuErrorMessage(failure))
     } finally {
@@ -57,12 +57,12 @@ export function MenuImageManager({ menuItemId, images, onChanged }: {
 
   return (
     <section className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6" aria-labelledby="menu-images-title">
-      <h2 id="menu-images-title" className="text-lg font-bold text-primary">Ảnh món ăn</h2>
+      <h2 id="menu-images-title" className="text-lg font-bold text-primary">Ảnh món</h2>
       <p className="mt-2 text-sm text-muted">Ảnh được hiển thị theo thứ tự tăng dần. Chấp nhận JPEG, PNG, WebP; tối đa 5 MB mỗi ảnh.</p>
       <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {orderedMenuImages(images).map((image) => (
           <div key={image.id} className="overflow-hidden rounded-lg border border-border">
-            <MenuImage src={image.imageUrl} name="Ảnh món ăn đã tải lên" className="aspect-square" />
+            <MenuImage src={image.imageUrl} name="Ảnh món đã tải lên" className="aspect-square" />
             <div className="flex items-center justify-between gap-2 p-2">
               <span className="text-xs text-muted">Thứ tự: {image.displayOrder}</span>
               <Button size="icon" variant="ghost" aria-label={`Xóa ảnh có thứ tự ${image.displayOrder}`} disabled={busy} onClick={() => setDeleting(image)}><Trash2 className="h-4 w-4 text-status-cancelled" /></Button>
@@ -88,11 +88,11 @@ export function MenuImageManager({ menuItemId, images, onChanged }: {
       </div>
       {file && <div className="mt-4 flex items-center gap-3"><SelectedImagePreview file={file} /><p className="break-all text-sm text-muted">{file.name}</p></div>}
       {error && <p role="alert" className="mt-4 text-sm text-status-cancelled">{error} Thông tin món đã lưu vẫn được giữ nguyên.</p>}
-      {deleting && <MenuConfirmationDialog title="Xóa ảnh món ăn?" description="Ảnh sẽ được gỡ khỏi món ăn sau khi máy chủ xác nhận." confirmLabel="Xóa ảnh" destructive
+      {deleting && <MenuConfirmationDialog title="Xóa ảnh món?" description="Ảnh sẽ được gỡ khỏi món sau khi máy chủ xác nhận." confirmLabel="Xóa ảnh" destructive
         onClose={() => setDeleting(null)} onConfirm={async () => {
           await menuApi.deleteImage(menuItemId, deleting.id)
           await onChanged()
-          toast.success('Đã xóa ảnh món ăn.')
+          toast.success('Đã xóa ảnh món.')
         }} />}
     </section>
   )

@@ -38,7 +38,7 @@ export function getMenuErrorMessage(error: unknown): string {
       case 400: return 'Thông tin chưa hợp lệ. Vui lòng kiểm tra dữ liệu và thử lại.'
       case 401: return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
       case 403: return 'Bạn không có quyền xem hoặc thực hiện thao tác này.'
-      case 404: return 'Món ăn hoặc dữ liệu liên quan không còn tồn tại hay không được phép hiển thị.'
+      case 404: return 'Món hoặc dữ liệu liên quan không còn tồn tại hay không được phép hiển thị.'
       case 409: return 'Trạng thái hoặc dữ liệu đã thay đổi. Vui lòng làm mới và kiểm tra lại.'
       case 413: return 'Tệp ảnh quá lớn. Vui lòng chọn ảnh không quá 5 MB.'
     }

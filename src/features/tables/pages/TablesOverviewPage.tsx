@@ -202,7 +202,7 @@ export function TablesOverviewPage({ initialActiveOnly = true }: TablesOverviewP
 
       if (hasUnfinished) {
         toast.error(
-          `Bàn ${table.tableCode} vẫn còn món chưa hoàn thành (đang chờ, đang nấu hoặc chưa bưng ra bàn). Vui lòng hoàn tất hoặc hủy trước khi đóng phiên!`,
+          `Bàn ${table.tableCode} vẫn còn món chưa hoàn thành (đang chờ, đang xử lý hoặc chưa bưng ra bàn). Vui lòng hoàn tất hoặc hủy trước khi đóng phiên!`,
           { duration: 6000 }
         )
         return
@@ -554,9 +554,9 @@ export function TablesOverviewPage({ initialActiveOnly = true }: TablesOverviewP
         onManageAreas={
           isOwner
             ? () => {
-                setIsTableModalOpen(false)
-                setIsAreaModalOpen(true)
-              }
+              setIsTableModalOpen(false)
+              setIsAreaModalOpen(true)
+            }
             : undefined
         }
       />
@@ -589,7 +589,7 @@ export function TablesOverviewPage({ initialActiveOnly = true }: TablesOverviewP
             Bàn này hiện không có đơn gọi món nào (hoặc đã hủy hết). Bạn có chắc chắn muốn đóng trực tiếp phiên phục vụ cho{' '}
             <strong className="text-text">Bàn {closeSessionTarget?.tableCode}</strong>?
             <span className="block mt-1 text-[11px] text-muted">
-              Lưu ý: Không thể đóng bàn nếu còn món ăn đang chế biến hoặc chưa hoàn tất thanh toán.
+              Lưu ý: Không thể đóng bàn nếu còn món đang xử lý hoặc chưa hoàn tất thanh toán.
             </span>
           </span>
         }

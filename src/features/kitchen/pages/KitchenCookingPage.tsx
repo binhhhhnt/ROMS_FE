@@ -64,7 +64,7 @@ export function KitchenCookingPage() {
       const order = orders.find((o) => o.id === orderId)
       const currentItem = order?.items.find((i) => i.id === itemId)
       if (currentItem?.status === 'PENDING' && targetStatus !== 'COOKING') {
-        toast.error('Món chưa nấu, phải bắt đầu "Nấu" trước khi ra món!')
+        toast.error('Món chưa nhận, phải bấm "Nhận" trước khi báo "Xong"!')
         return
       }
 
@@ -110,7 +110,7 @@ export function KitchenCookingPage() {
       if (!order) return
       const cookingItems = order.items.filter((i) => i.status === 'COOKING')
       if (cookingItems.length === 0) {
-        toast.error('Chưa có món nào đang nấu để ra quầy!')
+        toast.error('Chưa có món nào đang xử lý để ra quầy!')
         return
       }
       await kitchenApi.readyAll(orderId)
@@ -197,11 +197,11 @@ export function KitchenCookingPage() {
               ĐANG CHẾ BIẾN
             </h1>
             <span className="px-3 py-1 rounded-full text-xs font-black bg-primary text-white">
-              {activeCookingOrders.length} ĐƠN CẦN NẤU ({stats.cookingDishes} SUẤT)
+              {activeCookingOrders.length} ĐƠN CẦN XỬ lÝ ({stats.cookingDishes} SUẤT)
             </span>
           </div>
           <p className="text-xs text-muted mt-0.5">
-            Quản lý tiến độ nấu từng món. Khi món nấu xong, bấm &ldquo;Ra món&rdquo; để chuyển ra quầy chờ bưng
+            Quản lý tiến độ xử lý từng món. Khi món xử lý xong, bấm &ldquo;Xong&rdquo; để chuyển ra quầy chờ trả
           </p>
         </div>
 
@@ -240,13 +240,13 @@ export function KitchenCookingPage() {
         <div className="bg-card border border-dashed border-border rounded-2xl p-16 text-center flex flex-col items-center justify-center my-8 shadow-xs">
           <h2 className="text-lg font-bold text-text mb-1">
             {orders.length > 0
-              ? 'Tất cả các món đã nấu xong & chuyển ra quầy!'
-              : 'Hiện không có món nào cần nấu'}
+              ? 'Tất cả các món đã xử lý xong & chuyển ra quầy!'
+              : 'Hiện không có món nào cần xử lý'}
           </h2>
           <p className="text-xs text-muted max-w-md leading-relaxed mb-6">
             {orders.length > 0
-              ? 'Toàn bộ món ăn của các đơn đang chế biến đã chuyển sang quầy chờ bưng. Bạn có thể sang màn hình Quầy chờ bưng món để theo dõi phục vụ.'
-              : 'Bếp đã hoàn thành tất cả các món ăn hoặc chưa có đơn hàng mới được đặt từ khách.'}
+              ? 'Toàn bộ món của các đơn đang chế biến đã chuyển sang quầy chờ trả. Bạn có thể sang màn hình Quầy chờ trả đồ để theo dõi phục vụ.'
+              : 'Bếp đã hoàn thành tất cả các món hoặc chưa có đơn hàng mới được đặt từ khách.'}
           </p>
           <div className="flex gap-3">
             <Link to="/kitchen/ready">
@@ -255,7 +255,7 @@ export function KitchenCookingPage() {
                 size="md"
                 className="bg-status-ready hover:bg-emerald-600 font-bold"
               >
-                Xem Quầy Chờ Bưng Món
+                Xem Quầy Chờ Trả Đồ
               </Button>
             </Link>
           </div>

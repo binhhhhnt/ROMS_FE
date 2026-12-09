@@ -20,8 +20,10 @@ import { categoryApi } from '@/features/menu/api/categoryApi'
 import { tableApi } from '@/features/tables/api/tableApi'
 import { orderApi } from '@/features/ordering/api/orderApi'
 import { useMenuRealtime } from '@/features/menu/hooks/useMenuRealtime'
+import { useRefreshMenu } from '@/features/menu/hooks/useMenu'
 import { fetchAllPages } from '@/shared/utils/pagination'
 import { getApiErrorMessage } from '@/shared/lib/axios'
+import { shouldRefreshMenuOnOrderError } from '@/shared/lib/errorMessages'
 import type { OrderResponse } from '@/features/ordering/types/ordering.types'
 
 interface CartItem {
@@ -55,6 +57,7 @@ export function StaffOrderModal({
 
   // Realtime menu updates sync
   useMenuRealtime(isOpen)
+  const refreshMenu = useRefreshMenu()
 
   // 1. Fetch menu items (returns AVAILABLE and TEMPORARILY_UNAVAILABLE with BOM)
   const { data: menuData, isLoading: isLoadingMenu } = useQuery({
@@ -178,7 +181,7 @@ export function StaffOrderModal({
     }
 
     if (cart.length === 0) {
-      toast.error('Vui lòng chọn ít nhất một món ăn')
+      toast.error('Vui lòng chọn ít nhất một món')
       return
     }
 
@@ -201,6 +204,9 @@ export function StaffOrderModal({
       if (onSuccess) onSuccess(createdOrder)
       onClose()
     } catch (err) {
+      if (shouldRefreshMenuOnOrderError(err)) {
+        void refreshMenu()
+      }
       toast.error(getApiErrorMessage(err) || 'Không thể tạo đơn hàng')
     } finally {
       setIsSubmitting(false)
@@ -273,7 +279,7 @@ export function StaffOrderModal({
               <div className="relative w-full">
                 <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
-                  placeholder="Tìm món ăn nhanh..."
+                  placeholder="Tìm món nhanh..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9 h-9 text-xs w-full"
@@ -286,8 +292,8 @@ export function StaffOrderModal({
                   type="button"
                   onClick={() => setSelectedCategory('ALL')}
                   className={`text-xs px-3 py-1.5 rounded-md border whitespace-nowrap font-medium transition-colors cursor-pointer ${selectedCategory === 'ALL'
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-card border-border hover:bg-muted-bg text-text'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-card border-border hover:bg-muted-bg text-text'
                     }`}
                 >
                   Tất cả
@@ -299,8 +305,8 @@ export function StaffOrderModal({
                     type="button"
                     onClick={() => setSelectedCategory(cat.id.toString())}
                     className={`text-xs px-3 py-1.5 rounded-md border whitespace-nowrap font-medium transition-colors cursor-pointer ${selectedCategory === cat.id.toString()
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-card border-border hover:bg-muted-bg text-text'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-card border-border hover:bg-muted-bg text-text'
                       }`}
                   >
                     {cat.name}
@@ -313,12 +319,12 @@ export function StaffOrderModal({
             <div className="flex-1 overflow-y-auto pr-1">
               {isLoadingMenu ? (
                 <div className="h-64 flex items-center justify-center text-xs text-muted">
-                  Đang tải danh sách món ăn...
+                  Đang tải danh sách món...
                 </div>
               ) : filteredMenuItems.length === 0 ? (
                 <div className="h-64 flex flex-col items-center justify-center text-center p-6 text-muted">
                   <Utensils className="w-10 h-10 mb-2 opacity-30" />
-                  <p className="text-xs">Không tìm thấy món ăn nào phù hợp</p>
+                  <p className="text-xs">Không tìm thấy món nào phù hợp</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -331,10 +337,10 @@ export function StaffOrderModal({
                       <div
                         key={item.id}
                         className={`p-3 rounded-lg border flex flex-col justify-between gap-2.5 transition-colors ${isOutOfStock
-                            ? 'border-border bg-card opacity-60'
-                            : qty > 0
-                              ? 'border-primary bg-surface/40'
-                              : 'border-border bg-card hover:border-primary/40'
+                          ? 'border-border bg-card opacity-60'
+                          : qty > 0
+                            ? 'border-primary bg-surface/40'
+                            : 'border-border bg-card hover:border-primary/40'
                           }`}
                       >
                         <div>

@@ -162,7 +162,7 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
       const result = await menuApi.importExcel(file)
       const successCount = result.insertedCount + result.updatedCount
       if (result.errorCount === 0) {
-        toast.success(`Đã nhập thành công ${successCount} món ăn!`)
+        toast.success(`Đã nhập thành công ${successCount} món!`)
         onSuccess()
         onClose()
         return
@@ -285,7 +285,7 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
               <FileSpreadsheet className="h-10 w-10 text-muted/50 mb-2" />
               <p className="text-sm font-medium">Chưa có file nào được chọn</p>
               <p className="text-xs text-muted mt-1 max-w-sm">
-                Vui lòng tải file mẫu về, điền danh sách món ăn theo các danh mục có sẵn và tải lên tại đây.
+                Vui lòng tải file mẫu về, điền danh sách món theo các danh mục có sẵn và tải lên tại đây.
               </p>
             </div>
           )}
@@ -336,13 +336,12 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
                       return (
                         <tr
                           key={row.rowNumber}
-                          className={`transition-colors ${
-                            !isRowSelected
-                              ? 'opacity-40 bg-surface/10'
-                              : hasError
+                          className={`transition-colors ${!isRowSelected
+                            ? 'opacity-40 bg-surface/10'
+                            : hasError
                               ? 'bg-status-cancelled/5'
                               : 'hover:bg-surface/20'
-                          }`}
+                            }`}
                         >
                           <td className="px-3 py-2.5 text-center">
                             <input
@@ -364,15 +363,14 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
                           </td>
                           <td className="px-3 py-2.5">
                             <span
-                              className={`rounded px-1.5 py-0.5 ${
-                                !row.category
-                                  ? 'bg-status-cancelled/10 text-status-cancelled'
-                                  : validCategories.some(
-                                      (c) => c.toLowerCase() === row.category.toLowerCase()
-                                    )
+                              className={`rounded px-1.5 py-0.5 ${!row.category
+                                ? 'bg-status-cancelled/10 text-status-cancelled'
+                                : validCategories.some(
+                                  (c) => c.toLowerCase() === row.category.toLowerCase()
+                                )
                                   ? 'bg-surface text-text'
                                   : 'bg-status-cancelled/10 text-status-cancelled font-medium'
-                              }`}
+                                }`}
                             >
                               {row.category || 'Trống'}
                             </span>

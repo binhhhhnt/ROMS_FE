@@ -385,7 +385,7 @@ export function RestaurantSettingsPage() {
                 </Button>
               </div>
               <CardDescription>
-                Các mức thuế suất (%) được cấu hình cho từng món ăn trong thực đơn
+                Các mức thuế suất (%) được cấu hình cho từng món trong thực đơn
               </CardDescription>
             </CardHeader>
 

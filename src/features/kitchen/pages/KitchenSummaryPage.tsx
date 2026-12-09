@@ -154,7 +154,7 @@ export function KitchenSummaryPage() {
       const order = orders.find((o) => o.id === orderId)
       const currentItem = order?.items.find((i) => i.id === itemId)
       if (currentItem?.status === 'PENDING' && targetStatus !== 'COOKING') {
-        toast.error('Món chưa nấu, phải bắt đầu "Nấu" trước khi ra món!')
+        toast.error('Món chưa nhận, phải bấm "Nhận" trước khi báo "Xong"!')
         return
       }
 
@@ -195,13 +195,13 @@ export function KitchenSummaryPage() {
     try {
       const pendingItems = dish.tableItems.filter((i) => i.status === 'PENDING')
       if (pendingItems.length === 0) {
-        toast.info('Không có suất nào đang chờ nấu.')
+        toast.info('Không có suất nào đang chờ xử lý.')
         return
       }
       for (const item of pendingItems) {
         await kitchenApi.updateOrderItemStatus(item.orderId, item.itemId, 'COOKING')
       }
-      toast.success(`Đã nhận nấu tất cả (${pendingItems.length} suất) món ${dish.menuItemName}!`)
+      toast.success(`Đã nhận tất cả (${pendingItems.length} suất) món ${dish.menuItemName}!`)
       await queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
     } catch (err) {
       toast.error(getApiErrorMessage(err))
@@ -220,7 +220,7 @@ export function KitchenSummaryPage() {
     try {
       const cookingItems = dish.tableItems.filter((i) => i.status === 'COOKING')
       if (cookingItems.length === 0) {
-        toast.error('Chưa có suất nào đang nấu để ra món! Vui lòng bấm "Nấu" trước.')
+        toast.error('Chưa có suất nào đang xử lý! Vui lòng bấm "Nhận" trước.')
         return
       }
       for (const item of cookingItems) {
@@ -251,7 +251,7 @@ export function KitchenSummaryPage() {
           }
         }
       }
-      toast.success(`Đã ra tất cả (${cookingItems.length} suất đang nấu) món ${dish.menuItemName}!`)
+      toast.success(`Đã ra tất cả (${cookingItems.length} suất đang xử lý) món ${dish.menuItemName}!`)
       await queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
     } catch (err) {
       toast.error(getApiErrorMessage(err))
@@ -275,11 +275,11 @@ export function KitchenSummaryPage() {
               TỔNG HỢP CHẾ BIẾN
             </h1>
             <span className="px-3 py-1 rounded-full text-xs font-black bg-primary text-white">
-              {totalDishesCount} MÓN ({totalPortionsCount} SUẤT CẦN NẤU)
+              {totalDishesCount} MÓN ({totalPortionsCount} SUẤT CẦN XỬ LÝ)
             </span>
           </div>
           <p className="text-xs text-muted mt-0.5">
-            Tổng hợp số lượng theo từng món ăn để gom mẻ chế biến cùng lúc. Chọn món để xem danh sách bàn cần phục vụ.
+            Tổng hợp số lượng theo từng món để gom mẻ chế biến cùng lúc. Chọn món để xem danh sách bàn cần phục vụ.
           </p>
         </div>
 
@@ -312,10 +312,10 @@ export function KitchenSummaryPage() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h2 className="text-lg font-bold text-text mb-1">
-            Không có món ăn nào đang chờ chế biến!
+            Không có món nào đang chờ chế biến!
           </h2>
           <p className="text-xs text-muted max-w-md leading-relaxed mb-6">
-            Bếp đã hoàn thành toàn bộ món ăn hoặc chưa có đơn đặt món mới từ khách. Các món đã nấu xong được chuyển sang Quầy chờ bưng.
+            Bếp đã hoàn thành toàn bộ món hoặc chưa có đơn đặt món mới từ khách. Các món đã nấu xong được chuyển sang Quầy chờ trả.
           </p>
           <Link to="/kitchen/ready">
             <Button
@@ -323,17 +323,17 @@ export function KitchenSummaryPage() {
               size="md"
               className="bg-status-ready hover:bg-emerald-600 font-bold"
             >
-              Xem Quầy Chờ Bưng Món
+              Xem Quầy Chờ Trả Đồ
             </Button>
           </Link>
         </div>
       ) : (
         /* Split Screen: Panel 1 (Left: Master Dishes List) & Panel 2 (Right: Table Breakdown) */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
-          {/* Panel 1: Danh sách tổng hợp món ăn */}
+          {/* Panel 1: Danh sách tổng hợp món */}
           <div className="lg:col-span-5 flex flex-col min-h-0 bg-surface/30 rounded-2xl p-2 sm:p-3 border border-border">
             <div className="flex items-center justify-between px-2 py-1.5 mb-2 text-xs font-bold text-muted uppercase tracking-wider">
-              <span>Danh sách món cần nấu ({consolidatedDishes.length})</span>
+              <span>Danh sách món cần xử lý ({consolidatedDishes.length})</span>
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-3 pr-1">

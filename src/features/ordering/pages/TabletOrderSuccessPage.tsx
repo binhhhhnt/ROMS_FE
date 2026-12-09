@@ -60,7 +60,7 @@ export function TabletOrderSuccessPage() {
         Đã gửi đơn vào bếp thành công!
       </h2>
       <p className="text-sm text-muted max-w-md mb-8 leading-relaxed">
-        Nhà bếp đã nhận được danh sách món ăn của quý khách và sẽ tiến hành chuẩn bị theo đúng thứ tự.
+        Nhà bếp đã nhận được danh sách món của quý khách và sẽ tiến hành chuẩn bị theo đúng thứ tự.
       </p>
 
       {/* Order Info Card */}

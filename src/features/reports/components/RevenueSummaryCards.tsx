@@ -71,7 +71,7 @@ export function RevenueSummaryCards({ trends, overview, isLoading = false }: Rev
           </div>
         </div>
         <div className="mt-3 pt-2 border-t border-border/60 text-[11px] text-muted">
-          Tổng giá trị các món ăn trong đơn hoàn thành
+          Tổng giá trị các món trong đơn hoàn thành
         </div>
       </Card>
 

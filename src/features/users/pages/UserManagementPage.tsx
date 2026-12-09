@@ -212,6 +212,7 @@ export function UserManagementPage() {
       case 'OWNER':
         return 'default'
       case 'SERVICE_STAFF':
+      case 'CASHIER_STAFF':
         return 'ready'
       case 'KITCHEN_STAFF':
         return 'cooking'
@@ -230,6 +231,8 @@ export function UserManagementPage() {
         return 'Quản trị viên'
       case 'SERVICE_STAFF':
         return 'Nhân viên phục vụ'
+      case 'CASHIER_STAFF':
+        return 'Nhân viên thu ngân'
       case 'KITCHEN_STAFF':
         return 'Nhân viên bếp'
       case 'INVENTORY_STAFF':
@@ -337,6 +340,7 @@ export function UserManagementPage() {
               <option value="">Tất cả vai trò nhân viên</option>
               <option value="OWNER">Quản trị viên (OWNER)</option>
               <option value="SERVICE_STAFF">Nhân viên phục vụ (SERVICE_STAFF)</option>
+              <option value="CASHIER_STAFF">Nhân viên thu ngân (CASHIER_STAFF)</option>
               <option value="KITCHEN_STAFF">Nhân viên bếp (KITCHEN_STAFF)</option>
               <option value="INVENTORY_STAFF">Nhân viên kho (INVENTORY_STAFF)</option>
             </select>

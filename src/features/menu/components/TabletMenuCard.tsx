@@ -6,6 +6,7 @@ import { useAuthStore } from '@/app/store/authStore'
 import { useCartStore } from '@/features/ordering/store/cartStore'
 import { Button } from '@/shared/components/ui/button'
 import { menuApi } from '../api/menuApi'
+import { useRefreshMenu } from '../hooks/useMenu'
 import type { MenuItemReadResponse } from '../types/menu.types'
 import { formatMenuPrice, getMenuErrorMessage, orderedMenuImages } from '../utils/menu'
 import { MenuImage } from './MenuImage'
@@ -13,6 +14,7 @@ import { MenuImage } from './MenuImage'
 export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
   const [adding, setAdding] = useState(false)
   const addingRef = useRef(false)
+  const refreshMenu = useRefreshMenu()
   const sellable = item.availability.sellable && item.status === 'AVAILABLE'
 
   const addOne = async () => {
@@ -39,6 +41,7 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
       }
       if (!latest.availability.sellable || latest.status !== 'AVAILABLE') {
         toast.error('Món hiện chưa thể đặt thêm. Vui lòng chọn món khác hoặc xem chi tiết.')
+        void refreshMenu()
         return
       }
       if (current && current.price !== latest.price) {
@@ -52,6 +55,7 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
       toast.success(`Đã thêm 1 phần ${latest.name} vào giỏ.`)
     } catch (error) {
       toast.error(getMenuErrorMessage(error))
+      void refreshMenu()
     } finally {
       addingRef.current = false
       setAdding(false)
@@ -130,7 +134,6 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
             </span>
           )}
         </div>
-        {!sellable && <p className="mt-2 text-xs font-medium text-rose-500">Tạm ngưng phục vụ</p>}
       </div>
     </article>
   )

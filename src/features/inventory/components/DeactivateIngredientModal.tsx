@@ -69,8 +69,8 @@ export function DeactivateIngredientModal({
             <strong className="text-primary font-semibold">"{ingredient.name}"</strong>?
           </p>
           <div className="p-3 bg-surface/50 border border-surface rounded-lg text-xs text-muted space-y-1">
-            <p>&bull; Nguyên liệu bị ngưng sử dụng sẽ không thể gán vào công thức món ăn mới.</p>
-            <p>&bull; Nếu nguyên liệu đang nằm trong công thức của món ăn đang hoạt động, hệ thống sẽ từ chối để đảm bảo tính toàn vẹn dữ liệu.</p>
+            <p>&bull; Nguyên liệu bị ngưng sử dụng sẽ không thể gán vào công thức món mới.</p>
+            <p>&bull; Nếu nguyên liệu đang nằm trong công thức của món đang hoạt động, hệ thống sẽ từ chối để đảm bảo tính toàn vẹn dữ liệu.</p>
           </div>
         </div>
 

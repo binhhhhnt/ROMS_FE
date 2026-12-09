@@ -217,7 +217,7 @@ export function KitchenLayout() {
   const navItems = [
     { label: 'Chế biến', path: '/kitchen/cooking', icon: Flame },
     { label: 'Tổng hợp chế biến', path: '/kitchen/summary', icon: Layers },
-    { label: 'Chờ bưng món', path: '/kitchen/ready', icon: CheckCircle2 },
+    { label: 'Chờ trả đồ', path: '/kitchen/ready', icon: CheckCircle2 },
     { label: 'Trạng thái món', path: '/kitchen/menu-availability', icon: UtensilsCrossed },
     { label: 'Công thức (BOM)', path: '/kitchen/recipes', icon: BookOpen },
   ]

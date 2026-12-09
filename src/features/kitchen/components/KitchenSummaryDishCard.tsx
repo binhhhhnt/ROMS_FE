@@ -63,8 +63,8 @@ export function KitchenSummaryDishCard({
     <div
       onClick={onSelect}
       className={`rounded-lg p-4 border transition-colors cursor-pointer select-none flex flex-col gap-3 ${isSelected
-          ? 'bg-surface/60 border-primary'
-          : 'bg-card border-border hover:border-primary/50'
+        ? 'bg-surface/60 border-primary'
+        : 'bg-card border-border hover:border-primary/50'
         }`}
     >
       {/* Top Row: Quantity Anchor + Name */}
@@ -77,13 +77,13 @@ export function KitchenSummaryDishCard({
             {dish.pendingQuantity > 0 && (
               <Badge variant="pending">
                 <span className="w-1.5 h-1.5 rounded-full bg-status-pending shrink-0" />
-                {dish.pendingQuantity} chờ nấu
+                {dish.pendingQuantity} chờ xử lý
               </Badge>
             )}
             {dish.cookingQuantity > 0 && (
               <Badge variant="cooking">
                 <span className="w-1.5 h-1.5 rounded-full bg-status-cooking shrink-0" />
-                {dish.cookingQuantity} đang nấu
+                {dish.cookingQuantity} đang xử lý
               </Badge>
             )}
             <span className="text-xs text-muted">
@@ -117,9 +117,9 @@ export function KitchenSummaryDishCard({
           onClick={handleCookAllClick}
           disabled={dish.pendingQuantity === 0 || isProcessing || hasUpdatingItems}
           className="flex-1 h-9 px-3 text-xs font-semibold"
-          title={dish.pendingQuantity > 0 ? 'Nhận nấu tất cả các suất đang chờ' : 'Không có suất nào đang chờ nấu'}
+          title={dish.pendingQuantity > 0 ? 'Nhận xử lý tất cả các suất đang chờ' : 'Không có suất nào đang chờ xử lý'}
         >
-          Nấu tất cả
+          Nhận tất cả
         </Button>
 
         <Button
@@ -129,9 +129,9 @@ export function KitchenSummaryDishCard({
           onClick={handleReadyAllClick}
           disabled={dish.cookingQuantity === 0 || isProcessing || hasUpdatingItems}
           className="flex-1 h-9 px-3 text-xs font-semibold"
-          title={dish.cookingQuantity > 0 ? `Ra ${dish.cookingQuantity} suất đang nấu ra quầy` : 'Chưa có suất nào đang nấu để ra món'}
+          title={dish.cookingQuantity > 0 ? `Ra ${dish.cookingQuantity} suất đang xử lý ra quầy` : 'Chưa có suất nào đang xử lý để ra món'}
         >
-          Ra tất cả
+          Xong tất cả
         </Button>
       </div>
     </div>

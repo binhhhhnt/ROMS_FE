@@ -76,7 +76,7 @@ export function MenuItemListPage() {
           </p>
           <h1 className="text-2xl font-bold text-primary">Danh sách món</h1>
           <p className="mt-2 text-sm text-muted">
-            Theo dõi món ăn, danh mục, giá bán và xuất nhập file Excel.
+            Theo dõi món, danh mục, giá bán và xuất nhập file Excel.
           </p>
         </div>
 
@@ -181,7 +181,7 @@ export function MenuItemListPage() {
                 </caption>
                 <thead className="bg-surface/60 border-b border-border text-xs text-muted font-medium">
                   <tr>
-                    <th scope="col" className="px-5 py-4">Món ăn</th>
+                    <th scope="col" className="px-5 py-4">Món</th>
                     <th scope="col" className="px-5 py-4">Danh mục</th>
                     <th scope="col" className="px-5 py-4">Giá</th>
                     <th scope="col" className="px-5 py-4">Trạng thái</th>

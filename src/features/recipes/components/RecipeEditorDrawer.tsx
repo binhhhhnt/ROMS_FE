@@ -322,7 +322,7 @@ export function RecipeEditorDrawer({
               </div>
             ) : isError ? (
               <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs">
-                Không thể tải công thức của món ăn này. Vui lòng thử lại.
+                Không thể tải công thức của món này. Vui lòng thử lại.
               </div>
             ) : recipe && recipe.items.length > 0 ? (
               <div className="border border-border rounded-lg overflow-x-auto bg-card">
@@ -435,7 +435,7 @@ export function RecipeEditorDrawer({
                 </div>
                 <h4 className="font-semibold text-text text-sm">Chưa có công thức định lượng (BOM)</h4>
                 <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
-                  Món ăn này chưa được gán nguyên vật liệu tiêu hao. Khi bán món, hệ thống sẽ không thể tự động trừ kho.
+                  Món này chưa được gán nguyên vật liệu tiêu hao. Khi bán món, hệ thống sẽ không thể tự động trừ kho.
                 </p>
                 {canManage && (
                   <p className="text-xs text-accent font-medium mt-3">

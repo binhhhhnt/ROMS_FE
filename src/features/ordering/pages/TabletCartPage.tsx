@@ -25,7 +25,7 @@ export function TabletCartPage() {
               Giỏ hàng của bàn
             </h2>
             <p className="text-xs text-muted">
-              Kiểm tra các món ăn trước khi chuyển bếp chế biến
+              Kiểm tra các món trước khi chuyển bếp chế biến
             </p>
           </div>
         </div>
@@ -41,7 +41,7 @@ export function TabletCartPage() {
             Giỏ hàng của bạn đang trống
           </h3>
           <p className="text-sm text-muted max-w-sm mb-6">
-            Bàn của bạn chưa chọn món nào. Hãy khám phá thực đơn để thưởng thức các món ăn ngon miệng!
+            Bàn của bạn chưa chọn món nào. Hãy khám phá thực đơn để thưởng thức các món ngon miệng!
           </p>
           <div className="flex items-center gap-3">
             <Link to="/tablet/menu">

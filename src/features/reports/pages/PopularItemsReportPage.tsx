@@ -86,10 +86,10 @@ export function PopularItemsReportPage() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-black text-text tracking-tight">
-          Báo cáo Món ăn Bán chạy
+          Báo cáo món bán chạy
         </h1>
         <p className="text-xs text-muted mt-1">
-          Đánh giá sản lượng tiêu thụ, doanh thu đóng góp và tỷ trọng món ăn được yêu thích nhất.
+          Đánh giá sản lượng tiêu thụ, doanh thu đóng góp và tỷ trọng món được yêu thích nhất.
         </p>
       </div>
 

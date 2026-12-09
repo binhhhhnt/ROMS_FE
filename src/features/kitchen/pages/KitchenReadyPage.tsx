@@ -71,14 +71,14 @@ export function KitchenReadyPage() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h1 className="text-xl sm:text-2xl font-black text-text tracking-tight">
-              QUẦY CHỜ BƯNG MÓN
+              QUẦY CHỜ TRẢ ĐỒ
             </h1>
             <span className="px-3 py-1 rounded-full text-xs font-black bg-status-ready text-white">
-              {totalReadyCount} SUẤT CẦN BƯNG ({ordersWithReadyItems.length} BÀN)
+              {totalReadyCount} SUẤT CẦN TRẢ ({ordersWithReadyItems.length} BÀN)
             </span>
           </div>
           <p className="text-xs text-muted mt-0.5">
-            Món đã nấu xong, đang đặt ở quầy chờ nhân viên phục vụ bưng ra bàn cho thực khách
+            Món đã xử lý xong, đang đặt ở quầy chờ nhân viên phục vụ trả ra bàn cho thực khách
           </p>
         </div>
 
@@ -116,10 +116,10 @@ export function KitchenReadyPage() {
       ) : ordersWithReadyItems.length === 0 ? (
         <div className="bg-card border border-dashed border-border rounded-2xl p-16 text-center flex flex-col items-center justify-center my-8 shadow-xs">
           <h2 className="text-lg font-bold text-text mb-1">
-            Không có món nào đang chờ bưng
+            Không có món nào đang chờ trả
           </h2>
           <p className="text-xs text-muted max-w-md leading-relaxed mb-6">
-            Tất cả các món ăn bếp nấu xong đều đã được bưng phục vụ tới bàn cho thực khách.
+            Tất cả các món bếp xử lý xong đều đã được phục vụ tới bàn cho thực khách.
           </p>
           <Link to="/kitchen/cooking">
             <Button

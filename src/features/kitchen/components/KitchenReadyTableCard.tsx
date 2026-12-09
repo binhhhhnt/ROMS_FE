@@ -67,7 +67,7 @@ export function KitchenReadyTableCard({
 
         {/* Ready Badge */}
         <span className="px-2.5 py-0.5 rounded-md bg-status-ready/10 border border-status-ready/30 text-status-ready text-xs font-medium shrink-0">
-          {readyItems.length} món chờ bưng
+          {readyItems.length} món chờ trả
         </span>
       </div>
 
@@ -95,7 +95,7 @@ export function KitchenReadyTableCard({
             </div>
 
             <span className="px-2.5 py-0.5 rounded-md bg-status-ready/10 text-status-ready border border-status-ready/30 text-xs font-medium shrink-0">
-              Chờ bưng
+              Chờ trả
             </span>
           </div>
         ))}
