@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/app/store/authStore'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { recipeApi } from '@/features/recipes/api/recipeApi'
 import type { RecipeMenuItem } from '@/features/recipes/types/recipe.types'
 import { RecipeEditorDrawer } from '@/features/recipes/components/RecipeEditorDrawer'
@@ -29,6 +31,9 @@ const PAGE_SIZE = 30
 
 export function RecipesPage() {
   const { user } = useAuthStore()
+  const location = useLocation()
+  const isKitchenMode = location.pathname.startsWith('/kitchen')
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
   const canManage = user?.role === 'OWNER' || user?.role === 'KITCHEN_STAFF'
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -63,6 +68,13 @@ export function RecipesPage() {
   // Filter menu items locally
   const filteredMenuItems = useMemo(() => {
     return menuItems.filter((item) => {
+      // KDS Station filter (only when opened inside /kitchen/recipes)
+      if (isKitchenMode && selectedStationIds.length > 0) {
+        if (item.effectiveStationId == null || !selectedStationIds.includes(item.effectiveStationId)) {
+          return false
+        }
+      }
+
       // Search
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim()
@@ -82,11 +94,11 @@ export function RecipesPage() {
 
       return true
     })
-  }, [menuItems, searchQuery, selectedCategory, selectedStatus])
+  }, [menuItems, isKitchenMode, selectedStationIds, searchQuery, selectedCategory, selectedStatus])
 
   useEffect(() => {
     setPage(0)
-  }, [searchQuery, selectedCategory, selectedStatus])
+  }, [selectedStationIds, searchQuery, selectedCategory, selectedStatus])
 
   const totalPages = Math.max(1, Math.ceil(filteredMenuItems.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages - 1)
@@ -185,7 +197,7 @@ export function RecipesPage() {
             <Layers className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs text-muted-foreground font-medium">Đủ nguyên liệu phục vụ</div>
+            <div className="text-xs text-muted-foreground font-medium">Đủ nguyên vật liệu phục vụ</div>
             <div className="text-xl font-bold text-text">{sellableCount}</div>
           </div>
         </div>
@@ -369,7 +381,7 @@ export function RecipesPage() {
                         {isNoBom ? (
                           <div
                             className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 text-xs font-medium cursor-pointer hover:underline"
-                            title={reason || 'Món chưa được thiết lập định lượng nguyên liệu (BOM)'}
+                            title={reason || 'Món chưa được thiết lập định lượng nguyên vật liệu (BOM)'}
                             onClick={(e) => {
                               e.stopPropagation()
                               handleOpenDrawer(item)
@@ -388,15 +400,15 @@ export function RecipesPage() {
                         ) : (
                           <div
                             className="inline-flex items-center gap-1 text-rose-500 text-xs font-medium"
-                            title={reason || 'Hết nguyên liệu tồn kho'}
+                            title={reason || 'Hết nguyên vật liệu tồn kho'}
                           >
                             <XCircle className="w-3.5 h-3.5" />
                             <span>
                               {maxPossible != null && maxPossible === 0
-                                ? 'Hết nguyên liệu (0 suất)'
+                                ? 'Hết nguyên vật liệu (0 suất)'
                                 : maxPossible != null && maxPossible > 0
                                   ? `Kho còn ${maxPossible} suất (Tạm ngưng)`
-                                  : 'Hết nguyên liệu'}
+                                  : 'Hết nguyên vật liệu'}
                             </span>
                           </div>
                         )}

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import axios from 'axios'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -62,11 +61,11 @@ function parseConfirmError(err: unknown): CardConfirmError {
       const ingSummary = insufficientIngs
         .map((ing) => {
           const unit = ing.unit ? ` ${ing.unit}` : ''
-          return `${ing.name ?? 'Nguyên liệu'} (còn ${ing.currentStock ?? 0}${unit}, cần ${ing.requiredStock ?? 0}${unit})`
+          return `${ing.name ?? 'Nguyên vật liệu'} (còn ${ing.currentStock ?? 0}${unit}, cần ${ing.requiredStock ?? 0}${unit})`
         })
         .join('; ')
 
-      const itemPart = itemNames.length > 0 ? `Món ${itemNames.join(', ')} không đủ nguyên liệu` : 'Không đủ nguyên liệu'
+      const itemPart = itemNames.length > 0 ? `Món ${itemNames.join(', ')} không đủ nguyên vật liệu` : 'Không đủ nguyên vật liệu'
       const ingPart = ingSummary ? `: ${ingSummary}` : ''
       return {
         message: `${itemPart}${ingPart}. Vui lòng giảm số lượng hoặc xóa món lỗi.`,

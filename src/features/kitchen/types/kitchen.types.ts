@@ -45,6 +45,10 @@ export interface MenuItemReadItem {
   price: number
   status: MenuItemAvailabilityStatus
   isFeatured?: boolean
+  stationId?: number | null
+  stationName?: string | null
+  effectiveStationId?: number | null
+  effectiveStationName?: string | null
   category?: CategoryItem | null
   images: MenuItemImage[]
   availability?: {

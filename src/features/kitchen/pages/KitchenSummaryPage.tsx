@@ -17,9 +17,11 @@ import {
   type ConsolidatedTableItem,
 } from '@/features/kitchen/components/KitchenSummaryDishCard'
 import { KitchenSummaryTableBreakdown } from '@/features/kitchen/components/KitchenSummaryTableBreakdown'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 
 export function KitchenSummaryPage() {
   const queryClient = useQueryClient()
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
   const [selectedMenuItemId, setSelectedMenuItemId] = useState<number | null>(null)
   const [updatingItemIds, setUpdatingItemIds] = useState<Set<number>>(new Set())
   const [processingMenuItemIds, setProcessingMenuItemIds] = useState<Set<number>>(new Set())
@@ -42,8 +44,8 @@ export function KitchenSummaryPage() {
 
   // Query active kitchen orders
   const { data: orders = [], isLoading } = useQuery({
-    queryKey: ['kitchen', 'orders', 'summary'],
-    queryFn: () => kitchenApi.getKitchenOrders(),
+    queryKey: ['kitchen', 'orders', 'summary', selectedStationIds],
+    queryFn: () => kitchenApi.getKitchenOrders(undefined, selectedStationIds),
     staleTime: 0,
     refetchOnMount: 'always',
   })
@@ -272,14 +274,14 @@ export function KitchenSummaryPage() {
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h1 className="text-xl sm:text-2xl font-black text-text tracking-tight flex items-center gap-2">
               <Layers className="w-6 h-6 text-primary shrink-0" />
-              TỔNG HỢP CHẾ BIẾN
+              TỔNG HỢP
             </h1>
             <span className="px-3 py-1 rounded-full text-xs font-black bg-primary text-white">
               {totalDishesCount} MÓN ({totalPortionsCount} SUẤT CẦN XỬ LÝ)
             </span>
           </div>
           <p className="text-xs text-muted mt-0.5">
-            Tổng hợp số lượng theo từng món để gom mẻ chế biến cùng lúc. Chọn món để xem danh sách bàn cần phục vụ.
+            Tổng hợp số lượng theo từng món để gom xử lý cùng lúc. Chọn món để xem danh sách bàn cần phục vụ.
           </p>
         </div>
 
@@ -312,7 +314,7 @@ export function KitchenSummaryPage() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h2 className="text-lg font-bold text-text mb-1">
-            Không có món nào đang chờ chế biến!
+            Không có món nào đang chờ xử lý!
           </h2>
           <p className="text-xs text-muted max-w-md leading-relaxed mb-6">
             Bếp đã hoàn thành toàn bộ món hoặc chưa có đơn đặt món mới từ khách. Các món đã nấu xong được chuyển sang Quầy chờ trả.

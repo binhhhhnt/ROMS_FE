@@ -7,11 +7,13 @@ import { settingsApi } from '@/features/settings/api/settingsApi'
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { printKitchenOrderTicketViaBrowser } from '@/features/kitchen/utils/kitchenTicketPrinter'
 import { useKdsSettingsStore, type KdsBellMode } from '@/features/kitchen/store/kdsSettingsStore'
+import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
+import { KdsLeftSidebar } from '@/features/kitchen/components/KdsLeftSidebar'
+import { KdsStationPickerModal } from '@/features/kitchen/components/KdsStationPickerModal'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { Button } from '@/shared/components/ui/button'
-import { ChefHat, LogOut, Flame, Layers, CheckCircle2, UtensilsCrossed, BookOpen, LayoutDashboard, Menu, X, SlidersHorizontal, BellRing } from 'lucide-react'
+import { ChefHat, LogOut, Flame, Layers, CheckCircle2, UtensilsCrossed, BookOpen, LayoutDashboard, Menu, BellRing, Monitor } from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
-import { handleNumericKeyDown, handleNumericPaste } from '@/shared/utils/numericInput'
 
 const BELL_COOLDOWN_MS = 1000
 const MAX_NOTIFIED_ORDER_IDS = 200
@@ -22,33 +24,59 @@ interface PendingBellOrder {
   totalItems: number
 }
 
-const BELL_MODE_OPTIONS: { value: KdsBellMode; label: string; description: string }[] = [
-  {
-    value: 'single',
-    label: 'Kêu 1 lần khi có đơn mới',
-    description: 'Phát tiếng chuông 1 lần mỗi khi có order mới gửi vào bếp.',
-  },
-  {
-    value: 'until_ok',
-    label: 'Kêu liên tục đến khi bấm OK',
-    description: 'Chuông lặp liên tục và hiện popup xác nhận cho tới khi bếp bấm OK.',
-  },
-  {
-    value: 'off',
-    label: 'Tắt chuông',
-    description: 'Không phát âm thanh khi có đơn mới (danh sách đơn vẫn tự cập nhật).',
-  },
-]
-
 export function KitchenLayout() {
   const { user, clearAuth } = useAuthStore()
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const [isStationPickerOpen, setIsStationPickerOpen] = useState(false)
   const [pendingBellOrders, setPendingBellOrders] = useState<PendingBellOrder[]>([])
   const mainRef = useRef<HTMLElement>(null)
-  const { overdueMinutes, setOverdueMinutes, bellMode, setBellMode } = useKdsSettingsStore()
+  const {
+    bellMode,
+    selectedStationIds,
+    hasPickedStation,
+    setSelectedStationIds,
+    setHasPickedStation,
+    applyStationSelection,
+  } = useKdsSettingsStore()
+
+  const { data: activeStations = [] } = useActiveKitchenStations()
+  const showStationSelector = activeStations.length >= 2
+
+  // Sync saved station selection with active stations
+  useEffect(() => {
+    if (activeStations.length === 0) return
+    if (activeStations.length === 1) {
+      if (selectedStationIds.length > 0) {
+        setSelectedStationIds([])
+      }
+      return
+    }
+    if (selectedStationIds.length > 0) {
+      const activeIds = new Set(activeStations.map((s) => s.id))
+      const valid = selectedStationIds.filter((id) => activeIds.has(id))
+      if (valid.length !== selectedStationIds.length) {
+        setSelectedStationIds(valid)
+        if (valid.length === 0) {
+          setHasPickedStation(false)
+        }
+      }
+    }
+  }, [activeStations, selectedStationIds, setSelectedStationIds, setHasPickedStation])
+
+  const currentStationLabel = (() => {
+    if (!showStationSelector) return activeStations[0]?.name ?? 'Bếp chính'
+    if (selectedStationIds.length === 0) return 'Tất cả trạm'
+    const selectedNames = activeStations
+      .filter((s) => selectedStationIds.includes(s.id))
+      .map((s) => s.name)
+    if (selectedNames.length === 0) return 'Tất cả trạm'
+    return selectedNames.join(', ')
+  })()
+
+  const mustPickStation = showStationSelector && !hasPickedStation
   const bellModeRef = useRef<KdsBellMode>(bellMode)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const lastPlayedAtRef = useRef<number>(0)
@@ -215,8 +243,8 @@ export function KitchenLayout() {
   }
 
   const navItems = [
-    { label: 'Chế biến', path: '/kitchen/cooking', icon: Flame },
-    { label: 'Tổng hợp chế biến', path: '/kitchen/summary', icon: Layers },
+    { label: 'Xử lý', path: '/kitchen/cooking', icon: Flame },
+    { label: 'Tổng hợp', path: '/kitchen/summary', icon: Layers },
     { label: 'Chờ trả đồ', path: '/kitchen/ready', icon: CheckCircle2 },
     { label: 'Trạng thái món', path: '/kitchen/menu-availability', icon: UtensilsCrossed },
     { label: 'Công thức (BOM)', path: '/kitchen/recipes', icon: BookOpen },
@@ -268,6 +296,16 @@ export function KitchenLayout() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4">
+          {showStationSelector && hasPickedStation && (
+            <span
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-white text-xs font-semibold border border-white/20"
+              title="Trạm KDS hiện tại (có thể đổi trong menu bên trái)"
+            >
+              <Monitor className="w-3.5 h-3.5 text-sky-200" />
+              <span className="max-w-[140px] truncate">{currentStationLabel}</span>
+            </span>
+          )}
+
           <span className="text-xs text-white/80 hidden sm:inline">
             {user?.role === 'OWNER' ? 'Quản lý: ' : 'Đầu bếp: '}<strong>{user?.fullName || user?.username}</strong>
           </span>
@@ -298,127 +336,30 @@ export function KitchenLayout() {
         </div>
       </header>
 
-      {/* KDS Left Sidebar Drawer (Navigation on mobile + Local Settings) */}
-      {isSidebarOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-            onClick={() => setIsSidebarOpen(false)}
-            aria-hidden="true"
-          />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-card border-r border-border p-4 flex flex-col gap-1 shadow-2xl overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-border">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded bg-primary flex items-center justify-center text-white">
-                  <ChefHat className="w-4 h-4" />
-                </div>
-                <span className="font-bold text-sm text-primary">ROMS KDS</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsSidebarOpen(false)}
-                className="p-1.5 rounded-lg text-muted hover:text-text hover:bg-surface transition-colors cursor-pointer"
-                aria-label="Đóng cài đặt KDS"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      {/* Extracted KDS Left Sidebar Drawer */}
+      <KdsLeftSidebar
+        isOpen={isSidebarOpen}
+        currentPath={location.pathname}
+        navItems={navItems}
+        showStationSection={showStationSelector}
+        currentStationLabel={currentStationLabel}
+        onClose={() => setIsSidebarOpen(false)}
+        onOpenStationPicker={() => setIsStationPickerOpen(true)}
+      />
 
-            <div className="lg:hidden flex flex-col gap-1 pb-3 mb-3 border-b border-border">
-              {navItems.map((item) => {
-                const Icon = item.icon
-                const isActive = location.pathname === item.path
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={cn(
-                      'flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm transition-colors',
-                      isActive
-                        ? 'bg-surface text-primary font-semibold shadow-[inset_3px_0_0_var(--color-accent)]'
-                        : 'text-text hover:bg-surface/50'
-                    )}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                )
-              })}
-            </div>
-
-            {/* KDS Local Settings (saved in localStorage) */}
-            <div className="space-y-4 pt-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
-                <span>Cài đặt hiển thị KDS</span>
-              </div>
-
-              <div className="p-3 rounded-lg border border-border bg-surface/40 space-y-2">
-                <label
-                  htmlFor="kds-overdue-minutes"
-                  className="block text-xs font-semibold text-text"
-                >
-                  Cảnh báo đơn quá giờ (phút)
-                </label>
-                <input
-                  id="kds-overdue-minutes"
-                  type="number"
-                  min={1}
-                  max={180}
-                  value={overdueMinutes}
-                  onKeyDown={(e) => handleNumericKeyDown(e, 'integer')}
-                  onPaste={(e) => handleNumericPaste(e, 'integer')}
-                  onChange={(e) => {
-                    const parsed = Number(e.target.value)
-                    if (!Number.isNaN(parsed) && parsed >= 0) {
-                      setOverdueMinutes(parsed)
-                    }
-                  }}
-                  className="w-full px-3 py-1.5 text-sm font-mono font-semibold bg-card border border-border rounded-md text-text focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <p className="text-[11px] text-muted leading-relaxed">
-                  Card đơn ở màn Chế biến chưa hoàn thành sẽ tự động chuyển sang màu đỏ khi vượt quá số phút này (lưu trên trình duyệt).
-                </p>
-              </div>
-
-              <div className="p-3 rounded-lg border border-border bg-surface/40 space-y-2.5">
-                <span className="block text-xs font-semibold text-text">
-                  Chế độ chuông báo đơn mới
-                </span>
-                <div className="space-y-2">
-                  {BELL_MODE_OPTIONS.map((option) => (
-                    <label
-                      key={option.value}
-                      className={cn(
-                        'flex items-start gap-2.5 p-2 rounded-md border cursor-pointer transition-colors',
-                        bellMode === option.value
-                          ? 'bg-primary/10 border-primary'
-                          : 'bg-card border-border hover:border-primary/40'
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="kds-bell-mode"
-                        value={option.value}
-                        checked={bellMode === option.value}
-                        onChange={() => setBellMode(option.value)}
-                        className="mt-0.5 accent-primary"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-text leading-snug">
-                          {option.label}
-                        </div>
-                        <div className="text-[11px] text-muted leading-snug mt-0.5">
-                          {option.description}
-                        </div>
-                      </div>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </aside>
-        </div>
+      {/* Mandatory First-Time / Switch Station Modal */}
+      {showStationSelector && (mustPickStation || isStationPickerOpen) && (
+        <KdsStationPickerModal
+          stations={activeStations}
+          selectedStationIds={selectedStationIds}
+          hasPickedStation={hasPickedStation}
+          required={mustPickStation}
+          onSelect={(selection) => {
+            applyStationSelection(selection)
+            setIsStationPickerOpen(false)
+          }}
+          onClose={() => setIsStationPickerOpen(false)}
+        />
       )}
 
       {/* Mode 'until_ok': Persistent Order Alert Modal */}

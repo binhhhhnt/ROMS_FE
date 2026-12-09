@@ -141,7 +141,7 @@ export function TabletCheckoutPage() {
         // Handle 409 Conflict: Insufficient stock
         if (err.response.status === 409 && errorCode === 'INSUFFICIENT_STOCK' && errorData.error?.details) {
           setConflictDetails(errorData.error.details as InsufficientStockDetails)
-          toast.error('Một số món hiện không đủ nguyên liệu phục vụ.')
+          toast.error('Một số món hiện không đủ nguyên vật liệu phục vụ.')
           return
         }
 
@@ -223,7 +223,7 @@ export function TabletCheckoutPage() {
       {conflictDetails && (
         <StockConflictAlert
           details={conflictDetails}
-          message="Một số món trong giỏ hàng không đủ nguyên liệu chế biến tại thời điểm này."
+          message="Một số món trong giỏ hàng không đủ nguyên vật liệu chế biến tại thời điểm này."
         />
       )}
 

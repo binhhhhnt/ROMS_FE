@@ -79,14 +79,14 @@ export function IngredientFormModal({
           unit: values.unit.trim(),
           minimumStock: parsedMinStock,
         })
-        toast.success(`Đã cập nhật nguyên liệu "${values.name.trim()}"`)
+        toast.success(`Đã cập nhật nguyên vật liệu "${values.name.trim()}"`)
       } else {
         await ingredientApi.createIngredient({
           name: values.name.trim(),
           unit: values.unit.trim(),
           minimumStock: parsedMinStock,
         })
-        toast.success(`Đã thêm nguyên liệu mới "${values.name.trim()}"`)
+        toast.success(`Đã thêm nguyên vật liệu mới "${values.name.trim()}"`)
       }
       onSuccess()
       onClose()
@@ -109,10 +109,10 @@ export function IngredientFormModal({
             </div>
             <div>
               <h3 className="font-bold text-lg text-text">
-                {isEdit ? 'Chỉnh sửa nguyên liệu' : 'Thêm nguyên liệu mới'}
+                {isEdit ? 'Chỉnh sửa nguyên vật liệu' : 'Thêm nguyên vật liệu mới'}
               </h3>
               <p className="text-xs text-muted">
-                {isEdit ? `Mã nguyên liệu: #${initialData?.id}` : 'Nhập thông tin danh mục nguyên liệu kho'}
+                {isEdit ? `Mã nguyên vật liệu: #${initialData?.id}` : 'Nhập thông tin danh mục nguyên vật liệu kho'}
               </p>
             </div>
           </div>
@@ -135,10 +135,10 @@ export function IngredientFormModal({
 
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          {/* Tên nguyên liệu */}
+          {/* Tên nguyên vật liệu */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="name" className="text-xs font-semibold text-text flex items-center justify-between">
-              <span>Tên nguyên liệu</span>
+              <span>Tên nguyên vật liệu</span>
               <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
             </label>
             <Input
@@ -215,7 +215,7 @@ export function IngredientFormModal({
               size="md"
               isLoading={isSubmitting}
             >
-              {isEdit ? 'Lưu thay đổi' : 'Thêm nguyên liệu'}
+              {isEdit ? 'Lưu thay đổi' : 'Thêm nguyên vật liệu'}
             </Button>
           </div>
         </form>

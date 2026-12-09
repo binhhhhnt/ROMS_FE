@@ -4,10 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { KitchenReadyTableCard } from '@/features/kitchen/components/KitchenReadyTableCard'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { Button } from '@/shared/components/ui/button'
 
 export function KitchenReadyPage() {
   const queryClient = useQueryClient()
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
   const [currentTime, setCurrentTime] = useState<string>(
     new Date().toLocaleTimeString('vi-VN')
   )
@@ -25,8 +27,8 @@ export function KitchenReadyPage() {
     data: allOrders = [],
     isLoading,
   } = useQuery({
-    queryKey: ['kitchen', 'orders', 'ready'],
-    queryFn: () => kitchenApi.getKitchenOrders(),
+    queryKey: ['kitchen', 'orders', 'ready', selectedStationIds],
+    queryFn: () => kitchenApi.getKitchenOrders(undefined, selectedStationIds),
     staleTime: 0,
     refetchOnMount: 'always',
   })
@@ -127,7 +129,7 @@ export function KitchenReadyPage() {
               size="md"
               className="bg-primary hover:bg-primary-hover font-bold text-white"
             >
-              Xem KDS Đang Chế Biến
+              Xem KDS Đang xử lý
             </Button>
           </Link>
         </div>

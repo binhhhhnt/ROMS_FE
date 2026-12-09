@@ -97,7 +97,7 @@ export function RecipeEditorDrawer({
         quantityRequired: vars.quantity,
       }),
     onSuccess: () => {
-      toast.success('Đã thêm nguyên liệu vào công thức')
+      toast.success('Đã thêm nguyên vật liệu vào công thức')
       setSelectedIngredientId('')
       setQuantityRequired('')
       refreshRecipe()
@@ -127,7 +127,7 @@ export function RecipeEditorDrawer({
     mutationFn: (ingredientId: number) =>
       recipeApi.deleteRecipeItem(menuItem!.id, ingredientId),
     onSuccess: () => {
-      toast.success('Đã xóa nguyên liệu khỏi công thức')
+      toast.success('Đã xóa nguyên vật liệu khỏi công thức')
       refreshRecipe()
     },
     onError: (err: AxiosError<ApiResponse<unknown>>) => {
@@ -140,7 +140,7 @@ export function RecipeEditorDrawer({
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedIngredientId) {
-      toast.error('Vui lòng chọn nguyên liệu')
+      toast.error('Vui lòng chọn nguyên vật liệu')
       return
     }
     const qty = parseFloat(quantityRequired)
@@ -175,7 +175,7 @@ export function RecipeEditorDrawer({
   }
 
   const handleDelete = (ingredientId: number, ingredientName: string) => {
-    if (confirm(`Bạn có chắc chắn muốn xóa nguyên liệu "${ingredientName}" khỏi công thức món này?`)) {
+    if (confirm(`Bạn có chắc chắn muốn xóa nguyên vật liệu "${ingredientName}" khỏi công thức món này?`)) {
       deleteMutation.mutate(ingredientId)
     }
   }
@@ -218,7 +218,7 @@ export function RecipeEditorDrawer({
             <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2.5">
               <ShieldAlert className="w-4 h-4 flex-shrink-0" />
               <span>
-                <strong>Chế độ Chỉ đọc:</strong> Chỉ Quản lý (OWNER) hoặc Đầu bếp (KITCHEN_STAFF) mới có quyền thêm, sửa hoặc xóa định lượng nguyên liệu cho món này.
+                <strong>Chế độ Chỉ đọc:</strong> Chỉ Quản lý (OWNER) hoặc Đầu bếp (KITCHEN_STAFF) mới có quyền thêm, sửa hoặc xóa định lượng nguyên vật liệu cho món này.
               </span>
             </div>
           )}
@@ -229,24 +229,24 @@ export function RecipeEditorDrawer({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-accent uppercase tracking-wider flex items-center gap-1.5">
                   <Plus className="w-3.5 h-3.5" />
-                  Thêm nguyên liệu vào định lượng
+                  Thêm nguyên vật liệu vào định lượng
                 </span>
                 {selectableIngredients.length === 0 && !isLoadingIngredients && (
-                  <span className="text-xs text-muted-foreground">Tất cả nguyên liệu khả dụng đã được thêm</span>
+                  <span className="text-xs text-muted-foreground">Tất cả nguyên vật liệu khả dụng đã được thêm</span>
                 )}
               </div>
 
               <form onSubmit={handleAddSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 {/* Ingredient select */}
                 <div className="sm:col-span-6 space-y-1">
-                  <label className="text-xs font-medium text-text">Chọn nguyên liệu</label>
+                  <label className="text-xs font-medium text-text">Chọn nguyên vật liệu</label>
                   <select
                     value={selectedIngredientId}
                     onChange={(e) => setSelectedIngredientId(e.target.value)}
                     disabled={isLoadingIngredients || selectableIngredients.length === 0}
                     className="w-full h-9 px-3 rounded-md border border-input bg-card text-xs text-text focus:outline-none focus:ring-2 focus:ring-accent"
                   >
-                    <option value="">-- Chọn nguyên liệu kho --</option>
+                    <option value="">-- Chọn nguyên vật liệu kho --</option>
                     {selectableIngredients.map((ing) => (
                       <option key={ing.id} value={ing.id}>
                         {ing.name} ({ing.unit})
@@ -311,7 +311,7 @@ export function RecipeEditorDrawer({
                 <h3 className="text-sm font-semibold text-text">Danh sách nguyên vật liệu cấu thành</h3>
               </div>
               <Badge variant="secondary" className="text-xs font-mono">
-                {recipe?.items.length || 0} nguyên liệu
+                {recipe?.items.length || 0} nguyên vật liệu
               </Badge>
             </div>
 
@@ -329,7 +329,7 @@ export function RecipeEditorDrawer({
                 <table className="w-full min-w-[440px] text-xs">
                   <thead className="bg-surface/50 border-b border-border text-muted-foreground font-medium">
                     <tr>
-                      <th className="px-4 py-2.5 text-left">Nguyên liệu</th>
+                      <th className="px-4 py-2.5 text-left">Nguyên vật liệu</th>
                       <th className="px-3 py-2.5 text-center">Đơn vị</th>
                       <th className="px-3 py-2.5 text-right">Định lượng / phần</th>
                       {canManage && <th className="px-4 py-2.5 text-right">Thao tác</th>}
@@ -439,7 +439,7 @@ export function RecipeEditorDrawer({
                 </p>
                 {canManage && (
                   <p className="text-xs text-accent font-medium mt-3">
-                    ↑ Hãy chọn nguyên liệu và định lượng ở phía trên để thêm mới.
+                    ↑ Hãy chọn nguyên vật liệu và định lượng ở phía trên để thêm mới.
                   </p>
                 )}
               </div>

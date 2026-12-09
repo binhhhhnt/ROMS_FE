@@ -235,7 +235,7 @@ export function AiAssistantPage() {
               )}
             </div>
             <p className="text-xs text-white/80">
-              Gợi ý món chuẩn vị • Kiểm tra nguyên liệu tồn kho theo thời gian thực
+              Gợi ý món chuẩn vị • Kiểm tra nguyên vật liệu tồn kho theo thời gian thực
             </p>
           </div>
         </div>
@@ -379,7 +379,7 @@ export function AiAssistantPage() {
             <div className="bg-card border border-border p-4 rounded-2xl rounded-tl-xs shadow-xs space-y-2">
               <div className="flex items-center gap-2 text-xs text-primary font-medium">
                 <Sparkles className="w-3.5 h-3.5 animate-spin" />
-                AI đang rà soát thực đơn & kiểm tra tồn kho nguyên liệu...
+                AI đang rà soát thực đơn & kiểm tra tồn kho nguyên vật liệu...
               </div>
               <div className="flex items-center gap-1.5 py-1">
                 <span className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />

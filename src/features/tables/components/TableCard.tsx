@@ -43,7 +43,7 @@ export function TableCard({
       return (
         <Badge variant="ready" className="whitespace-nowrap shrink-0">
           <span className="w-2 h-2 rounded-full bg-status-ready shrink-0" />
-          {readyItemsCount} món cần bưng
+          {readyItemsCount} món cần trả
         </Badge>
       )
     }
@@ -65,15 +65,14 @@ export function TableCard({
 
   return (
     <div
-      className={`bg-card border border-border rounded-lg p-4 transition-colors flex flex-col justify-between text-left ${
-        hasReadyDishes
+      className={`bg-card border border-border rounded-lg p-4 transition-colors flex flex-col justify-between text-left ${hasReadyDishes
           ? 'border-t-4 border-t-status-ready'
           : isOccupied
             ? 'border-t-4 border-t-status-cooking'
             : isOutOfService
               ? 'opacity-60'
               : 'hover:border-primary/40'
-      }`}
+        }`}
     >
       {/* Top Header */}
       <div>

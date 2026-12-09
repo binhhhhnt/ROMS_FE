@@ -12,10 +12,12 @@ import type { PageResponse } from '@/shared/types/api.types'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { MenuAvailabilityCard } from '@/features/kitchen/components/MenuAvailabilityCard'
 import { MenuStatusConfirmModal } from '@/features/kitchen/components/MenuStatusConfirmModal'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { Input } from '@/shared/components/ui/input'
 
 export function KitchenMenuAvailabilityPage() {
   const queryClient = useQueryClient()
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL')
@@ -71,6 +73,13 @@ export function KitchenMenuAvailabilityPage() {
   // Filtered Menu Items
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {
+      // KDS Station filter
+      if (selectedStationIds.length > 0) {
+        if (item.effectiveStationId == null || !selectedStationIds.includes(item.effectiveStationId)) {
+          return false
+        }
+      }
+
       // Category filter
       if (selectedCategory !== 'ALL') {
         const catId = Number(selectedCategory)
@@ -92,7 +101,7 @@ export function KitchenMenuAvailabilityPage() {
 
       return true
     })
-  }, [menuItems, selectedCategory, selectedStatus, searchQuery])
+  }, [menuItems, selectedStationIds, selectedCategory, selectedStatus, searchQuery])
 
   // Open modal on toggle button click
   const handleToggleClick = (item: MenuItemReadItem) => {
@@ -188,7 +197,7 @@ export function KitchenMenuAvailabilityPage() {
           Trạng thái món
         </h1>
         <p className="text-xs text-muted mt-0.5">
-          Bật / tắt nhanh khả năng đặt món tại bếp khi hết nguyên liệu đột xuất hoặc mở bán lại
+          Bật / tắt nhanh khả năng đặt món tại bếp khi hết nguyên vật liệu đột xuất hoặc mở bán lại
         </p>
       </div>
 

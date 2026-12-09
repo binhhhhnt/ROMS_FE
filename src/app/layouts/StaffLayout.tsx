@@ -18,6 +18,7 @@ import {
   Receipt,
   BarChart3,
   FolderOpen,
+  Monitor,
   UserCog,
   Users,
   Layers,
@@ -162,6 +163,7 @@ export function StaffLayout() {
       title: 'Thực đơn & Khuyến mãi',
       items: [
         { to: '/owner/categories', label: 'Danh mục món', icon: FolderOpen, visible: isOwner },
+        { to: '/owner/kitchen-stations', label: 'Trạm bếp (KDS)', icon: Monitor, visible: isOwner },
         { to: '/owner/menu-items', label: 'Danh sách món', icon: UtensilsCrossed, visible: isOwner },
         { to: '/owner/recipes', label: 'Công thức món (BOM)', icon: BookOpen, visible: isOwner },
         { to: '/owner/promotions', label: 'Khuyến mãi', icon: Tag, visible: isOwner },
@@ -171,7 +173,7 @@ export function StaffLayout() {
       id: 'inventory',
       title: 'Kho & Nhập hàng',
       items: [
-        { to: '/inventory/ingredients', label: 'Nguyên liệu & Tồn kho', icon: Boxes, visible: isInventoryOrOwner },
+        { to: '/inventory/ingredients', label: 'Nguyên vật liệu & Tồn kho', icon: Boxes, visible: isInventoryOrOwner },
         { to: '/inventory/purchases', label: 'Phiếu nhập hàng', icon: ShoppingBag, visible: isInventoryOrOwner },
         { to: '/inventory/checks', label: 'Kiểm kê kho', icon: ClipboardCheck, visible: isInventoryOrOwner },
         { to: '/inventory/movements', label: 'Biến động kho', icon: History, visible: isInventoryOrOwner },

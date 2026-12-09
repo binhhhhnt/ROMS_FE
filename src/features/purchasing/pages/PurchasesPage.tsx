@@ -279,7 +279,7 @@ export function PurchasesPage() {
                       <ShoppingBag className="w-8 h-8 text-muted/40" />
                       <span className="font-medium text-sm text-text">Chưa có phiếu nhập hàng nào</span>
                       <span className="text-xs">
-                        Tạo phiếu nhập mới để cập nhật nguyên liệu thực tế vào kho.
+                        Tạo phiếu nhập mới để cập nhật nguyên vật liệu thực tế vào kho.
                       </span>
                       <Button
                         variant="primary"

@@ -11,10 +11,12 @@ import type { OrderItemStatus } from '@/features/ordering/types/ordering.types'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { KitchenCookingOrderCard } from '@/features/kitchen/components/KitchenCookingOrderCard'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { Button } from '@/shared/components/ui/button'
 
 export function KitchenCookingPage() {
   const queryClient = useQueryClient()
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
   const [currentTime, setCurrentTime] = useState<string>(
     new Date().toLocaleTimeString('vi-VN')
   )
@@ -37,8 +39,8 @@ export function KitchenCookingPage() {
     data: orders = [],
     isLoading,
   } = useQuery({
-    queryKey: ['kitchen', 'orders', 'cooking'],
-    queryFn: () => kitchenApi.getKitchenOrders(),
+    queryKey: ['kitchen', 'orders', 'cooking', selectedStationIds],
+    queryFn: () => kitchenApi.getKitchenOrders(undefined, selectedStationIds),
     staleTime: 0,
     refetchOnMount: 'always',
   })
@@ -96,7 +98,7 @@ export function KitchenCookingPage() {
   // Cook all pending items in an order
   const handleCookAll = async (orderId: number) => {
     try {
-      await kitchenApi.cookAll(orderId)
+      await kitchenApi.cookAll(orderId, selectedStationIds)
       await queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
     } catch (err) {
       toast.error(getApiErrorMessage(err))
@@ -113,7 +115,7 @@ export function KitchenCookingPage() {
         toast.error('Chưa có món nào đang xử lý để ra quầy!')
         return
       }
-      await kitchenApi.readyAll(orderId)
+      await kitchenApi.readyAll(orderId, selectedStationIds)
       if (settings?.printReadyTicket !== false) {
         const agentOnline = await settingsApi.isPrintAgentOnline()
         if (!agentOnline) {
@@ -143,7 +145,7 @@ export function KitchenCookingPage() {
     if (activeItems.length === 0) return
     const agentOnline = await settingsApi.isPrintAgentOnline()
     if (agentOnline) {
-      await kitchenApi.printOrderTicket(order.id)
+      await kitchenApi.printOrderTicket(order.id, selectedStationIds)
       toast.success('Đã gửi phiếu bếp tới Print Agent')
       return
     }
@@ -194,7 +196,7 @@ export function KitchenCookingPage() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h1 className="text-xl sm:text-2xl font-black text-text tracking-tight">
-              ĐANG CHẾ BIẾN
+              ĐANG XỬ LÝ
             </h1>
             <span className="px-3 py-1 rounded-full text-xs font-black bg-primary text-white">
               {activeCookingOrders.length} ĐƠN CẦN XỬ lÝ ({stats.cookingDishes} SUẤT)
@@ -245,7 +247,7 @@ export function KitchenCookingPage() {
           </h2>
           <p className="text-xs text-muted max-w-md leading-relaxed mb-6">
             {orders.length > 0
-              ? 'Toàn bộ món của các đơn đang chế biến đã chuyển sang quầy chờ trả. Bạn có thể sang màn hình Quầy chờ trả đồ để theo dõi phục vụ.'
+              ? 'Toàn bộ món của các đơn đang xử lý đã chuyển sang quầy chờ trả. Bạn có thể sang màn hình Quầy chờ trả đồ để theo dõi phục vụ.'
               : 'Bếp đã hoàn thành tất cả các món hoặc chưa có đơn hàng mới được đặt từ khách.'}
           </p>
           <div className="flex gap-3">

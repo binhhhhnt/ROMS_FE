@@ -103,7 +103,7 @@ export function OperationsSummaryCards({ overview, isLoading = false }: Operatio
       <Card className="p-4 shadow-xs border border-border flex flex-col justify-between hover:shadow-md transition-shadow">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-xs text-muted font-medium">NGUYÊN LIỆU THIẾU HỤT</span>
+            <span className="text-xs text-muted font-medium">NGUYÊN VẬT LIỆU THIẾU HỤT</span>
             <div className={`text-2xl font-black font-mono mt-1 ${
               stats.lowStock > 0 ? 'text-status-pending' : 'text-status-ready'
             }`}>

@@ -10,7 +10,7 @@ interface StockConflictAlertProps {
 
 export function StockConflictAlert({
   details,
-  message = 'Không thể gửi đơn do nguyên liệu tồn kho không đủ để chế biến.',
+  message = 'Không thể gửi đơn do nguyên vật liệu tồn kho không đủ để chế biến.',
 }: StockConflictAlertProps) {
   return (
     <div className="bg-red-50 border border-status-cancelled/30 rounded-xl p-5 text-text flex flex-col gap-4 shadow-sm animate-in fade-in duration-300">
@@ -20,7 +20,7 @@ export function StockConflictAlert({
         </div>
         <div className="flex-1">
           <h4 className="font-bold text-base text-status-cancelled">
-            Xung đột tồn kho nguyên liệu (409 Conflict)
+            Xung đột tồn kho nguyên vật liệu (409 Conflict)
           </h4>
           <p className="text-xs text-text/80 mt-1 leading-relaxed">
             {message} Giỏ hàng của bạn đã được giữ nguyên để bạn có thể giảm số lượng hoặc đổi món khác.
@@ -52,7 +52,7 @@ export function StockConflictAlert({
 
       {details?.insufficientIngredients && details.insufficientIngredients.length > 0 && (
         <div className="text-xs text-muted flex items-center gap-1.5">
-          <span>Nguyên liệu thiếu:</span>
+          <span>Nguyên vật liệu thiếu:</span>
           <span className="font-medium text-text">
             {details.insufficientIngredients
               .map((ing) => ing.ingredientName)

@@ -75,7 +75,7 @@ export function StaffOrderCard({ order }: StaffOrderCardProps) {
       {/* Ready Alert Strip */}
       {readyItemsCount > 0 && (
         <div className="bg-card border-b border-border border-l-4 border-l-status-ready px-4 py-2 text-xs text-status-ready font-medium">
-          Có {readyItemsCount} món đã xong, cần bưng ra bàn
+          Có {readyItemsCount} món đã xong, cần trả
         </div>
       )}
 

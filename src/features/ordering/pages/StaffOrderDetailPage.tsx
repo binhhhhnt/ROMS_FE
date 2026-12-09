@@ -73,13 +73,13 @@ export function StaffOrderDetailPage() {
     try {
       if (cancelTarget.type === 'ORDER') {
         await orderApi.cancelOrder(order.id, reason)
-        toast.success('Đã hủy đơn hàng thành công, nguyên liệu đã được hoàn lại vào kho!')
+        toast.success('Đã hủy đơn hàng thành công, nguyên vật liệu đã được hoàn lại vào kho!')
       } else {
         await orderApi.cancelOrderItem(order.id, cancelTarget.itemId, reason, quantity)
         toast.success(
           quantity && quantity < cancelTarget.maxQuantity
-            ? `Đã hủy ${quantity} phần "${cancelTarget.itemName}" thành công, nguyên liệu đã được hoàn lại!`
-            : `Đã hủy món "${cancelTarget.itemName}" thành công, nguyên liệu đã được hoàn lại!`
+            ? `Đã hủy ${quantity} phần "${cancelTarget.itemName}" thành công, nguyên vật liệu đã được hoàn lại!`
+            : `Đã hủy món "${cancelTarget.itemName}" thành công, nguyên vật liệu đã được hoàn lại!`
         )
       }
       await refetch()
@@ -95,7 +95,7 @@ export function StaffOrderDetailPage() {
     setServingItemId(itemId)
     try {
       await orderApi.completeOrderItem(parsedOrderId, itemId)
-      toast.success(`Đã xác nhận bưng món "${itemName}" ra Bàn ${order?.tableCode || ''}!`)
+      toast.success(`Đã xác nhận trả món "${itemName}" ra Bàn ${order?.tableCode || ''}!`)
       await refetch()
     } catch (err) {
       toast.error(getApiErrorMessage(err))
@@ -113,7 +113,7 @@ export function StaffOrderDetailPage() {
         await orderApi.completeOrderItem(parsedOrderId, item.id)
       }
       toast.success(
-        `Đã bưng tất cả ${readyItems.length} món sẵn sàng ra Bàn ${order?.tableCode || ''}!`
+        `Đã trả tất cả ${readyItems.length} món sẵn sàng ra Bàn ${order?.tableCode || ''}!`
       )
       await refetch()
     } catch (err) {
@@ -261,7 +261,7 @@ export function StaffOrderDetailPage() {
               Có {readyItemsCount} món đã xử lý xong
             </div>
             <p className="text-xs text-muted mt-0.5">
-              Sẵn sàng bưng ra{' '}
+              Sẵn sàng trả{' '}
               <span className="font-medium text-text">
                 {order.tableCode ? `Bàn ${order.tableCode}` : `Bàn #${order.tableId}`}
               </span>
@@ -276,7 +276,7 @@ export function StaffOrderDetailPage() {
               className="h-11 px-4 text-sm font-semibold shrink-0"
             >
               <CheckCircle2 className="w-4 h-4 mr-1.5" />
-              Bưng tất cả ({readyItemsCount} món)
+              Trả tất cả ({readyItemsCount} món)
             </Button>
           )}
         </div>
@@ -438,7 +438,7 @@ export function StaffOrderDetailPage() {
                         className="h-9 px-3.5 text-xs font-semibold"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                        Đã bưng ra bàn
+                        Đã trả
                       </Button>
                     ) : (
                       <>

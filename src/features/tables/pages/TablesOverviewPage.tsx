@@ -202,7 +202,7 @@ export function TablesOverviewPage({ initialActiveOnly = true }: TablesOverviewP
 
       if (hasUnfinished) {
         toast.error(
-          `Bàn ${table.tableCode} vẫn còn món chưa hoàn thành (đang chờ, đang xử lý hoặc chưa bưng ra bàn). Vui lòng hoàn tất hoặc hủy trước khi đóng phiên!`,
+          `Bàn ${table.tableCode} vẫn còn món chưa hoàn thành (đang chờ, đang xử lý hoặc chưa trả). Vui lòng hoàn tất hoặc hủy trước khi đóng phiên!`,
           { duration: 6000 }
         )
         return
@@ -495,7 +495,7 @@ export function TablesOverviewPage({ initialActiveOnly = true }: TablesOverviewP
                           {isOccupied && readyCount > 0 && (
                             <Badge variant="ready" className="whitespace-nowrap">
                               <span className="w-2 h-2 rounded-full bg-status-ready shrink-0" />
-                              {readyCount} món cần bưng
+                              {readyCount} món cần trả
                             </Badge>
                           )}
                         </div>

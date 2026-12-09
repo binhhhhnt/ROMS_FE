@@ -138,7 +138,7 @@ export function CorrectPurchaseItemModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Target Ingredient Info */}
           <div className="p-3 rounded-lg bg-surface/50 border border-border space-y-1">
-            <div className="text-xs text-muted-foreground">Nguyên liệu điều chỉnh:</div>
+            <div className="text-xs text-muted-foreground">Nguyên vật liệu điều chỉnh:</div>
             <div className="flex items-center justify-between">
               <span className="font-semibold text-text text-sm">{item.ingredientName}</span>
               <Badge variant="outline" className="text-xs bg-card">

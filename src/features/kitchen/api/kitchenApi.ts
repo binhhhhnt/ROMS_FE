@@ -13,10 +13,21 @@ import type {
   OrderStatus,
 } from '@/features/ordering/types/ordering.types'
 
+function buildStationQuery(stationIds?: number[]): string {
+  if (!stationIds || stationIds.length === 0) return ''
+  return `stationIds=${stationIds.join(',')}`
+}
+
 export const kitchenApi = {
-  async getKitchenOrders(status?: OrderStatus): Promise<KitchenOrderResponse[]> {
+  async getKitchenOrders(
+    status?: OrderStatus,
+    stationIds?: number[]
+  ): Promise<KitchenOrderResponse[]> {
     const params = new URLSearchParams()
     if (status) params.append('status', status)
+    if (stationIds && stationIds.length > 0) {
+      params.append('stationIds', stationIds.join(','))
+    }
     const res = await apiClient.get<ApiResponse<KitchenOrderResponse[]>>(
       `/api/kitchen/orders${params.toString() ? `?${params.toString()}` : ''}`
     )
@@ -37,26 +48,30 @@ export const kitchenApi = {
     return res.data.data
   },
 
-  async cookAll(id: number): Promise<KitchenOrderResponse> {
+  async cookAll(id: number, stationIds?: number[]): Promise<KitchenOrderResponse> {
+    const q = buildStationQuery(stationIds)
     const res = await apiClient.post<ApiResponse<KitchenOrderResponse>>(
-      `/api/kitchen/orders/${id}/cook-all`
+      `/api/kitchen/orders/${id}/cook-all${q ? `?${q}` : ''}`
     )
     return res.data.data
   },
 
-  async readyAll(id: number): Promise<KitchenOrderResponse> {
+  async readyAll(id: number, stationIds?: number[]): Promise<KitchenOrderResponse> {
+    const q = buildStationQuery(stationIds)
     const res = await apiClient.post<ApiResponse<KitchenOrderResponse>>(
-      `/api/kitchen/orders/${id}/ready-all`
+      `/api/kitchen/orders/${id}/ready-all${q ? `?${q}` : ''}`
     )
     return res.data.data
   },
 
-  async printReadyTicket(id: number): Promise<void> {
-    await apiClient.post(`/api/kitchen/orders/${id}/print-ready`)
+  async printReadyTicket(id: number, stationIds?: number[]): Promise<void> {
+    const q = buildStationQuery(stationIds)
+    await apiClient.post(`/api/kitchen/orders/${id}/print-ready${q ? `?${q}` : ''}`)
   },
 
-  async printOrderTicket(id: number): Promise<void> {
-    await apiClient.post(`/api/kitchen/orders/${id}/print-order`)
+  async printOrderTicket(id: number, stationIds?: number[]): Promise<void> {
+    const q = buildStationQuery(stationIds)
+    await apiClient.post(`/api/kitchen/orders/${id}/print-order${q ? `?${q}` : ''}`)
   },
 
   async updateOrderItemStatus(

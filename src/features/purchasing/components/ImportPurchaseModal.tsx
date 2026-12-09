@@ -62,7 +62,7 @@ export function ImportPurchaseModal({ isImporting, isDownloading, error, onFileC
           <div className="flex items-center gap-3">
             <FileSpreadsheet className="h-6 w-6 shrink-0 text-accent" />
             <div>
-              <h2 id="import-purchase-title" className="text-lg font-bold text-primary">Nhập danh sách nguyên liệu từ Excel</h2>
+              <h2 id="import-purchase-title" className="text-lg font-bold text-primary">Nhập danh sách nguyên vật liệu từ Excel</h2>
               <p id="import-purchase-description" className="text-sm text-muted">Tải file mẫu hoặc chọn file để đưa dữ liệu vào phiếu nhập.</p>
             </div>
           </div>
@@ -71,7 +71,7 @@ export function ImportPurchaseModal({ isImporting, isDownloading, error, onFileC
         </div>
         <div className="flex flex-col gap-4 overflow-y-auto p-5" aria-busy={busy}>
           <div className="rounded-lg border border-surface bg-surface/40 p-3 text-sm text-text">
-            <p>Dòng đầu gồm <strong>Tên nguyên liệu</strong>, <strong>Đơn vị tính</strong>, <strong>Số lượng nhập</strong> và <strong>Đơn giá</strong>.</p>
+            <p>Dòng đầu gồm <strong>Tên nguyên vật liệu</strong>, <strong>Đơn vị tính</strong>, <strong>Số lượng nhập</strong> và <strong>Đơn giá</strong>.</p>
             <p className="mt-1 text-xs text-muted">Đọc trang tính đầu tiên, tối đa 500 dòng và 5 MB. Thay các dòng ví dụ trong file mẫu bằng dữ liệu của bạn.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

@@ -24,6 +24,10 @@ export interface MenuItemReadResponse {
   tax_category_id?: number
   taxRate?: number
   tax_rate?: number
+  stationId?: number | null
+  stationName?: string | null
+  effectiveStationId?: number | null
+  effectiveStationName?: string | null
   name: string
   description: string | null
   price: number
@@ -38,6 +42,7 @@ export interface MenuItemReadResponse {
 export interface MenuItemWriteRequest {
   categoryId: number
   taxCategoryId?: number
+  stationId?: number | null
   name: string
   description: string
   price: number

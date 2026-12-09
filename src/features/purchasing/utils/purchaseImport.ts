@@ -54,7 +54,7 @@ export async function readPurchaseExcel(data: ArrayBuffer): Promise<PurchaseExce
   if (sheet.rowCount > MAX_PURCHASE_IMPORT_ROWS + 1) throw new Error(`Tối đa ${MAX_PURCHASE_IMPORT_ROWS} dòng mỗi file.`)
   const columns: Partial<Record<'name' | 'unit' | 'quantity' | 'unitPrice', number>> = {}
   const aliases: Record<string, keyof typeof columns> = {
-    tennguyenlieu: 'name', nguyenlieu: 'name', name: 'name', ingredientname: 'name',
+    tennguyenvatlieu: 'name', nguyenvatlieu: 'name', tennguyenlieu: 'name', nguyenlieu: 'name', name: 'name', ingredientname: 'name',
     donvi: 'unit', donvitinh: 'unit', dvt: 'unit', unit: 'unit',
     soluongnhap: 'quantity', soluong: 'quantity', quantity: 'quantity',
     dongia: 'unitPrice', dongiavnd: 'unitPrice', dongiavndong: 'unitPrice', unitprice: 'unitPrice',
@@ -66,7 +66,7 @@ export async function readPurchaseExcel(data: ArrayBuffer): Promise<PurchaseExce
     columns[field] = index
   })
   if (!columns.name || !columns.quantity || !columns.unitPrice) {
-    throw new Error('Dòng đầu cần có cột Tên nguyên liệu, Số lượng nhập, Đơn giá. Vui lòng dùng file mẫu.')
+    throw new Error('Dòng đầu cần có cột Tên nguyên vật liệu, Số lượng nhập, Đơn giá. Vui lòng dùng file mẫu.')
   }
   const rows: PurchaseExcelRow[] = []
   sheet.eachRow((row, rowNumber) => {
@@ -94,7 +94,7 @@ export async function readPurchaseExcel(data: ArrayBuffer): Promise<PurchaseExce
     }
     rows.push(parsed)
   })
-  if (!rows.length) throw new Error('File chưa có nguyên liệu nhập hàng.')
+  if (!rows.length) throw new Error('File chưa có nguyên vật liệu nhập hàng.')
   return rows
 }
 
@@ -105,12 +105,12 @@ export function matchPurchaseRows(rows: PurchaseExcelRow[], ingredients: Ingredi
     let ingredientIssue = row.ingredientIssue
     let ingredientId: number | '' = ''
     if (!ingredientIssue) {
-      if (!row.name) ingredientIssue = 'File chưa có tên nguyên liệu. Vui lòng chọn nguyên liệu kho.'
-      else if (!matches.length) ingredientIssue = `Không tìm thấy nguyên liệu "${row.name}" trong kho.`
-      else if (!active.length) ingredientIssue = `Nguyên liệu "${row.name}" đã ngưng sử dụng.`
-      else if (active.length > 1) ingredientIssue = 'Có nhiều nguyên liệu trùng tên. Vui lòng chọn đúng nguyên liệu kho.'
+      if (!row.name) ingredientIssue = 'File chưa có tên nguyên vật liệu. Vui lòng chọn nguyên vật liệu kho.'
+      else if (!matches.length) ingredientIssue = `Không tìm thấy nguyên vật liệu "${row.name}" trong kho.`
+      else if (!active.length) ingredientIssue = `Nguyên vật liệu "${row.name}" đã ngưng sử dụng.`
+      else if (active.length > 1) ingredientIssue = 'Có nhiều nguyên vật liệu trùng tên. Vui lòng chọn đúng nguyên vật liệu kho.'
       else if (row.unit && normalizeName(row.unit) !== normalizeName(active[0].unit)) {
-        ingredientIssue = `Đơn vị trong file là "${row.unit}", trong kho là "${active[0].unit}". Kiểm tra số lượng và chọn lại nguyên liệu.`
+        ingredientIssue = `Đơn vị trong file là "${row.unit}", trong kho là "${active[0].unit}". Kiểm tra số lượng và chọn lại nguyên vật liệu.`
       } else ingredientId = active[0].id
     }
     return {
@@ -125,8 +125,8 @@ export function getPurchaseRowIssues(row: PurchaseFormRow, ingredients: Ingredie
   const issues: string[] = []
   const ingredient = ingredients.find((item) => item.id === row.ingredientId)
   if (row.ingredientIssue) issues.push(row.ingredientIssue)
-  else if (!ingredient) issues.push('Vui lòng chọn nguyên liệu có trong kho.')
-  else if (!ingredient.isActive) issues.push('Nguyên liệu đã ngưng sử dụng; vui lòng chọn nguyên liệu khác.')
+  else if (!ingredient) issues.push('Vui lòng chọn nguyên vật liệu có trong kho.')
+  else if (!ingredient.isActive) issues.push('Nguyên vật liệu đã ngưng sử dụng; vui lòng chọn nguyên vật liệu khác.')
   if (row.quantityIssue) issues.push(`Số lượng: ${row.quantityIssue}`)
   else if (!/^\d+(?:\.\d{1,3})?$/.test(row.quantity) || Number(row.quantity) <= 0 || Number(row.quantity) > 999999999.999) {
     issues.push('Số lượng phải lớn hơn 0 (tối đa 3 chữ số thập phân).')
@@ -143,7 +143,7 @@ export async function downloadPurchaseTemplate() {
   const workbook = new ExcelJS.Workbook()
   const sheet = workbook.addWorksheet('Nhập hàng')
   sheet.addRows([
-    ['Tên nguyên liệu', 'Đơn vị tính', 'Số lượng nhập', 'Đơn giá (VNĐ)'],
+    ['Tên nguyên vật liệu', 'Đơn vị tính', 'Số lượng nhập', 'Đơn giá (VNĐ)'],
     ['Gạo ST25', 'kg', 10, 25000], ['Dầu ăn', 'lít', 2.5, 40000],
   ])
   sheet.getRow(1).font = { bold: true }

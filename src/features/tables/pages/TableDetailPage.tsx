@@ -200,7 +200,7 @@ export function TableDetailPage() {
       if (cancelTarget.type === 'ORDER') {
         await orderApi.cancelOrder(cancelTarget.orderId, reason)
         toast.success(
-          `Đã hủy đơn hàng #${cancelTarget.orderId} thành công, nguyên liệu đã được hoàn lại vào kho!`
+          `Đã hủy đơn hàng #${cancelTarget.orderId} thành công, nguyên vật liệu đã được hoàn lại vào kho!`
         )
       } else {
         await orderApi.cancelOrderItem(
@@ -211,8 +211,8 @@ export function TableDetailPage() {
         )
         toast.success(
           quantity && quantity < cancelTarget.maxQuantity
-            ? `Đã hủy ${quantity} phần "${cancelTarget.itemName}" thành công, nguyên liệu đã được hoàn lại!`
-            : `Đã hủy món "${cancelTarget.itemName}" thành công, nguyên liệu đã được hoàn lại!`
+            ? `Đã hủy ${quantity} phần "${cancelTarget.itemName}" thành công, nguyên vật liệu đã được hoàn lại!`
+            : `Đã hủy món "${cancelTarget.itemName}" thành công, nguyên vật liệu đã được hoàn lại!`
         )
       }
       await refetchOrders()
@@ -541,9 +541,6 @@ export function TableDetailPage() {
                 <div className="font-semibold text-sm text-text">
                   Có {allReadyItems.reduce((s, i) => s + i.quantity, 0)} suất đã xử lý xong
                 </div>
-                <p className="text-xs text-muted mt-0.5">
-                  Sẵn sàng trả ra phục vụ Bàn {table.tableCode}.
-                </p>
               </div>
 
               {allReadyItems.length > 1 && (
@@ -780,7 +777,7 @@ export function TableDetailPage() {
                                       className="h-9 px-3.5 text-xs font-semibold"
                                     >
                                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                                      Đã trả ra bàn
+                                      Trả
                                     </Button>
                                   ) : item.status === 'COMPLETED' ? (
                                     <Badge variant="completed">Hoàn thành</Badge>

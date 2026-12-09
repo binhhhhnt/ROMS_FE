@@ -152,8 +152,8 @@ export function ReadyDishesPanel({
             ? 'text-status-ready bg-status-ready/10 hover:bg-status-ready/20 animate-pulse'
             : 'text-white/80 hover:bg-primary-hover hover:text-white'
         )}
-        title="Món chờ bưng ra bàn"
-        aria-label="Món chờ bưng ra bàn"
+        title="Món chờ trả"
+        aria-label="Món chờ trả"
       >
         <Utensils className="w-5 h-5" />
 
@@ -178,7 +178,7 @@ export function ReadyDishesPanel({
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-status-ready" />
                 <span className="font-semibold text-sm text-text">
-                  Món chờ bưng ({totalReadyDishes})
+                  Món chờ trả ({totalReadyDishes})
                 </span>
               </div>
               <button
@@ -196,7 +196,7 @@ export function ReadyDishesPanel({
               {groupedByTable.length === 0 ? (
                 <div className="p-6 text-center text-muted text-sm">
                   <Utensils className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                  Hiện không có món nào đang chờ bưng
+                  Hiện không có món nào đang chờ trả
                 </div>
               ) : (
                 groupedByTable.map((group, idx) => (

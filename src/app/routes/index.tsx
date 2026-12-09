@@ -32,6 +32,7 @@ import { KitchenCookingPage } from '@/features/kitchen/pages/KitchenCookingPage'
 import { KitchenSummaryPage } from '@/features/kitchen/pages/KitchenSummaryPage'
 import { KitchenReadyPage } from '@/features/kitchen/pages/KitchenReadyPage'
 import { KitchenMenuAvailabilityPage } from '@/features/kitchen/pages/KitchenMenuAvailabilityPage'
+import { KitchenStationManagementPage } from '@/features/kitchen/pages/KitchenStationManagementPage'
 import { ExpensesPage } from '@/features/expenses/pages/ExpensesPage'
 import { PromotionsPage } from '@/features/promotions/pages/PromotionsPage'
 import { BillsPage } from '@/features/billing/pages/BillsPage'
@@ -96,6 +97,7 @@ export function AppRoutes() {
               <Route path="/owner/users" element={<UserManagementPage />} />
               <Route path="/owner/users/:userId" element={<UserManagementPage />} />
               <Route path="/owner/categories" element={<CategoryManagementPage />} />
+              <Route path="/owner/kitchen-stations" element={<KitchenStationManagementPage />} />
               <Route path="/owner/menu-items" element={<MenuItemListPage />} />
               <Route path="/owner/menu-items/new" element={<MenuItemCreatePage />} />
               <Route path="/owner/menu-items/:itemId" element={<MenuItemDetailPage />} />
@@ -173,6 +175,8 @@ export function AppRoutes() {
             <Route path="/kitchen/ready" element={<KitchenReadyPage />} />
             <Route path="/kitchen/menu-availability" element={<KitchenMenuAvailabilityPage />} />
             <Route path="/kitchen/recipes" element={<RecipesPage />} />
+            <Route path="/kitchen/profile" element={<ProfilePage defaultTab="profile" />} />
+            <Route path="/kitchen/profile/change-password" element={<ProfilePage defaultTab="password" />} />
           </Route>
         </Route>
 
