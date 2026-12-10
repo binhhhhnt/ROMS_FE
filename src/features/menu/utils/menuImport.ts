@@ -45,7 +45,7 @@ export async function readMenuExcel(data: ArrayBuffer): Promise<MenuImportRow[]>
   const sheet = workbook.worksheets[0]
   if (!sheet) throw new Error('File không có trang tính nào.')
   if (sheet.rowCount > MAX_IMPORT_ROWS + 1) {
-    throw new Error(`File chỉ được có tối đa ${MAX_IMPORT_ROWS} dòng món ăn. Hãy chia nhỏ file.`)
+    throw new Error(`File chỉ được có tối đa ${MAX_IMPORT_ROWS} dòng món. Hãy chia nhỏ file.`)
   }
 
   const columns: Partial<
@@ -129,14 +129,14 @@ export async function readMenuExcel(data: ArrayBuffer): Promise<MenuImportRow[]>
     const status = !statusRaw
       ? 'DISCONTINUED'
       : statusRaw.includes('TẠM NGƯNG') || statusRaw.includes('TAM NGUNG') || statusRaw.includes('TEMP')
-      ? 'TEMPORARILY_UNAVAILABLE'
-      : statusRaw.includes('ĐANG KINH DOANH') ||
-        statusRaw.includes('DANG KINH DOANH') ||
-        statusRaw.includes('ĐANG PHỤC VỤ') ||
-        statusRaw.includes('DANG PHUC VU') ||
-        statusRaw === 'AVAILABLE'
-      ? 'AVAILABLE'
-      : 'DISCONTINUED'
+        ? 'TEMPORARILY_UNAVAILABLE'
+        : statusRaw.includes('ĐANG KINH DOANH') ||
+          statusRaw.includes('DANG KINH DOANH') ||
+          statusRaw.includes('ĐANG PHỤC VỤ') ||
+          statusRaw.includes('DANG PHUC VU') ||
+          statusRaw === 'AVAILABLE'
+          ? 'AVAILABLE'
+          : 'DISCONTINUED'
 
     rows.push({
       rowNumber,
@@ -151,7 +151,7 @@ export async function readMenuExcel(data: ArrayBuffer): Promise<MenuImportRow[]>
     })
   })
 
-  if (!rows.length) throw new Error('File chưa có dữ liệu món ăn.')
+  if (!rows.length) throw new Error('File chưa có dữ liệu món.')
   return rows
 }
 

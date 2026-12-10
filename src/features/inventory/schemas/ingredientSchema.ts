@@ -4,8 +4,8 @@ export const ingredientSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Tên nguyên liệu không được để trống')
-    .max(255, 'Tên nguyên liệu không quá 255 ký tự'),
+    .min(1, 'Tên nguyên vật liệu không được để trống')
+    .max(255, 'Tên nguyên vật liệu không quá 255 ký tự'),
   unit: z
     .string()
     .trim()

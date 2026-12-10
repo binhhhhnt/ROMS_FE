@@ -126,7 +126,7 @@ export function StockMovementsPage() {
             }}
             className="text-xs border border-border rounded-lg px-3 py-2 bg-background text-text focus:outline-none focus:border-accent w-full sm:w-auto sm:min-w-[200px]"
           >
-            <option value="">Tất cả nguyên liệu</option>
+            <option value="">Tất cả nguyên vật liệu</option>
             {ingredientsData?.content?.map((item) => (
               <option key={item.id} value={item.id}>
                 #{item.id} - {item.name} ({item.unit})
@@ -178,7 +178,7 @@ export function StockMovementsPage() {
               <tr>
                 <th className="py-3 px-4 w-16">STT</th>
                 <th className="py-3 px-4 w-44">Thời gian</th>
-                <th className="py-3 px-4">Nguyên liệu</th>
+                <th className="py-3 px-4">Nguyên vật liệu</th>
                 <th className="py-3 px-4 w-40">Loại giao dịch</th>
                 <th className="py-3 px-4 w-36 text-right">Biến động</th>
                 <th className="py-3 px-4 w-36 text-right">Tồn sau GD</th>

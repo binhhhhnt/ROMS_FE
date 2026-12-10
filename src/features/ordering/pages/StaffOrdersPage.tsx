@@ -112,7 +112,7 @@ export function StaffOrdersPage() {
   const statusTabs: { label: string; value: OrderStatus | 'ALL' }[] = [
     { label: 'Tất cả', value: 'ALL' },
     { label: 'Chờ tiếp nhận', value: 'PENDING' },
-    { label: 'Đang nấu', value: 'COOKING' },
+    { label: 'Đang xử lý', value: 'COOKING' },
     { label: 'Hoàn thành', value: 'COMPLETED' },
     { label: 'Đã hủy', value: 'CANCELLED' },
   ]
@@ -126,7 +126,7 @@ export function StaffOrdersPage() {
             Danh sách Order phục vụ
           </h1>
           <p className="text-xs text-muted mt-0.5">
-            Theo dõi, tra cứu theo phiên bàn và khoảng ngày cho tất cả đơn món ăn
+            Theo dõi, tra cứu theo phiên bàn và khoảng ngày cho tất cả đơn món
           </p>
         </div>
 
@@ -163,8 +163,8 @@ export function StaffOrdersPage() {
                     setPage(0)
                   }}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border ${isActive
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-card text-muted border-border hover:bg-muted-bg hover:text-text'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-card text-muted border-border hover:bg-muted-bg hover:text-text'
                     }`}
                 >
                   {tab.label}

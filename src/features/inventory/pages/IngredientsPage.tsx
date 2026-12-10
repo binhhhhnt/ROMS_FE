@@ -124,11 +124,11 @@ export function IngredientsPage() {
     try {
       setIsActivating(true)
       await ingredientApi.activateIngredient(activatingIngredient.id)
-      toast.success(`Đã kích hoạt lại nguyên liệu "${activatingIngredient.name}"`)
+      toast.success(`Đã kích hoạt lại nguyên vật liệu "${activatingIngredient.name}"`)
       setActivatingIngredient(null)
       handleMutationSuccess()
     } catch (err) {
-      toast.error(getApiErrorMessage(err) || 'Không thể kích hoạt lại nguyên liệu')
+      toast.error(getApiErrorMessage(err) || 'Không thể kích hoạt lại nguyên vật liệu')
     } finally {
       setIsActivating(false)
     }
@@ -150,7 +150,7 @@ export function IngredientsPage() {
       link.click()
       document.body.removeChild(link)
       window.URL.revokeObjectURL(url)
-      toast.success('Đã tải file mẫu Excel nguyên liệu!')
+      toast.success('Đã tải file mẫu Excel nguyên vật liệu!')
     } catch (err) {
       toast.error('Lỗi khi tải file mẫu: ' + getApiErrorMessage(err))
     } finally {
@@ -170,7 +170,7 @@ export function IngredientsPage() {
       link.click()
       document.body.removeChild(link)
       window.URL.revokeObjectURL(url)
-      toast.success('Đã xuất danh sách nguyên liệu ra file Excel!')
+      toast.success('Đã xuất danh sách nguyên vật liệu ra file Excel!')
     } catch (err) {
       toast.error('Lỗi khi xuất file Excel: ' + getApiErrorMessage(err))
     } finally {
@@ -196,7 +196,7 @@ export function IngredientsPage() {
             </div>
             <div>
               <h1 className="text-xl md:text-2xl font-bold tracking-tight text-primary">
-                Nguyên liệu & Tồn kho
+                Nguyên vật liệu & Tồn kho
               </h1>
               <p className="text-xs md:text-sm text-muted">
                 Quản lý danh mục nguyên vật liệu, theo dõi mức tồn thực tế và xuất nhập file Excel.
@@ -260,7 +260,7 @@ export function IngredientsPage() {
               className="gap-1.5 text-xs font-semibold h-9 shadow-xs"
             >
               <Plus className="h-4 w-4" />
-              Thêm nguyên liệu
+              Thêm nguyên vật liệu
             </Button>
           )}
         </div>
@@ -270,7 +270,7 @@ export function IngredientsPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
         <div className="bg-card border border-border rounded-xl p-4 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted">Tổng nguyên liệu</p>
+            <p className="text-xs font-medium text-muted">Tổng nguyên vật liệu</p>
             <p className="text-2xl font-black text-primary mt-1">{stats.total}</p>
           </div>
           <div className="w-10 h-10 rounded-lg bg-surface flex items-center justify-center text-accent">
@@ -315,7 +315,7 @@ export function IngredientsPage() {
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tên nguyên liệu, đơn vị tính, mã #..."
+            placeholder="Tìm theo tên nguyên vật liệu, đơn vị tính, mã #..."
             leftIcon={<Search className="w-4 h-4 text-muted" />}
           />
         </div>
@@ -360,7 +360,7 @@ export function IngredientsPage() {
             <thead className="bg-surface/60 border-b border-border text-xs uppercase text-primary font-semibold tracking-wider">
               <tr>
                 <th className="py-3 px-4 w-16">STT</th>
-                <th className="py-3 px-4">Tên nguyên liệu</th>
+                <th className="py-3 px-4">Tên nguyên vật liệu</th>
                 <th className="py-3 px-4 w-28">Đơn vị</th>
                 <th className="py-3 px-4 w-36 text-right">Tồn hiện tại</th>
                 <th className="py-3 px-4 w-36 text-right">Mức tối thiểu</th>
@@ -382,9 +382,9 @@ export function IngredientsPage() {
                 <tr>
                   <td colSpan={canModify ? 8 : 7} className="py-12 text-center text-muted">
                     <Boxes className="w-10 h-10 mx-auto text-muted/60 mb-2" />
-                    <p className="font-medium">Không tìm thấy nguyên liệu phù hợp</p>
+                    <p className="font-medium">Không tìm thấy nguyên vật liệu phù hợp</p>
                     <p className="text-xs text-muted/80 mt-1">
-                      Thử điều chỉnh bộ lọc hoặc bấm "Thêm nguyên liệu" để bắt đầu.
+                      Thử điều chỉnh bộ lọc hoặc bấm "Thêm nguyên vật liệu" để bắt đầu.
                     </p>
                   </td>
                 </tr>
@@ -497,8 +497,8 @@ export function IngredientsPage() {
                                 }`}
                                 title={
                                   item.isActive
-                                    ? 'Ngưng sử dụng nguyên liệu'
-                                    : 'Kích hoạt lại nguyên liệu'
+                                    ? 'Ngưng sử dụng nguyên vật liệu'
+                                    : 'Kích hoạt lại nguyên vật liệu'
                                 }
                               >
                                 <Power className="w-4 h-4" />
@@ -520,7 +520,7 @@ export function IngredientsPage() {
           <div className="p-3.5 border-t border-border flex items-center justify-between text-xs text-muted">
             <div>
               Hiển thị trang {pageData.page + 1} / {pageData.totalPages} (Tổng{' '}
-              {pageData.totalElements} nguyên liệu)
+              {pageData.totalElements} nguyên vật liệu)
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -581,10 +581,10 @@ export function IngredientsPage() {
         onClose={() => setActivatingIngredient(null)}
         onConfirm={handleConfirmActivate}
         isLoading={isActivating}
-        title="Kích hoạt lại nguyên liệu"
+        title="Kích hoạt lại nguyên vật liệu"
         description={
           activatingIngredient
-            ? `Bạn có chắc muốn kích hoạt lại nguyên liệu "${activatingIngredient.name}" để tiếp tục nhập kho và sử dụng trong công thức?`
+            ? `Bạn có chắc muốn kích hoạt lại nguyên vật liệu "${activatingIngredient.name}" để tiếp tục nhập kho và sử dụng trong công thức?`
             : ''
         }
         confirmText="Kích hoạt lại"

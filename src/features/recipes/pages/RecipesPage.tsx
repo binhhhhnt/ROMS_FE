@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/app/store/authStore'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { recipeApi } from '@/features/recipes/api/recipeApi'
 import type { RecipeMenuItem } from '@/features/recipes/types/recipe.types'
 import { RecipeEditorDrawer } from '@/features/recipes/components/RecipeEditorDrawer'
@@ -29,6 +31,9 @@ const PAGE_SIZE = 30
 
 export function RecipesPage() {
   const { user } = useAuthStore()
+  const location = useLocation()
+  const isKitchenMode = location.pathname.startsWith('/kitchen')
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
   const canManage = user?.role === 'OWNER' || user?.role === 'KITCHEN_STAFF'
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -63,6 +68,13 @@ export function RecipesPage() {
   // Filter menu items locally
   const filteredMenuItems = useMemo(() => {
     return menuItems.filter((item) => {
+      // KDS Station filter (only when opened inside /kitchen/recipes)
+      if (isKitchenMode && selectedStationIds.length > 0) {
+        if (item.effectiveStationId == null || !selectedStationIds.includes(item.effectiveStationId)) {
+          return false
+        }
+      }
+
       // Search
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim()
@@ -82,11 +94,11 @@ export function RecipesPage() {
 
       return true
     })
-  }, [menuItems, searchQuery, selectedCategory, selectedStatus])
+  }, [menuItems, isKitchenMode, selectedStationIds, searchQuery, selectedCategory, selectedStatus])
 
   useEffect(() => {
     setPage(0)
-  }, [searchQuery, selectedCategory, selectedStatus])
+  }, [selectedStationIds, searchQuery, selectedCategory, selectedStatus])
 
   const totalPages = Math.max(1, Math.ceil(filteredMenuItems.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages - 1)
@@ -140,7 +152,7 @@ export function RecipesPage() {
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground">
-            Thiết lập định lượng nguyên vật liệu tiêu hao cho từng món ăn để tự động tính toán tồn kho và khấu trừ khi bán hàng.
+            Thiết lập định lượng nguyên vật liệu tiêu hao cho từng món để tự động tính toán tồn kho và khấu trừ khi bán hàng.
           </p>
         </div>
 
@@ -185,7 +197,7 @@ export function RecipesPage() {
             <Layers className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs text-muted-foreground font-medium">Đủ nguyên liệu phục vụ</div>
+            <div className="text-xs text-muted-foreground font-medium">Đủ nguyên vật liệu phục vụ</div>
             <div className="text-xl font-bold text-text">{sellableCount}</div>
           </div>
         </div>
@@ -199,7 +211,7 @@ export function RecipesPage() {
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Tìm kiếm món ăn theo tên hoặc mô tả..."
+              placeholder="Tìm kiếm món theo tên hoặc mô tả..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-9 text-xs"
@@ -244,7 +256,7 @@ export function RecipesPage() {
           <div className="flex items-center gap-1.5">
             <Filter className="w-3.5 h-3.5 text-accent" />
             <span>
-              Hiển thị <strong>{filteredMenuItems.length}</strong> / {totalCount} món ăn
+              Hiển thị <strong>{filteredMenuItems.length}</strong> / {totalCount} món
             </span>
           </div>
           {(searchQuery || selectedCategory !== 'ALL' || selectedStatus !== 'ALL') && (
@@ -269,7 +281,7 @@ export function RecipesPage() {
             <thead className="bg-surface/50 border-b border-border text-muted-foreground font-medium">
               <tr>
                 <th className="px-4 py-3 text-left w-16">ID</th>
-                <th className="px-4 py-3 text-left">Món ăn</th>
+                <th className="px-4 py-3 text-left">Món</th>
                 <th className="px-4 py-3 text-left">Danh mục</th>
                 <th className="px-4 py-3 text-right">Giá bán</th>
                 <th className="px-4 py-3 text-center">Trạng thái bán</th>
@@ -283,7 +295,7 @@ export function RecipesPage() {
                   <td colSpan={7} className="py-16 text-center text-muted-foreground">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <RefreshCw className="w-6 h-6 animate-spin text-accent" />
-                      <span>Đang tải danh sách món ăn...</span>
+                      <span>Đang tải danh sách món...</span>
                     </div>
                   </td>
                 </tr>
@@ -292,7 +304,7 @@ export function RecipesPage() {
                   <td colSpan={7} className="py-16 text-center text-muted-foreground">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <UtensilsCrossed className="w-8 h-8 text-muted-foreground/40" />
-                      <span className="font-medium text-sm">Không tìm thấy món ăn nào phù hợp</span>
+                      <span className="font-medium text-sm">Không tìm thấy món nào phù hợp</span>
                       <span className="text-xs">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc danh mục.</span>
                     </div>
                   </td>
@@ -369,7 +381,7 @@ export function RecipesPage() {
                         {isNoBom ? (
                           <div
                             className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 text-xs font-medium cursor-pointer hover:underline"
-                            title={reason || 'Món chưa được thiết lập định lượng nguyên liệu (BOM)'}
+                            title={reason || 'Món chưa được thiết lập định lượng nguyên vật liệu (BOM)'}
                             onClick={(e) => {
                               e.stopPropagation()
                               handleOpenDrawer(item)
@@ -388,15 +400,15 @@ export function RecipesPage() {
                         ) : (
                           <div
                             className="inline-flex items-center gap-1 text-rose-500 text-xs font-medium"
-                            title={reason || 'Hết nguyên liệu tồn kho'}
+                            title={reason || 'Hết nguyên vật liệu tồn kho'}
                           >
                             <XCircle className="w-3.5 h-3.5" />
                             <span>
                               {maxPossible != null && maxPossible === 0
-                                ? 'Hết nguyên liệu (0 suất)'
+                                ? 'Hết nguyên vật liệu (0 suất)'
                                 : maxPossible != null && maxPossible > 0
-                                ? `Kho còn ${maxPossible} suất (Tạm ngưng)`
-                                : 'Hết nguyên liệu'}
+                                  ? `Kho còn ${maxPossible} suất (Tạm ngưng)`
+                                  : 'Hết nguyên vật liệu'}
                             </span>
                           </div>
                         )}

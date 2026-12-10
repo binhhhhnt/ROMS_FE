@@ -86,7 +86,7 @@ export function OperationalHealthCard({ overview, isLoading = false }: Operation
                   <AlertTriangle className={`w-4 h-4 ${lowStockCount > 0 ? 'text-status-pending' : 'text-muted'}`} />
                 </div>
                 <div className="text-xl font-bold font-mono mt-2 text-text">
-                  {lowStockCount} <span className="text-[11px] font-normal text-muted">nguyên liệu</span>
+                  {lowStockCount} <span className="text-[11px] font-normal text-muted">nguyên vật liệu</span>
                 </div>
               </div>
             </div>

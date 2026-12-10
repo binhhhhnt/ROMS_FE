@@ -112,7 +112,7 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
     setError('')
     try {
       const created = await ingredientApi.importIngredients(selectedRows.map(toIngredientRequest))
-      toast.success(`Đã thêm ${created.length} nguyên liệu từ Excel`)
+      toast.success(`Đã thêm ${created.length} nguyên vật liệu từ Excel`)
       onSuccess()
       onClose()
     } catch (err) {
@@ -135,7 +135,7 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
         setError(rawMessage)
         return
       }
-      setError(`${getApiErrorMessage(err)} Vui lòng kiểm tra danh sách nguyên liệu trước khi xác nhận lại.`)
+      setError(`${getApiErrorMessage(err)} Vui lòng kiểm tra danh sách nguyên vật liệu trước khi xác nhận lại.`)
     } finally {
       submitLock.current = false
       setIsSubmitting(false)
@@ -168,8 +168,8 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
           <div className="flex items-center gap-3">
             <FileSpreadsheet className="h-6 w-6 shrink-0 text-accent" />
             <div>
-              <h2 id="import-ingredients-title" className="text-lg font-bold text-primary">Nhập nguyên liệu từ Excel</h2>
-              <p id="import-ingredients-description" className="text-sm text-muted">Chọn file → Kiểm tra danh sách → Xác nhận thêm nguyên liệu</p>
+              <h2 id="import-ingredients-title" className="text-lg font-bold text-primary">Nhập nguyên vật liệu từ Excel</h2>
+              <p id="import-ingredients-description" className="text-sm text-muted">Chọn file → Kiểm tra danh sách → Xác nhận thêm nguyên vật liệu</p>
             </div>
           </div>
           <button type="button" aria-label="Đóng nhập Excel" disabled={busy} onClick={onClose}
@@ -179,9 +179,9 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
         <div className="flex flex-col gap-4 overflow-y-auto p-5" aria-busy={busy}>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface/20 p-4">
             <div className="flex flex-col gap-1">
-              <span className="text-sm font-semibold text-text">Chọn file Excel dữ liệu nguyên liệu</span>
+              <span className="text-sm font-semibold text-text">Chọn file Excel dữ liệu nguyên vật liệu</span>
               <span className="text-xs text-muted">
-                Hỗ trợ định dạng .xlsx. Gồm Tên nguyên liệu, Đơn vị tính và Mức tồn tối thiểu (tối đa {MAX_IMPORT_ROWS} dòng, 5 MB).
+                Hỗ trợ định dạng .xlsx. Gồm Tên nguyên vật liệu, Đơn vị tính và Mức tồn tối thiểu (tối đa {MAX_IMPORT_ROWS} dòng, 5 MB).
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -208,7 +208,7 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
           {rows.length > 0 && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <p className="break-all text-muted">{fileName} · Đã chọn <strong className="text-primary">{selectedRows.length}/{rows.length}</strong> nguyên liệu</p>
+                <p className="break-all text-muted">{fileName} · Đã chọn <strong className="text-primary">{selectedRows.length}/{rows.length}</strong> nguyên vật liệu</p>
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" disabled={busy} onClick={() => { setSelected(new Set(rows.map((row) => row.rowNumber))); setError('') }}>Chọn tất cả</Button>
                   <Button size="sm" variant="outline" disabled={busy} onClick={() => { setSelected(new Set()); setError('') }}>Bỏ chọn tất cả</Button>
@@ -218,7 +218,7 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
               <div className="max-h-80 overflow-auto rounded-lg border border-border">
                 <table className="w-full text-left text-sm">
                   <thead className="sticky top-0 bg-surface text-primary"><tr>
-                    <th className="p-3">Chọn</th><th className="p-3">Dòng Excel</th><th className="p-3">Tên nguyên liệu</th>
+                    <th className="p-3">Chọn</th><th className="p-3">Dòng Excel</th><th className="p-3">Tên nguyên vật liệu</th>
                     <th className="p-3">Đơn vị</th><th className="p-3">Tồn tối thiểu</th><th className="p-3">Kiểm tra</th><th className="p-3"><span className="sr-only">Xóa dòng</span></th>
                   </tr></thead>
                   <tbody className="divide-y divide-border">{rows.map((row) => {
@@ -249,11 +249,11 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-5">
-          <p className="text-xs text-muted" aria-live="polite">{isSubmitting ? `Đang thêm ${selectedRows.length} nguyên liệu, vui lòng chờ...` : 'Chỉ lưu dữ liệu khi bạn bấm xác nhận.'}</p>
+          <p className="text-xs text-muted" aria-live="polite">{isSubmitting ? `Đang thêm ${selectedRows.length} nguyên vật liệu, vui lòng chờ...` : 'Chỉ lưu dữ liệu khi bạn bấm xác nhận.'}</p>
           <div className="flex gap-3">
             <Button variant="outline" onClick={onClose} disabled={busy}>Hủy</Button>
             <Button onClick={confirmImport} isLoading={isSubmitting} disabled={busy || !selectedRows.length || invalidCount > 0}>
-              Xác nhận thêm {selectedRows.length} nguyên liệu
+              Xác nhận thêm {selectedRows.length} nguyên vật liệu
             </Button>
           </div>
         </div>

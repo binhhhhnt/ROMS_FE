@@ -52,7 +52,7 @@ export function ProfitSummaryCards({ overview, isLoading = false }: ProfitSummar
           </div>
         </div>
         <div className="mt-3 pt-2 border-t border-border/60 text-[11px] text-muted">
-          Tổng giá trị các món ăn từ đơn hoàn tất
+          Tổng giá trị các món từ đơn hoàn tất
         </div>
       </Card>
 

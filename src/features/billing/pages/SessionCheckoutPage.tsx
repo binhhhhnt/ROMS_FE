@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -7,15 +7,16 @@ import {
   Tag,
   AlertCircle,
   RefreshCw,
-  Banknote,
-  QrCode,
-  Split,
   CheckCircle,
+  Scissors,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/app/store/authStore'
 import { billApi } from '@/features/billing/api/billApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { SplitBillModal } from '@/features/billing/components/SplitBillModal'
+import { PaidBillDetailView } from '@/features/billing/components/PaidBillDetailView'
+import { CheckoutPaymentPanel } from '@/features/billing/components/CheckoutPaymentPanel'
 import {
   printReceiptViaBrowser,
   groupBillingItems,
@@ -25,9 +26,20 @@ import {
 import { Button } from '@/shared/components/ui/button'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { getApiErrorCode } from '@/shared/lib/errorMessages'
-import type { PaymentItemDto } from '@/features/billing/types/bill.types'
+import type {
+  BillPreviewItemDto,
+  BillResponse,
+  PaymentItemDto,
+  SplitBillItemPayload,
+  TaxBreakdownDto,
+} from '@/features/billing/types/bill.types'
+import { cn } from '@/shared/utils/cn'
 
-type PaymentTab = 'CASH' | 'BANK_TRANSFER' | 'SPLIT'
+interface DraftSplitTab {
+  id: string
+  label: string
+  quantities: Record<number, number>
+}
 
 interface CheckoutLocationState {
   from?: string
@@ -49,9 +61,11 @@ export function SessionCheckoutPage() {
   const [customPromoCode, setCustomPromoCode] = useState<string>('')
   const [shouldPrintOnSuccess, setShouldPrintOnSuccess] = useState<boolean>(false)
 
-  const [activeTab, setActiveTab] = useState<PaymentTab>('CASH')
-  const [cashTenderedInput, setCashTenderedInput] = useState<string>('')
-  const [cashPartInput, setCashPartInput] = useState<string>('')
+  // Split-bill draft tabs state
+  const [splitTabs, setSplitTabs] = useState<DraftSplitTab[]>([])
+  const [activeBillTabId, setActiveBillTabId] = useState<string>('REMAINING')
+  const [nextSplitNumber, setNextSplitNumber] = useState<number>(1)
+  const [isSplitModalOpen, setIsSplitModalOpen] = useState<boolean>(false)
 
   const { data: settings } = useQuery({
     queryKey: ['restaurant-settings'],
@@ -72,6 +86,102 @@ export function SessionCheckoutPage() {
     refetchOnMount: 'always',
   })
 
+  const remainingItems = useMemo<BillPreviewItemDto[]>(() => {
+    if (!preview?.items) return []
+    return preview.items
+      .map((item) => {
+        const allocated = splitTabs.reduce(
+          (sum, tab) => sum + (tab.quantities[item.orderItemId] || 0),
+          0
+        )
+        const qty = Math.max(0, item.quantity - allocated)
+        if (qty <= 0) return null
+        return {
+          ...item,
+          quantity: qty,
+          subtotal: item.unitPrice * qty,
+        }
+      })
+      .filter((item): item is BillPreviewItemDto => item !== null)
+  }, [preview, splitTabs])
+
+  const activeSplitTab = useMemo(
+    () => splitTabs.find((t) => t.id === activeBillTabId) || null,
+    [splitTabs, activeBillTabId]
+  )
+
+  const activePaidBill = useMemo(() => {
+    if (!preview?.paidBills || !activeBillTabId.startsWith('PAID_')) return null
+    const paidId = Number(activeBillTabId.replace('PAID_', ''))
+    return preview.paidBills.find((b) => b.id === paidId) || null
+  }, [preview?.paidBills, activeBillTabId])
+
+  const activeTabItems = useMemo<BillPreviewItemDto[]>(() => {
+    if (!preview?.items) return []
+    if (!activeSplitTab) return remainingItems
+    return preview.items
+      .map((item) => {
+        const qty = activeSplitTab.quantities[item.orderItemId] || 0
+        if (qty <= 0) return null
+        return {
+          ...item,
+          quantity: qty,
+          subtotal: item.unitPrice * qty,
+        }
+      })
+      .filter((item): item is BillPreviewItemDto => item !== null)
+  }, [preview, activeSplitTab, remainingItems])
+
+  const {
+    tabSubtotal,
+    tabTaxBreakdowns,
+    tabTotalTax,
+    tabAmountBeforeDiscount,
+  } = useMemo(() => {
+    if (!preview) {
+      return {
+        tabSubtotal: 0,
+        tabTaxBreakdowns: [] as TaxBreakdownDto[],
+        tabTotalTax: 0,
+        tabAmountBeforeDiscount: 0,
+      }
+    }
+    if (!activeSplitTab && splitTabs.length === 0) {
+      return {
+        tabSubtotal: preview.subtotal,
+        tabTaxBreakdowns: preview.taxBreakdowns || [],
+        tabTotalTax: preview.totalTax,
+        tabAmountBeforeDiscount: preview.amountBeforeDiscount,
+      }
+    }
+
+    const subtotal = activeTabItems.reduce((sum, i) => sum + i.subtotal, 0)
+    const taxBreakdowns: TaxBreakdownDto[] = []
+    let totalTax = 0
+
+    if (!preview.menuPriceIncludesVat) {
+      const rateMap = new Map<number, number>()
+      for (const item of activeTabItems) {
+        const rate = item.taxRate || 0
+        rateMap.set(rate, (rateMap.get(rate) || 0) + item.subtotal)
+      }
+      const sortedRates = Array.from(rateMap.keys()).sort((a, b) => a - b)
+      for (const rate of sortedRates) {
+        const taxableAmount = rateMap.get(rate) || 0
+        const taxAmount = Math.round((taxableAmount * rate) / 100)
+        taxBreakdowns.push({ rate, taxableAmount, taxAmount })
+        totalTax += taxAmount
+      }
+    }
+
+    return {
+      tabSubtotal: subtotal,
+      tabTaxBreakdowns: taxBreakdowns,
+      tabTotalTax: totalTax,
+      tabAmountBeforeDiscount: subtotal + totalTax,
+    }
+  }, [preview, activeSplitTab, splitTabs.length, activeTabItems])
+
   const activePromo = useMemo(() => {
     if (!preview) return null
     const code = (selectedPromoCode || customPromoCode).trim().toUpperCase()
@@ -81,7 +191,7 @@ export function SessionCheckoutPage() {
 
   const { discountAmount, totalAmount } = useMemo(() => {
     if (!preview) return { discountAmount: 0, totalAmount: 0 }
-    const base = preview.amountBeforeDiscount
+    const base = tabAmountBeforeDiscount
 
     if (!activePromo) {
       return { discountAmount: 0, totalAmount: base }
@@ -97,133 +207,17 @@ export function SessionCheckoutPage() {
     discount = Math.min(discount, base)
     const finalTotal = Math.max(0, base - discount)
     return { discountAmount: discount, totalAmount: finalTotal }
-  }, [preview, activePromo])
+  }, [preview, tabAmountBeforeDiscount, activePromo])
 
-  // Default split cash part to half of total when total changes
-  useEffect(() => {
-    if (totalAmount > 0 && cashPartInput === '') {
-      setCashPartInput(String(Math.round(totalAmount / 2)))
-    }
-  }, [totalAmount, cashPartInput])
-
-  const cashSuggestions = useMemo(() => {
-    if (totalAmount <= 0) return []
-    const candidates = new Set<number>([totalAmount])
-    const steps = [50000, 100000, 200000, 500000]
-    steps.forEach((step) => {
-      const rounded = Math.ceil(totalAmount / step) * step
-      if (rounded > totalAmount) {
-        candidates.add(rounded)
-      }
-    })
-    return Array.from(candidates).sort((a, b) => a - b).slice(0, 4)
-  }, [totalAmount])
-
-  const cashTendered = cashTenderedInput === '' ? null : Number(cashTenderedInput)
-  const changeAmount =
-    cashTendered !== null && Number.isFinite(cashTendered) ? cashTendered - totalAmount : null
-
-  const cashPart = cashPartInput === '' ? 0 : Math.max(0, Number(cashPartInput) || 0)
-  const transferPart = Math.max(0, totalAmount - cashPart)
-  const isSplitValid =
-    cashPart >= 0 && transferPart >= 0 && cashPart + transferPart === totalAmount
-
-  const checkoutMutation = useMutation({
-    mutationFn: (payments: PaymentItemDto[]) => {
-      const code = (selectedPromoCode || customPromoCode).trim().toUpperCase()
-      return billApi.checkoutBill(parsedSessionId, {
-        promotionCode: code || undefined,
-        payments,
-      })
-    },
-    onSuccess: async (savedBill) => {
-      if (shouldPrintOnSuccess) {
-        const agentOnline = await settingsApi.isPrintAgentOnline()
-        if (agentOnline) {
-          await billApi.printBill(savedBill.id)
-          toast.success(`Thanh toán và gửi lệnh in hóa đơn tới Print Agent thành công! Mã HĐ: ${savedBill.billCode}`)
-        } else {
-          const receiptItems: ReceiptItem[] = savedBill.items.map((item, idx) => ({
-            index: idx + 1,
-            itemName: item.itemName,
-            quantity: item.quantity,
-            unitPrice: item.unitPrice,
-            subtotal: item.subtotal,
-          }))
-
-          const taxRows: ReceiptTaxRow[] =
-            preview?.taxBreakdowns?.map((t) => ({
-              rate: t.rate,
-              amount: t.taxAmount,
-            })) || []
-
-          printReceiptViaBrowser({
-            title: 'HÓA ĐƠN THANH TOÁN',
-            restaurantName: settings?.restaurantName,
-            address: settings?.address,
-            phone: settings?.phone,
-            receiptFooter: settings?.receiptFooter,
-            cashierName: savedBill.createdByName || currentUser?.username || 'Thu ngân',
-            tableCode: savedBill.tableCode,
-            openedAt: preview?.openedAt,
-            closedAt: savedBill.closedAt || savedBill.createdAt || new Date().toISOString(),
-            billCode: savedBill.billCode,
-            items: receiptItems,
-            amountBeforeDiscount: Math.max(
-              0,
-              savedBill.amountBeforeDiscount - (savedBill.totalTax ?? preview?.totalTax ?? 0)
-            ),
-            discountAmount: savedBill.discountAmount,
-            promotionCode: savedBill.promotionCode,
-            taxRows,
-            totalAmount: savedBill.totalAmount,
-            payments: savedBill.payments?.map((p) => ({
-              method: p.paymentMethod,
-              amount: p.amount,
-            })),
-            paperSize: (settings?.billPaperSize as any) || 'K80',
-          })
-          toast.success(`Thanh toán và gửi lệnh in hóa đơn thành công! Mã HĐ: ${savedBill.billCode}`)
-        }
-      } else {
-        toast.success(`Thanh toán thành công! Mã HĐ: ${savedBill.billCode}`)
-      }
-
-      queryClient.invalidateQueries({ queryKey: ['tablesOverview'] })
-      queryClient.invalidateQueries({ queryKey: ['tablesOverviewReadyOrders'] })
-      queryClient.invalidateQueries({ queryKey: ['tableDetail'] })
-      queryClient.invalidateQueries({ queryKey: ['sessionDetail', parsedSessionId] })
-
-      navigate('/tables', { replace: true })
-    },
-    onError: (err: unknown) => {
-      const apiCode = getApiErrorCode(err)
-      if (apiCode === 'PAYMENT_AMOUNT_MISMATCH') {
-        queryClient.invalidateQueries({ queryKey: ['billPreview', parsedSessionId] })
-        toast.error('Hóa đơn vừa có thay đổi (thêm món hoặc kiểm đồ). Đã tải lại số tiền mới nhất, vui lòng kiểm tra lại!')
-        return
-      }
-      toast.error(getApiErrorMessage(err) || 'Thanh toán thất bại, vui lòng thử lại!')
-    },
-  })
-
-  const hasBillableItems = Boolean(preview && preview.items && preview.items.length > 0)
-  const displayTableCode = preview?.tableCode || locationState?.tableCode || `Phiên #${parsedSessionId}`
-
-  const handlePrintProforma = async () => {
-    if (!preview || !hasBillableItems) return
-
+  const printSavedBill = async (savedBill: BillResponse, fallbackTaxRows?: ReceiptTaxRow[]) => {
     const agentOnline = await settingsApi.isPrintAgentOnline()
     if (agentOnline) {
-      await billApi.printProforma(parsedSessionId, {
-        promotionCode: activePromo?.code,
-        discountAmount,
-      })
-      toast.success('Đã gửi lệnh in phiếu tạm tính tới Print Agent')
+      await billApi.printBill(savedBill.id)
+      toast.success(`Đã gửi lệnh in hóa đơn tới Print Agent! Mã HĐ: ${savedBill.billCode}`)
       return
     }
 
-    const receiptItems: ReceiptItem[] = preview.items.map((item, idx) => ({
+    const receiptItems: ReceiptItem[] = savedBill.items.map((item, idx) => ({
       index: idx + 1,
       itemName: item.itemName,
       quantity: item.quantity,
@@ -232,10 +226,125 @@ export function SessionCheckoutPage() {
     }))
 
     const taxRows: ReceiptTaxRow[] =
-      preview.taxBreakdowns?.map((t) => ({
+      savedBill.taxBreakdowns?.map((t) => ({
         rate: t.rate,
         amount: t.taxAmount,
-      })) || []
+      })) ||
+      fallbackTaxRows ||
+      []
+
+    printReceiptViaBrowser({
+      title: 'HÓA ĐƠN THANH TOÁN',
+      restaurantName: settings?.restaurantName,
+      address: settings?.address,
+      phone: settings?.phone,
+      receiptFooter: settings?.receiptFooter,
+      cashierName: savedBill.createdByName || currentUser?.username || 'Thu ngân',
+      tableCode: savedBill.tableCode,
+      openedAt: preview?.openedAt,
+      closedAt: savedBill.closedAt || savedBill.createdAt || new Date().toISOString(),
+      billCode: savedBill.billCode,
+      items: receiptItems,
+      amountBeforeDiscount: Math.max(
+        0,
+        savedBill.amountBeforeDiscount - (savedBill.totalTax ?? tabTotalTax ?? 0)
+      ),
+      discountAmount: savedBill.discountAmount,
+      promotionCode: savedBill.promotionCode,
+      taxRows,
+      totalAmount: savedBill.totalAmount,
+      payments: savedBill.payments?.map((p) => ({
+        method: p.paymentMethod,
+        amount: p.amount,
+      })),
+      paperSize: (settings?.billPaperSize as any) || 'K80',
+    })
+  }
+
+  const checkoutMutation = useMutation({
+    mutationFn: (vars: {
+      payments: PaymentItemDto[]
+      items?: SplitBillItemPayload[]
+      paidTabId: string
+    }) => {
+      const code = (selectedPromoCode || customPromoCode).trim().toUpperCase()
+      return billApi.checkoutBill(parsedSessionId, {
+        promotionCode: code || undefined,
+        items: vars.items,
+        payments: vars.payments,
+      })
+    },
+    onSuccess: async (savedBill, variables) => {
+      if (shouldPrintOnSuccess) {
+        await printSavedBill(
+          savedBill,
+          tabTaxBreakdowns.map((t) => ({ rate: t.rate, amount: t.taxAmount }))
+        )
+        toast.success(`Thanh toán và in hóa đơn thành công! Mã HĐ: ${savedBill.billCode}`)
+      } else {
+        toast.success(`Thanh toán thành công! Mã HĐ: ${savedBill.billCode}`)
+      }
+
+      setSelectedPromoCode('')
+      setCustomPromoCode('')
+
+      queryClient.invalidateQueries({ queryKey: ['tablesOverview'] })
+      queryClient.invalidateQueries({ queryKey: ['tablesOverviewReadyOrders'] })
+      queryClient.invalidateQueries({ queryKey: ['tableDetail'] })
+      queryClient.invalidateQueries({ queryKey: ['sessionDetail', parsedSessionId] })
+
+      if (savedBill.sessionClosed === false) {
+        if (variables.paidTabId === 'REMAINING') {
+          setSplitTabs((prev) => prev.slice(1))
+        } else {
+          setSplitTabs((prev) => prev.filter((t) => t.id !== variables.paidTabId))
+        }
+        setActiveBillTabId('REMAINING')
+        queryClient.invalidateQueries({ queryKey: ['billPreview', parsedSessionId] })
+        return
+      }
+
+      navigate('/tables', { replace: true })
+    },
+    onError: (err: unknown) => {
+      const apiCode = getApiErrorCode(err)
+      if (apiCode === 'PAYMENT_AMOUNT_MISMATCH' || apiCode === 'INVALID_SPLIT_QUANTITY') {
+        queryClient.invalidateQueries({ queryKey: ['billPreview', parsedSessionId] })
+        toast.error('Hóa đơn vừa có thay đổi. Đã tải lại dữ liệu mới nhất, vui lòng kiểm tra lại!')
+        return
+      }
+      toast.error(getApiErrorMessage(err) || 'Thanh toán thất bại, vui lòng thử lại!')
+    },
+  })
+
+  const hasBillableItems = activeTabItems.length > 0
+  const displayTableCode = preview?.tableCode || locationState?.tableCode || `Phiên #${parsedSessionId}`
+
+  const handlePrintProforma = async () => {
+    if (!preview || !hasBillableItems) return
+
+    const agentOnline = await settingsApi.isPrintAgentOnline()
+    if (agentOnline && !activeSplitTab && splitTabs.length === 0) {
+      await billApi.printProforma(parsedSessionId, {
+        promotionCode: activePromo?.code,
+        discountAmount,
+      })
+      toast.success('Đã gửi lệnh in phiếu tạm tính tới Print Agent')
+      return
+    }
+
+    const receiptItems: ReceiptItem[] = activeTabItems.map((item, idx) => ({
+      index: idx + 1,
+      itemName: item.itemName,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      subtotal: item.subtotal,
+    }))
+
+    const taxRows: ReceiptTaxRow[] = tabTaxBreakdowns.map((t) => ({
+      rate: t.rate,
+      amount: t.taxAmount,
+    }))
 
     printReceiptViaBrowser({
       title: 'PHIẾU TẠM TÍNH',
@@ -248,7 +357,7 @@ export function SessionCheckoutPage() {
       openedAt: preview.openedAt,
       closedAt: new Date().toISOString(),
       items: receiptItems,
-      amountBeforeDiscount: preview.subtotal,
+      amountBeforeDiscount: tabSubtotal,
       discountAmount,
       promotionCode: activePromo?.code,
       taxRows,
@@ -257,30 +366,43 @@ export function SessionCheckoutPage() {
     })
   }
 
-  const handleConfirmPayment = (shouldPrint: boolean) => {
+  const handleConfirmPayment = (payments: PaymentItemDto[], shouldPrint: boolean) => {
     if (!hasBillableItems || checkoutMutation.isPending) return
 
-    let payments: PaymentItemDto[] = []
-    if (activeTab === 'CASH') {
-      if (cashTendered !== null && cashTendered < totalAmount) {
-        toast.error('Số tiền khách đưa đang nhỏ hơn tổng cần thanh toán!')
-        return
-      }
-      payments = [{ paymentMethod: 'CASH', amount: totalAmount }]
-    } else if (activeTab === 'BANK_TRANSFER') {
-      payments = [{ paymentMethod: 'BANK_TRANSFER', amount: totalAmount }]
-    } else {
-      if (!isSplitValid) return
-      if (cashPart > 0) {
-        payments.push({ paymentMethod: 'CASH', amount: cashPart })
-      }
-      if (transferPart > 0) {
-        payments.push({ paymentMethod: 'BANK_TRANSFER', amount: transferPart })
-      }
-    }
+    const itemsPayload: SplitBillItemPayload[] | undefined =
+      splitTabs.length === 0 && activeBillTabId === 'REMAINING'
+        ? undefined
+        : activeTabItems.map((item) => ({
+          orderItemId: item.orderItemId,
+          quantity: item.quantity,
+        }))
 
     setShouldPrintOnSuccess(shouldPrint)
-    checkoutMutation.mutate(payments)
+    checkoutMutation.mutate({
+      payments,
+      items: itemsPayload,
+      paidTabId: activeBillTabId,
+    })
+  }
+
+  const handleCreateSplitTab = (selectedQuantities: Record<number, number>) => {
+    const newId = `SPLIT_${Date.now()}_${nextSplitNumber}`
+    const newTab: DraftSplitTab = {
+      id: newId,
+      label: `Bill tách #${nextSplitNumber}`,
+      quantities: selectedQuantities,
+    }
+    setSplitTabs((prev) => [...prev, newTab])
+    setNextSplitNumber((n) => n + 1)
+    setActiveBillTabId(newId)
+    setSelectedPromoCode('')
+    setCustomPromoCode('')
+  }
+
+  const handleRemoveActiveSplitTab = () => {
+    if (!activeSplitTab) return
+    setSplitTabs((prev) => prev.filter((t) => t.id !== activeSplitTab.id))
+    setActiveBillTabId('REMAINING')
   }
 
   return (
@@ -303,22 +425,26 @@ export function SessionCheckoutPage() {
               Thanh toán — {displayTableCode}
             </h1>
             <p className="text-xs text-muted mt-0.5">
-              Kiểm tra chi tiết món ăn, áp mã ưu đãi và hoàn tất thu tiền
+              Kiểm tra chi tiết món, áp mã ưu đãi và hoàn tất thu tiền
             </p>
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handlePrintProforma}
-          disabled={!hasBillableItems}
-          className="h-9 px-3 text-xs gap-1.5 self-start sm:self-auto shrink-0"
-        >
-          <Printer className="w-4 h-4" />
-          In phiếu tạm tính
-        </Button>
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          {preview && preview.items.length > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={remainingItems.length === 0}
+              onClick={() => setIsSplitModalOpen(true)}
+              className="h-9 px-3 text-xs gap-1.5"
+            >
+              <Scissors className="w-3.5 h-3.5" />
+              Tách hóa đơn
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Main Content */}
@@ -347,373 +473,293 @@ export function SessionCheckoutPage() {
         </div>
       ) : !preview || preview.items.length === 0 ? (
         <div className="bg-card border border-border rounded-lg py-16 text-center space-y-3">
-          <p className="text-muted text-sm">Phiên bàn chưa có món ăn nào để thanh toán.</p>
+          <p className="text-muted text-sm">Phiên bàn chưa có món nào để thanh toán.</p>
           <Button size="sm" variant="outline" onClick={() => navigate(backPath)}>
             Quay lại
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column: Items, Promotion & Calculation */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Items Table */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
-              <div className="bg-surface/60 px-4 py-3 border-b border-border text-xs font-medium text-muted grid grid-cols-12">
-                <span className="col-span-1">#</span>
-                <span className="col-span-5">Tên món</span>
-                <span className="col-span-2 text-center">SL</span>
-                <span className="col-span-2 text-right">Đơn giá</span>
-                <span className="col-span-2 text-right">Thành tiền</span>
-              </div>
-
-              <div className="divide-y divide-border max-h-[380px] overflow-y-auto">
-                {groupBillingItems(preview.items).map((item, idx) => (
-                  <div
-                    key={`${item.menuItemId}-${item.unitPrice}-${item.taxRate}-${idx}`}
-                    className="px-4 py-3 text-sm text-text grid grid-cols-12 items-center"
+        <div className="space-y-4">
+          {/* Bill Tabs Bar (shown when split tabs or paid bills exist) */}
+          {(splitTabs.length > 0 || (preview.paidBills && preview.paidBills.length > 0)) && (
+            <div className="flex items-center gap-2 overflow-x-auto bg-card border border-border rounded-lg p-2.5">
+              {(preview.paidBills || []).map((pb, idx) => {
+                const paidTabId = `PAID_${pb.id}`
+                const isSelected = activeBillTabId === paidTabId
+                return (
+                  <button
+                    key={paidTabId}
+                    type="button"
+                    onClick={() => setActiveBillTabId(paidTabId)}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer shrink-0',
+                      isSelected
+                        ? 'bg-status-completed text-white border-status-completed'
+                        : 'bg-status-completed/10 text-status-completed border-status-completed/30 hover:bg-status-completed/15'
+                    )}
                   >
-                    <span className="col-span-1 text-xs text-muted tabular-nums">{idx + 1}</span>
-                    <div className="col-span-5 pr-2 min-w-0">
-                      <p className="font-semibold text-text truncate">{item.itemName}</p>
-                      {!preview.menuPriceIncludesVat && item.taxRate > 0 && (
-                        <span className="text-xs text-muted">VAT: {item.taxRate}%</span>
-                      )}
-                    </div>
-                    <span className="col-span-2 text-center font-semibold text-text tabular-nums">
-                      {item.quantity}
-                    </span>
-                    <span className="col-span-2 text-right text-xs text-muted tabular-nums whitespace-nowrap">
-                      {item.unitPrice.toLocaleString('vi-VN')} đ
-                    </span>
-                    <span className="col-span-2 text-right font-semibold text-text tabular-nums whitespace-nowrap">
-                      {item.subtotal.toLocaleString('vi-VN')} đ
-                    </span>
+                    <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>HĐ {idx + 1} • Đã thanh toán</span>
+                  </button>
+                )
+              })}
+
+              <button
+                type="button"
+                onClick={() => setActiveBillTabId('REMAINING')}
+                className={cn(
+                  'px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer shrink-0',
+                  activeBillTabId === 'REMAINING'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-surface text-text border-border hover:bg-muted-bg/60'
+                )}
+              >
+                HĐ {(preview.paidBills?.length ?? 0) + 1}
+              </button>
+
+              {splitTabs.map((tab, idx) => {
+                const isSelected = activeBillTabId === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveBillTabId(tab.id)}
+                    className={cn(
+                      'px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer shrink-0',
+                      isSelected
+                        ? 'bg-primary text-white border-primary'
+                        : 'bg-surface text-text border-border hover:bg-muted-bg/60'
+                    )}
+                  >
+                    HĐ {(preview.paidBills?.length ?? 0) + idx + 2}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {/* Action Row below Bill Tabs: Cancel Split (left) & Print Proforma (right) */}
+          {!activePaidBill && (
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                {activeSplitTab && (
+                  <Button
+                    type="button"
+                    variant="destructiveOutline"
+                    size="sm"
+                    onClick={handleRemoveActiveSplitTab}
+                    className="h-9 px-3 text-xs gap-1.5"
+                  >
+                    Hủy tách
+                  </Button>
+                )}
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handlePrintProforma}
+                disabled={!hasBillableItems}
+                className="h-9 px-3 text-xs gap-1.5"
+              >
+                <Printer className="w-4 h-4" />
+                In phiếu tạm tính
+              </Button>
+            </div>
+          )}
+
+          {activePaidBill ? (
+            <PaidBillDetailView bill={activePaidBill} onReprint={printSavedBill} />
+          ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Left Column: Items, Promotion & Calculation */}
+            <div className="lg:col-span-7 space-y-4">
+              {/* Items Table */}
+              <div className="bg-card border border-border rounded-lg overflow-hidden">
+                <div className="bg-surface/60 px-4 py-3 border-b border-border text-xs font-medium text-muted grid grid-cols-12">
+                  <span className="col-span-1">#</span>
+                  <span className="col-span-5">Tên món</span>
+                  <span className="col-span-2 text-center">SL</span>
+                  <span className="col-span-2 text-right">Đơn giá</span>
+                  <span className="col-span-2 text-right">Thành tiền</span>
+                </div>
+
+                {activeTabItems.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-muted">
+                    Tất cả món đã được chuyển sang các tab bill tách. Chọn một tab bill tách ở trên để thanh toán.
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Promotions Section */}
-            <div className="bg-card p-4 sm:p-5 rounded-lg border border-border space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-text">
-                <Tag className="w-4 h-4 text-primary" />
-                <span>Mã khuyến mãi / Giảm giá</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <select
-                  value={selectedPromoCode}
-                  onChange={(e) => {
-                    setSelectedPromoCode(e.target.value)
-                    setCustomPromoCode('')
-                  }}
-                  className="w-full h-10 px-3 text-xs bg-card border border-border rounded-md text-text focus:outline-hidden focus:ring-2 focus:ring-accent"
-                >
-                  <option value="">-- Chọn voucher sẵn có --</option>
-                  {preview.availablePromotions.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.code} - {p.name} (
-                      {p.discountType === 'PERCENT'
-                        ? `Giảm ${p.discountValue}%`
-                        : `Giảm ${p.discountValue.toLocaleString('vi-VN')}đ`}
-                      )
-                    </option>
-                  ))}
-                </select>
-
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Hoặc nhập mã code..."
-                    value={customPromoCode}
-                    onChange={(e) => {
-                      setCustomPromoCode(e.target.value.toUpperCase())
-                      setSelectedPromoCode('')
-                    }}
-                    className="w-full h-10 px-3 text-xs bg-card border border-border rounded-md text-text uppercase font-mono focus:outline-hidden focus:ring-2 focus:ring-accent"
-                  />
-                  {(selectedPromoCode || customPromoCode) && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedPromoCode('')
-                        setCustomPromoCode('')
-                      }}
-                      className="h-10 px-3 text-xs"
-                    >
-                      Xóa
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              {activePromo && (
-                <div className="flex items-center justify-between text-xs text-status-completed bg-card border border-border border-l-4 border-l-status-completed px-3 py-2 rounded-md">
-                  <span className="font-medium">Áp dụng: {activePromo.name}</span>
-                  <span className="font-semibold tabular-nums">
-                    -
-                    {activePromo.discountType === 'PERCENT'
-                      ? `${activePromo.discountValue}%`
-                      : `${activePromo.discountValue.toLocaleString('vi-VN')} đ`}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            {/* Calculation Summary Box */}
-            <div className="bg-card p-4 sm:p-5 rounded-lg border border-border space-y-2.5 text-sm">
-              <div className="flex justify-between text-text">
-                <span className="text-muted">Tổng tiền món:</span>
-                <span className="font-semibold tabular-nums">
-                  {preview.subtotal.toLocaleString('vi-VN')} đ
-                </span>
-              </div>
-
-              {!preview.menuPriceIncludesVat && (
-                <div className="space-y-1.5 py-2 border-y border-border text-xs">
-                  {preview.taxBreakdowns && preview.taxBreakdowns.length > 0 ? (
-                    preview.taxBreakdowns.map((tax) => (
-                      <div key={tax.rate} className="flex justify-between text-muted">
-                        <span>
-                          Thuế VAT ({tax.rate}% trên {tax.taxableAmount.toLocaleString('vi-VN')} đ):
+                ) : (
+                  <div className="divide-y divide-border max-h-[380px] overflow-y-auto">
+                    {groupBillingItems(activeTabItems).map((item, idx) => (
+                      <div
+                        key={`${item.menuItemId}-${item.unitPrice}-${item.taxRate}-${idx}`}
+                        className="px-4 py-3 text-sm text-text grid grid-cols-12 items-center"
+                      >
+                        <span className="col-span-1 text-xs text-muted tabular-nums">{idx + 1}</span>
+                        <div className="col-span-5 pr-2 min-w-0">
+                          <p className="font-semibold text-text truncate">{item.itemName}</p>
+                          {!preview.menuPriceIncludesVat && item.taxRate > 0 && (
+                            <span className="text-xs text-muted">VAT: {item.taxRate}%</span>
+                          )}
+                        </div>
+                        <span className="col-span-2 text-center font-semibold text-text tabular-nums">
+                          {item.quantity}
                         </span>
-                        <span className="font-medium text-text tabular-nums">
-                          +{tax.taxAmount.toLocaleString('vi-VN')} đ
+                        <span className="col-span-2 text-right text-xs text-muted tabular-nums whitespace-nowrap">
+                          {item.unitPrice.toLocaleString('vi-VN')} đ
+                        </span>
+                        <span className="col-span-2 text-right font-semibold text-text tabular-nums whitespace-nowrap">
+                          {item.subtotal.toLocaleString('vi-VN')} đ
                         </span>
                       </div>
-                    ))
-                  ) : (
-                    <div className="flex justify-between text-muted">
-                      <span>Thuế VAT:</span>
-                      <span className="font-medium text-text tabular-nums">
-                        +{preview.totalTax.toLocaleString('vi-VN')} đ
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="flex justify-between text-text font-medium">
-                <span className="text-muted">Thành tiền (trước giảm giá):</span>
-                <span className="tabular-nums">{preview.amountBeforeDiscount.toLocaleString('vi-VN')} đ</span>
-              </div>
-
-              {discountAmount > 0 && (
-                <div className="flex justify-between text-status-completed font-semibold">
-                  <span>Giảm giá khuyến mãi:</span>
-                  <span className="tabular-nums">-{discountAmount.toLocaleString('vi-VN')} đ</span>
-                </div>
-              )}
-
-              <div className="pt-3 border-t border-border flex justify-between items-center font-bold text-text">
-                <span className="text-base">Tổng cộng thanh toán:</span>
-                <span className="text-2xl text-primary font-bold tabular-nums">
-                  {totalAmount.toLocaleString('vi-VN')} đ
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: POS Payment Panel */}
-          <div className="lg:col-span-5 lg:sticky lg:top-6 bg-card border border-border rounded-lg overflow-hidden">
-            {/* Total Display */}
-            <div className="px-5 py-4 bg-surface/60 border-b border-border flex items-center justify-between">
-              <span className="text-sm font-medium text-text">Cần thanh toán:</span>
-              <span className="text-2xl font-bold text-primary tabular-nums">
-                {totalAmount.toLocaleString('vi-VN')} đ
-              </span>
-            </div>
-
-            <div className="p-5 space-y-4">
-              {/* Method Selector Tabs */}
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('CASH')}
-                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
-                    activeTab === 'CASH'
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-card text-text border-border hover:bg-muted-bg'
-                  }`}
-                >
-                  <Banknote className={`w-4 h-4 ${activeTab === 'CASH' ? 'text-white' : 'text-emerald-600'}`} />
-                  Tiền mặt
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('BANK_TRANSFER')}
-                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
-                    activeTab === 'BANK_TRANSFER'
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-card text-text border-border hover:bg-muted-bg'
-                  }`}
-                >
-                  <QrCode className={`w-4 h-4 ${activeTab === 'BANK_TRANSFER' ? 'text-white' : 'text-sky-600'}`} />
-                  Chuyển khoản
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('SPLIT')}
-                  className={`flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
-                    activeTab === 'SPLIT'
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-card text-text border-border hover:bg-muted-bg'
-                  }`}
-                >
-                  <Split className={`w-4 h-4 ${activeTab === 'SPLIT' ? 'text-white' : 'text-amber-600'}`} />
-                  Kết hợp
-                </button>
-              </div>
-
-              {/* CASH Tab */}
-              {activeTab === 'CASH' && (
-                <div className="space-y-3.5">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-text block">
-                      Tiền khách đưa (VNĐ) — tùy chọn
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      step={1000}
-                      placeholder={totalAmount.toLocaleString('vi-VN')}
-                      value={cashTenderedInput}
-                      onChange={(e) => setCashTenderedInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-base font-bold tabular-nums bg-card border border-border rounded-md text-text focus:outline-hidden focus:ring-2 focus:ring-accent"
-                    />
+                    ))}
                   </div>
+                )}
+              </div>
 
-                  {cashSuggestions.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {cashSuggestions.map((amt) => (
-                        <button
-                          key={amt}
-                          type="button"
-                          onClick={() => setCashTenderedInput(String(amt))}
-                          className={`h-9 px-3 rounded-md text-xs font-semibold border tabular-nums transition-colors cursor-pointer ${
-                            cashTendered === amt
-                              ? 'bg-primary text-white border-primary'
-                              : 'bg-card hover:bg-muted-bg text-text border-border'
-                          }`}
-                        >
-                          {amt === totalAmount
-                            ? `Đủ (${amt.toLocaleString('vi-VN')}đ)`
-                            : `${amt.toLocaleString('vi-VN')}đ`}
-                        </button>
-                      ))}
-                      {cashTenderedInput !== '' && (
-                        <button
-                          type="button"
-                          onClick={() => setCashTenderedInput('')}
-                          className="h-9 px-3 rounded-md text-xs font-medium text-muted hover:text-text border border-border bg-card cursor-pointer"
-                        >
-                          Xóa
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  {changeAmount !== null && (
-                    <div
-                      className={`p-3.5 rounded-md border border-border border-l-4 flex items-center justify-between bg-card ${
-                        changeAmount >= 0
-                          ? 'border-l-status-ready text-status-ready'
-                          : 'border-l-status-cancelled text-status-cancelled'
-                      }`}
-                    >
-                      <span className="text-sm font-medium text-text">
-                        {changeAmount >= 0 ? 'Tiền thừa trả khách:' : 'Còn thiếu:'}
-                      </span>
-                      <span className="text-lg font-bold tabular-nums">
-                        {Math.abs(changeAmount).toLocaleString('vi-VN')} đ
-                      </span>
-                    </div>
-                  )}
+              {/* Promotions Section */}
+              <div className="bg-card p-4 sm:p-5 rounded-lg border border-border space-y-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-text">
+                  <Tag className="w-4 h-4 text-primary" />
+                  <span>Mã khuyến mãi / Giảm giá</span>
                 </div>
-              )}
 
-              {/* BANK_TRANSFER Tab */}
-              {activeTab === 'BANK_TRANSFER' && (
-                <div className="p-3.5 rounded-md bg-card border border-border border-l-4 border-l-status-cooking space-y-1.5 text-sm text-text">
-                  <div className="font-semibold text-status-cooking">Thanh toán chuyển khoản</div>
-                  <p className="text-xs text-muted">
-                    Xác nhận khách hàng đã chuyển khoản đủ{' '}
-                    <strong className="text-text tabular-nums">{totalAmount.toLocaleString('vi-VN')} đ</strong>{' '}
-                    trước khi hoàn tất hóa đơn.
-                  </p>
-                </div>
-              )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <select
+                    value={selectedPromoCode}
+                    onChange={(e) => {
+                      setSelectedPromoCode(e.target.value)
+                      setCustomPromoCode('')
+                    }}
+                    className="w-full h-10 px-3 text-xs bg-card border border-border rounded-md text-text focus:outline-hidden focus:ring-2 focus:ring-accent"
+                  >
+                    <option value="">-- Chọn voucher sẵn có --</option>
+                    {preview.availablePromotions.map((p) => (
+                      <option key={p.code} value={p.code}>
+                        {p.code} - {p.name} (
+                        {p.discountType === 'PERCENT'
+                          ? `Giảm ${p.discountValue}%`
+                          : `Giảm ${p.discountValue.toLocaleString('vi-VN')}đ`}
+                        )
+                      </option>
+                    ))}
+                  </select>
 
-              {/* SPLIT Tab */}
-              {activeTab === 'SPLIT' && (
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-xs font-semibold text-text block mb-1.5">
-                      Tiền mặt (VNĐ)
-                    </label>
+                  <div className="flex gap-2">
                     <input
-                      type="number"
-                      min={0}
-                      max={totalAmount}
-                      step={1000}
-                      value={cashPartInput}
-                      onChange={(e) => setCashPartInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm font-bold tabular-nums bg-card border border-border rounded-md text-text focus:outline-hidden focus:ring-2 focus:ring-accent"
+                      type="text"
+                      placeholder="Hoặc nhập mã code..."
+                      value={customPromoCode}
+                      onChange={(e) => {
+                        setCustomPromoCode(e.target.value.toUpperCase())
+                        setSelectedPromoCode('')
+                      }}
+                      className="w-full h-10 px-3 text-xs bg-card border border-border rounded-md text-text uppercase font-mono focus:outline-hidden focus:ring-2 focus:ring-accent"
                     />
+                    {(selectedPromoCode || customPromoCode) && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedPromoCode('')
+                          setCustomPromoCode('')
+                        }}
+                        className="h-10 px-3 text-xs"
+                      >
+                        Xóa
+                      </Button>
+                    )}
                   </div>
-                  <div className="p-3.5 rounded-md bg-surface/40 border border-border flex items-center justify-between">
-                    <span className="text-xs font-medium text-muted">Chuyển khoản còn lại:</span>
-                    <span className="text-base font-bold text-primary tabular-nums">
-                      {transferPart.toLocaleString('vi-VN')} đ
+                </div>
+
+                {activePromo && (
+                  <div className="flex items-center justify-between text-xs text-status-completed bg-card border border-border border-l-4 border-l-status-completed px-3 py-2 rounded-md">
+                    <span className="font-medium">Áp dụng: {activePromo.name}</span>
+                    <span className="font-semibold tabular-nums">
+                      -
+                      {activePromo.discountType === 'PERCENT'
+                        ? `${activePromo.discountValue}%`
+                        : `${activePromo.discountValue.toLocaleString('vi-VN')} đ`}
                     </span>
                   </div>
-                  {!isSplitValid && (
-                    <p className="text-xs text-status-cancelled font-medium">
-                      Tổng tiền mặt và chuyển khoản phải bằng đúng{' '}
-                      {totalAmount.toLocaleString('vi-VN')} đ.
-                    </p>
-                  )}
+                )}
+              </div>
+
+              {/* Calculation Summary Box */}
+              <div className="bg-card p-4 sm:p-5 rounded-lg border border-border space-y-2.5 text-sm">
+                <div className="flex justify-between text-text">
+                  <span className="text-muted">Tổng tiền món:</span>
+                  <span className="font-semibold tabular-nums">
+                    {tabSubtotal.toLocaleString('vi-VN')} đ
+                  </span>
                 </div>
-              )}
 
-              {/* Confirm Actions */}
-              <div className="pt-2 space-y-2">
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={() => handleConfirmPayment(true)}
-                  disabled={
-                    checkoutMutation.isPending ||
-                    (activeTab === 'SPLIT' && !isSplitValid) ||
-                    (activeTab === 'CASH' && cashTendered !== null && cashTendered < totalAmount)
-                  }
-                  className="w-full h-11 text-sm font-semibold gap-2"
-                >
-                  <Printer className="w-4 h-4" />
-                  Xác nhận &amp; In hóa đơn
-                </Button>
+                {!preview.menuPriceIncludesVat && (
+                  <div className="space-y-1.5 py-2 border-y border-border text-xs">
+                    {tabTaxBreakdowns.length > 0 ? (
+                      tabTaxBreakdowns.map((tax) => (
+                        <div key={tax.rate} className="flex justify-between text-muted">
+                          <span>
+                            Thuế VAT ({tax.rate}% trên {tax.taxableAmount.toLocaleString('vi-VN')} đ):
+                          </span>
+                          <span className="font-medium text-text tabular-nums">
+                            +{tax.taxAmount.toLocaleString('vi-VN')} đ
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex justify-between text-muted">
+                        <span>Thuế VAT:</span>
+                        <span className="font-medium text-text tabular-nums">
+                          +{tabTotalTax.toLocaleString('vi-VN')} đ
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleConfirmPayment(false)}
-                  disabled={
-                    checkoutMutation.isPending ||
-                    (activeTab === 'SPLIT' && !isSplitValid) ||
-                    (activeTab === 'CASH' && cashTendered !== null && cashTendered < totalAmount)
-                  }
-                  className="w-full h-11 text-sm font-semibold gap-2"
-                >
-                  <CheckCircle className="w-4 h-4" />
-                  Xác nhận thanh toán (Không in)
-                </Button>
+                <div className="flex justify-between text-text font-medium">
+                  <span className="text-muted">Thành tiền (trước giảm giá):</span>
+                  <span className="tabular-nums">{tabAmountBeforeDiscount.toLocaleString('vi-VN')} đ</span>
+                </div>
+
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-status-completed font-semibold">
+                    <span>Giảm giá khuyến mãi:</span>
+                    <span className="tabular-nums">-{discountAmount.toLocaleString('vi-VN')} đ</span>
+                  </div>
+                )}
+
+                <div className="pt-3 border-t border-border flex justify-between items-center font-bold text-text">
+                  <span className="text-base">Tổng cộng thanh toán:</span>
+                  <span className="text-2xl text-primary font-bold tabular-nums">
+                    {totalAmount.toLocaleString('vi-VN')} đ
+                  </span>
+                </div>
               </div>
             </div>
+
+            {/* Right Column: POS Payment Panel */}
+            <CheckoutPaymentPanel
+              totalAmount={totalAmount}
+              hasBillableItems={hasBillableItems}
+              isPending={checkoutMutation.isPending}
+              resetKey={`${activeBillTabId}-${preview.paidBills?.length ?? 0}`}
+              onConfirmPayment={handleConfirmPayment}
+            />
           </div>
+          )}
         </div>
       )}
+
+      <SplitBillModal
+        isOpen={isSplitModalOpen}
+        onClose={() => setIsSplitModalOpen(false)}
+        availableItems={remainingItems}
+        onConfirm={handleCreateSplitTab}
+      />
     </div>
   )
 }

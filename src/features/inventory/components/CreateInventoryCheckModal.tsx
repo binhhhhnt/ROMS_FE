@@ -32,7 +32,7 @@ interface CreateInventoryCheckModalProps {
 const COMMON_REASONS = [
   'Kiểm kê định kỳ khớp tồn',
   'Hao hụt tự nhiên trong bảo quản',
-  'Nguyên liệu hỏng / rách bao / hết hạn',
+  'Nguyên vật liệu hỏng / rách bao / hết hạn',
   'Sai lệch nhập xuất chưa ghi nhận',
   'Đầu bếp dùng thử nghiệm món mới',
 ]
@@ -67,7 +67,7 @@ export function CreateInventoryCheckModal({
     const id = Number(selectedIngredientId)
     const exists = items.some((i) => i.ingredient.id === id)
     if (exists) {
-      toast.warning('Nguyên liệu này đã có trong danh sách kiểm kê bên dưới')
+      toast.warning('Nguyên vật liệu này đã có trong danh sách kiểm kê bên dưới')
       return
     }
 
@@ -116,7 +116,7 @@ export function CreateInventoryCheckModal({
 
     // Validate
     if (items.length === 0) {
-      toast.error('Vui lòng thêm ít nhất một nguyên liệu vào đợt kiểm kê')
+      toast.error('Vui lòng thêm ít nhất một nguyên vật liệu vào đợt kiểm kê')
       return
     }
 
@@ -211,7 +211,7 @@ export function CreateInventoryCheckModal({
                 onChange={(e) => setSelectedIngredientId(e.target.value)}
                 className="w-full text-xs border border-border rounded-lg px-3 py-2 bg-background text-text focus:outline-none focus:border-accent"
               >
-                <option value="">-- Chọn nguyên liệu thêm vào kiểm kê --</option>
+                <option value="">-- Chọn nguyên vật liệu thêm vào kiểm kê --</option>
                 {ingredientsData?.content?.map((ing) => (
                   <option key={ing.id} value={ing.id}>
                     #{ing.id} - {ing.name} (Tồn hiện tại: {ing.currentStock} {ing.unit})
@@ -238,9 +238,9 @@ export function CreateInventoryCheckModal({
               size="sm"
               onClick={handleAddAllIngredients}
               className="text-xs"
-              title="Thêm toàn bộ nguyên liệu đang hoạt động để kiểm kê toàn diện"
+              title="Thêm toàn bộ nguyên vật liệu đang hoạt động để kiểm kê toàn diện"
             >
-              Thêm tất cả nguyên liệu
+              Thêm tất cả nguyên vật liệu
             </Button>
           </div>
 
@@ -249,7 +249,7 @@ export function CreateInventoryCheckModal({
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead className="bg-surface/60 border-b border-border uppercase font-semibold text-primary">
                 <tr>
-                  <th className="py-2.5 px-3">Nguyên liệu</th>
+                  <th className="py-2.5 px-3">Nguyên vật liệu</th>
                   <th className="py-2.5 px-3 w-28 text-right">Tồn hệ thống</th>
                   <th className="py-2.5 px-3 w-36 text-right">Thực tế đếm</th>
                   <th className="py-2.5 px-3 w-28 text-right">Chênh lệch</th>
@@ -262,7 +262,7 @@ export function CreateInventoryCheckModal({
                   <tr>
                     <td colSpan={6} className="py-8 text-center text-muted">
                       <HelpCircle className="w-6 h-6 mx-auto mb-1 text-muted/60" />
-                      <span>Chưa có nguyên liệu nào trong đợt kiểm kê này. Vui lòng chọn ở trên.</span>
+                      <span>Chưa có nguyên vật liệu nào trong đợt kiểm kê này. Vui lòng chọn ở trên.</span>
                     </td>
                   </tr>
                 ) : (

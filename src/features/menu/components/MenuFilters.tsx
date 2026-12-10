@@ -28,7 +28,7 @@ export function MenuFilters({ params, onChange, onReset, tablet = false }: {
   if (tablet) return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Danh mục món ăn">
+        <div className="flex min-w-0 flex-wrap gap-2" role="group" aria-label="Danh mục món">
           <button type="button" onClick={() => onChange('categoryId', '')} aria-pressed={!params.categoryId}
             className={`min-h-11 rounded-full border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${!params.categoryId ? 'border-primary bg-primary text-white' : 'border-border bg-card text-muted hover:border-accent hover:text-primary'}`}>Tất cả</button>
           {options.map((category) => <button key={category.id} type="button" onClick={() => onChange('categoryId', String(category.id))}
@@ -37,7 +37,7 @@ export function MenuFilters({ params, onChange, onReset, tablet = false }: {
           {params.categoryId && !options.some((category) => category.id === params.categoryId) && <button type="button" aria-pressed="true" className="min-h-11 rounded-full border border-primary bg-primary px-5 text-sm text-white">Danh mục #{params.categoryId}</button>}
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor="menu-sort" className="sr-only">Sắp xếp món ăn</label>
+          <label htmlFor="menu-sort" className="sr-only">Sắp xếp món</label>
           <select id="menu-sort" className={`${menuControlClass} min-h-11 min-w-40 rounded-xl`} value={params.sort} onChange={(event) => onChange('sort', event.target.value)}>
             <option value="name,asc">Tên A → Z</option><option value="name,desc">Tên Z → A</option>
             <option value="price,asc">Giá tăng dần</option><option value="price,desc">Giá giảm dần</option>
@@ -67,7 +67,7 @@ export function MenuFilters({ params, onChange, onReset, tablet = false }: {
                   onChange('search', searchInput.trim())
                 }
               }}
-              placeholder="Nhập tên món ăn..."
+              placeholder="Nhập tên món..."
               className={`${menuControlClass} pl-9 pr-8`}
             />
             {searchInput && (

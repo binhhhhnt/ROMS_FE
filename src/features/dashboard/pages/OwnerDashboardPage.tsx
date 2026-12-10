@@ -185,7 +185,7 @@ export function OwnerDashboardPage() {
           value={isLoadingOverview ? '...' : formatVND(overview?.totalPurchases || 0)}
           icon={<ShoppingCart className="w-5 h-5" />}
           variant="warning"
-          subtext="Tổng tiền mua nguyên liệu trong kỳ"
+          subtext="Tổng tiền mua nguyên vật liệu trong kỳ"
           badgeText="Nhập hàng"
           badgeVariant="warning"
         />

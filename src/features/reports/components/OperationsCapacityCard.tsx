@@ -14,7 +14,7 @@ export function OperationsCapacityCard({ overview, isLoading = false }: Operatio
 
   return (
     <div className="flex flex-col gap-4 text-left">
-      {/* 1. Tình trạng Tồn kho & Cảnh báo nguyên liệu */}
+      {/* 1. Tình trạng Tồn kho & Cảnh báo nguyên vật liệu */}
       <Card className="shadow-xs border border-border">
         <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-border/50">
           <div className="flex items-center gap-2">
@@ -24,7 +24,7 @@ export function OperationsCapacityCard({ overview, isLoading = false }: Operatio
               <Warehouse className="w-4 h-4" />
             </div>
             <div>
-              <CardTitle className="text-sm font-bold text-text">Sức khỏe Kho & Nguyên liệu</CardTitle>
+              <CardTitle className="text-sm font-bold text-text">Sức khỏe Kho & Nguyên vật liệu</CardTitle>
               <p className="text-[11px] text-muted">Cảnh báo tồn kho dưới ngưỡng an toàn</p>
             </div>
           </div>
@@ -44,10 +44,10 @@ export function OperationsCapacityCard({ overview, isLoading = false }: Operatio
                 <AlertTriangle className="w-5 h-5 text-status-cancelled shrink-0 mt-0.5" />
                 <div className="text-xs">
                   <p className="font-semibold text-status-cancelled">
-                    Có {lowStock} nguyên liệu sắp hết hoặc chạm định mức tối thiểu!
+                    Có {lowStock} nguyên vật liệu sắp hết hoặc chạm định mức tối thiểu!
                   </p>
                   <p className="text-muted mt-0.5 leading-relaxed text-[11px]">
-                    Việc thiếu hụt nguyên liệu có thể làm gián đoạn khả năng chế biến món tại bếp và tăng tỷ lệ hủy order của khách hàng.
+                    Việc thiếu hụt nguyên vật liệu có thể làm gián đoạn khả năng chế biến món tại bếp và tăng tỷ lệ hủy order của khách hàng.
                   </p>
                 </div>
               </div>
@@ -63,10 +63,10 @@ export function OperationsCapacityCard({ overview, isLoading = false }: Operatio
               <ShieldCheck className="w-5 h-5 text-status-ready shrink-0 mt-0.5" />
               <div className="text-xs">
                 <p className="font-semibold text-status-ready">
-                  Tồn kho nguyên liệu đang ở mức an toàn
+                  Tồn kho nguyên vật liệu đang ở mức an toàn
                 </p>
                 <p className="text-muted mt-0.5 text-[11px]">
-                  Không có nguyên liệu nào chạm ngưỡng cảnh báo tối thiểu.
+                  Không có nguyên vật liệu nào chạm ngưỡng cảnh báo tối thiểu.
                 </p>
               </div>
             </div>
@@ -106,10 +106,10 @@ export function OperationsCapacityCard({ overview, isLoading = false }: Operatio
                 Giám sát phiên phục vụ thời gian thực giúp tối ưu tốc độ quay vòng bàn và nâng cao trải nghiệm khách hàng tại chỗ.
               </p>
               <Link
-                to="/staff/active-tables"
+                to="/tables"
                 className="text-xs text-secondary hover:underline font-semibold flex items-center gap-1 self-start"
               >
-                Xem sơ đồ & bàn đang phục vụ <ArrowRight className="w-3.5 h-3.5" />
+                Xem sơ đồ bàn phục vụ <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           )}

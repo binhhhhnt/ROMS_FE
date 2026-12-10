@@ -35,11 +35,11 @@ export async function readIngredientExcel(data: ArrayBuffer): Promise<Ingredient
   const sheet = workbook.worksheets[0]
   if (!sheet) throw new Error('File không có trang tính.')
   if (sheet.rowCount > MAX_IMPORT_ROWS + 1) {
-    throw new Error(`File chỉ được có tối đa ${MAX_IMPORT_ROWS} dòng nguyên liệu. Hãy chia nhỏ file.`)
+    throw new Error(`File chỉ được có tối đa ${MAX_IMPORT_ROWS} dòng nguyên vật liệu. Hãy chia nhỏ file.`)
   }
   const columns: Partial<Record<'name' | 'unit' | 'minimumStock', number>> = {}
   const aliases: Record<string, 'name' | 'unit' | 'minimumStock'> = {
-    tennguyenlieu: 'name', name: 'name',
+    tennguyenvatlieu: 'name', nguyenvatlieu: 'name', tennguyenlieu: 'name', name: 'name',
     donvitinh: 'unit', donvi: 'unit', unit: 'unit',
     muctontoithieu: 'minimumStock', dinhmuctontoithieu: 'minimumStock', tontoithieu: 'minimumStock', minimumstock: 'minimumStock',
   }
@@ -50,7 +50,7 @@ export async function readIngredientExcel(data: ArrayBuffer): Promise<Ingredient
     columns[key] = col
   })
   if (!columns.name || !columns.unit) {
-    throw new Error('Dòng đầu cần có cột "Tên nguyên liệu" và "Đơn vị tính". Vui lòng dùng file mẫu.')
+    throw new Error('Dòng đầu cần có cột "Tên nguyên vật liệu" và "Đơn vị tính". Vui lòng dùng file mẫu.')
   }
   const rows: IngredientImportRow[] = []
   sheet.eachRow((row, rowNumber) => {
@@ -67,7 +67,7 @@ export async function readIngredientExcel(data: ArrayBuffer): Promise<Ingredient
     }
     if (parsed.name || parsed.unit || parsed.minimumStock || parsed.cellError) rows.push(parsed)
   })
-  if (!rows.length) throw new Error('File chưa có dữ liệu nguyên liệu.')
+  if (!rows.length) throw new Error('File chưa có dữ liệu nguyên vật liệu.')
   return rows
 }
 

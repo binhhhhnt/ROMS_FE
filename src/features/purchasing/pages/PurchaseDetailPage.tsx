@@ -144,9 +144,9 @@ export function PurchaseDetailPage() {
         </div>
 
         <div className="bg-card border border-border p-4 rounded-lg">
-          <div className="text-xs text-muted font-medium">Số loại nguyên liệu</div>
+          <div className="text-xs text-muted font-medium">Số loại nguyên vật liệu</div>
           <div className="text-base font-semibold text-text tabular-nums mt-1">
-            {purchase.items?.length || 0} nguyên liệu
+            {purchase.items?.length || 0} nguyên vật liệu
           </div>
         </div>
       </div>
@@ -178,7 +178,7 @@ export function PurchaseDetailPage() {
             <thead className="bg-surface/60 border-b border-border text-muted font-medium">
               <tr>
                 <th className="px-3 py-2.5 text-center w-10">STT</th>
-                <th className="px-4 py-2.5 text-left">Nguyên liệu</th>
+                <th className="px-4 py-2.5 text-left">Nguyên vật liệu</th>
                 <th className="px-3 py-2.5 text-center w-20 whitespace-nowrap">ĐVT</th>
                 <th className="px-4 py-2.5 text-right whitespace-nowrap">Số lượng nhập</th>
                 <th className="px-4 py-2.5 text-right whitespace-nowrap">Đơn giá</th>
@@ -242,7 +242,7 @@ export function PurchaseDetailPage() {
               ) : (
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-muted">
-                    Không có dòng nguyên liệu nào trong phiếu này.
+                    Không có dòng nguyên vật liệu nào trong phiếu này.
                   </td>
                 </tr>
               )}
@@ -254,7 +254,7 @@ export function PurchaseDetailPage() {
         <div className="px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-border bg-card">
           <div className="text-xs text-muted flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-status-completed shrink-0" />
-            <span>Tất cả dòng nguyên liệu đã được cộng dồn vào tồn kho thực tế.</span>
+            <span>Tất cả dòng nguyên vật liệu đã được cộng dồn vào tồn kho thực tế.</span>
           </div>
 
           <div className="flex items-center gap-3 tabular-nums">

@@ -10,6 +10,8 @@ import { useAuthStore } from '@/app/store/authStore'
 import { orderApi } from '@/features/ordering/api/orderApi'
 import { tableApi } from '@/features/tables/api/tableApi'
 import { getApiErrorMessage } from '@/shared/lib/axios'
+import { getApiErrorCode, shouldRefreshMenuOnOrderError } from '@/shared/lib/errorMessages'
+import { useRefreshMenu } from '@/features/menu/hooks/useMenu'
 import type {
   InsufficientStockDetails,
 } from '@/features/ordering/types/ordering.types'
@@ -18,13 +20,15 @@ import { Button } from '@/shared/components/ui/button'
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/shared/components/ui/card'
 
 export function TabletCheckoutPage() {
-  const { items, getTotalAmount, getTotalItemCount, clearCart } = useCartStore()
+  const { items, getTotalAmount, getTotalItemCount, clearCart, removeItem } = useCartStore()
   const { user } = useAuthStore()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const refreshMenu = useRefreshMenu()
 
   const [isLoading, setIsLoading] = useState(false)
   const [conflictDetails, setConflictDetails] = useState<InsufficientStockDetails | null>(null)
+  const [unavailableItem, setUnavailableItem] = useState<{ menuItemId?: number; name?: string } | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   // Fetch current table information to get real-time activeSessionId
@@ -56,6 +60,7 @@ export function TabletCheckoutPage() {
 
     setIsLoading(true)
     setConflictDetails(null)
+    setUnavailableItem(null)
     setErrorMessage(null)
 
     let currentSessionId = effectiveSessionId
@@ -119,23 +124,36 @@ export function TabletCheckoutPage() {
         },
       })
     } catch (err: unknown) {
+      if (shouldRefreshMenuOnOrderError(err)) {
+        void refreshMenu()
+      }
+
       if (axios.isAxiosError(err) && err.response) {
         const errorData = err.response.data as {
           message?: string
           error?: {
             code?: string
-            details?: InsufficientStockDetails
+            details?: InsufficientStockDetails | { menuItemId?: number; name?: string }
           }
         }
+        const errorCode = getApiErrorCode(err)
 
         // Handle 409 Conflict: Insufficient stock
-        if (err.response.status === 409) {
-          if (errorData.error?.code === 'INSUFFICIENT_STOCK' && errorData.error.details) {
-            setConflictDetails(errorData.error.details)
-          } else {
-            setErrorMessage(errorData.message || 'Xung đột trạng thái đơn hàng hoặc phiên phục vụ.')
-          }
-          toast.error('Không thể tạo đơn do xung đột dữ liệu hoặc tồn kho.')
+        if (err.response.status === 409 && errorCode === 'INSUFFICIENT_STOCK' && errorData.error?.details) {
+          setConflictDetails(errorData.error.details as InsufficientStockDetails)
+          toast.error('Một số món hiện không đủ nguyên vật liệu phục vụ.')
+          return
+        }
+
+        if (errorCode === 'NO_RECIPE' || errorCode === 'MENU_ITEM_UNAVAILABLE') {
+          const details = errorData.error?.details as { menuItemId?: number; name?: string } | undefined
+          const itemName = details?.name
+          const friendlyMsg = itemName
+            ? `Món "${itemName}" hiện tạm ngưng phục vụ. Quý khách vui lòng bỏ món này để tiếp tục gửi đơn.`
+            : 'Một số món trong giỏ hàng hiện tạm ngưng phục vụ. Quý khách vui lòng kiểm tra lại giỏ hàng.'
+          setUnavailableItem({ menuItemId: details?.menuItemId, name: itemName })
+          setErrorMessage(friendlyMsg)
+          toast.error(friendlyMsg)
           return
         }
 
@@ -145,10 +163,11 @@ export function TabletCheckoutPage() {
           return
         }
 
-        setErrorMessage(errorData.message || 'Có lỗi xảy ra khi tạo đơn hàng.')
-        toast.error(errorData.message || 'Gửi đơn hàng thất bại.')
+        const msg = getApiErrorMessage(err)
+        setErrorMessage(msg)
+        toast.error(msg)
       } else {
-        const msg = err instanceof Error ? err.message : 'Lỗi kết nối máy chủ.'
+        const msg = getApiErrorMessage(err)
         setErrorMessage(msg)
         toast.error(msg)
       }
@@ -162,7 +181,7 @@ export function TabletCheckoutPage() {
       <div className="max-w-xl mx-auto my-12 text-center bg-card border border-border rounded-2xl p-8 shadow-sm">
         <h3 className="text-xl font-bold text-text mb-2">Giỏ hàng của bạn đang trống</h3>
         <p className="text-sm text-muted mb-6">
-          Vui lòng chọn món ăn từ thực đơn trước khi tiến hành xác nhận đặt món.
+          Vui lòng chọn món từ thực đơn trước khi tiến hành xác nhận đặt món.
         </p>
         <Link to="/tablet/cart">
           <Button variant="primary">
@@ -204,15 +223,37 @@ export function TabletCheckoutPage() {
       {conflictDetails && (
         <StockConflictAlert
           details={conflictDetails}
-          message="Một số món trong giỏ hàng không đủ nguyên liệu chế biến tại thời điểm này."
+          message="Một số món trong giỏ hàng không đủ nguyên vật liệu chế biến tại thời điểm này."
         />
       )}
 
       {/* General Error Alert if other error occurred */}
       {errorMessage && !conflictDetails && (
-        <div className="bg-red-50 border border-status-cancelled/30 rounded-xl p-4 text-xs text-status-cancelled flex items-center gap-2">
-          <ShieldAlert className="w-5 h-5 shrink-0" />
-          <span>{errorMessage}</span>
+        <div className="bg-red-50 border border-status-cancelled/30 rounded-xl p-4 text-xs text-status-cancelled flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="w-5 h-5 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+          {unavailableItem?.menuItemId && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                removeItem(unavailableItem.menuItemId!)
+                toast.success(
+                  unavailableItem.name
+                    ? `Đã bỏ món "${unavailableItem.name}" khỏi giỏ hàng.`
+                    : 'Đã bỏ món khỏi giỏ hàng.'
+                )
+                setUnavailableItem(null)
+                setErrorMessage(null)
+              }}
+              className="text-xs shrink-0 border-status-cancelled/40 bg-white text-status-cancelled hover:bg-red-100 font-semibold"
+            >
+              Bỏ món này khỏi giỏ
+            </Button>
+          )}
         </div>
       )}
 

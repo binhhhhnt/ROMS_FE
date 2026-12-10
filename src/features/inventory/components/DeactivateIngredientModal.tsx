@@ -28,7 +28,7 @@ export function DeactivateIngredientModal({
     setIsSubmitting(true)
     try {
       await ingredientApi.deactivateIngredient(ingredient.id)
-      toast.success(`Đã ngưng sử dụng nguyên liệu "${ingredient.name}"`)
+      toast.success(`Đã ngưng sử dụng nguyên vật liệu "${ingredient.name}"`)
       onSuccess()
       onClose()
     } catch (err: unknown) {
@@ -50,7 +50,7 @@ export function DeactivateIngredientModal({
             </div>
             <div>
               <h3 className="font-bold text-lg text-text">Xác nhận ngưng sử dụng</h3>
-              <p className="text-xs text-muted">Mã nguyên liệu: #{ingredient.id}</p>
+              <p className="text-xs text-muted">Mã nguyên vật liệu: #{ingredient.id}</p>
             </div>
           </div>
           <button
@@ -65,12 +65,12 @@ export function DeactivateIngredientModal({
         {/* Content */}
         <div className="flex flex-col gap-2 text-sm text-text">
           <p>
-            Bạn có chắc chắn muốn ngưng sử dụng nguyên liệu{' '}
+            Bạn có chắc chắn muốn ngưng sử dụng nguyên vật liệu{' '}
             <strong className="text-primary font-semibold">"{ingredient.name}"</strong>?
           </p>
           <div className="p-3 bg-surface/50 border border-surface rounded-lg text-xs text-muted space-y-1">
-            <p>&bull; Nguyên liệu bị ngưng sử dụng sẽ không thể gán vào công thức món ăn mới.</p>
-            <p>&bull; Nếu nguyên liệu đang nằm trong công thức của món ăn đang hoạt động, hệ thống sẽ từ chối để đảm bảo tính toàn vẹn dữ liệu.</p>
+            <p>&bull; Nguyên vật liệu bị ngưng sử dụng sẽ không thể gán vào công thức món mới.</p>
+            <p>&bull; Nếu nguyên vật liệu đang nằm trong công thức của món đang hoạt động, hệ thống sẽ từ chối để đảm bảo tính toàn vẹn dữ liệu.</p>
           </div>
         </div>
 

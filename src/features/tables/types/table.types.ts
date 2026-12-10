@@ -15,9 +15,13 @@ export interface TableItem {
   areaId?: number | null
   area?: string | null
   isActive: boolean
+  gridRow?: number | null
+  gridCol?: number | null
   realtimeStatus: TableRealtimeStatus
   activeSessionId?: number | null
   activeSessionCode?: string | null
+  primaryTableCode?: string | null
+  mergedTableCodes?: string[] | null
   createdAt?: string
   updatedAt?: string
 }
@@ -32,6 +36,17 @@ export interface UpdateTablePayload {
   tableCode: string
   capacity: number
   areaId: number
+}
+
+export interface TableLayoutItemPayload {
+  tableId: number
+  gridRow: number | null
+  gridCol: number | null
+}
+
+export interface UpdateTableLayoutPayload {
+  areaId: number
+  items: TableLayoutItemPayload[]
 }
 
 export interface TableFilterParams {

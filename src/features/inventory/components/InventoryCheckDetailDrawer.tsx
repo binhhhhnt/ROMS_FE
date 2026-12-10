@@ -136,7 +136,7 @@ export function InventoryCheckDetailDrawer({
               <table className="w-full min-w-[540px] text-left text-xs">
                 <thead className="bg-surface/60 border-b border-border uppercase font-semibold text-primary">
                   <tr>
-                    <th className="py-2.5 px-3">Nguyên liệu</th>
+                    <th className="py-2.5 px-3">Nguyên vật liệu</th>
                     <th className="py-2.5 px-3 text-right">Tồn hệ thống</th>
                     <th className="py-2.5 px-3 text-right">Thực tế đếm</th>
                     <th className="py-2.5 px-3 text-right">Chênh lệch</th>

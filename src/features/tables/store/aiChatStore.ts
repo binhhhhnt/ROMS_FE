@@ -19,7 +19,7 @@ export const createInitialChatData = (): SessionChatData => ({
     {
       id: 'welcome-msg',
       sender: 'bot',
-      text: 'Xin chào quý khách! Tôi là Trợ lý Ẩm thực AI thông minh của nhà hàng ROMS. Hãy trò chuyện với tôi về khẩu vị, sở thích món ăn, số lượng người hoặc bất kỳ yêu cầu nào (dị ứng, ngân sách...), tôi sẽ ghi nhớ xuyên suốt bữa ăn và gợi ý thực đơn phù hợp nhất!',
+      text: 'Xin chào quý khách! Tôi là Trợ lý Ẩm thực AI thông minh của nhà hàng ROMS. Hãy trò chuyện với tôi về khẩu vị, sở thích món, số lượng người hoặc bất kỳ yêu cầu nào (dị ứng, ngân sách...), tôi sẽ ghi nhớ xuyên suốt bữa ăn và gợi ý thực đơn phù hợp nhất!',
       timestamp: new Date().toISOString(),
     },
   ],
@@ -94,7 +94,7 @@ export const useAiChatStore = create<AiChatStoreState>()(
                 {
                   id: `welcome-${Date.now()}`,
                   sender: 'bot',
-                  text: 'Cuộc trò chuyện mới đã bắt đầu! Quý khách muốn tìm kiếm món ăn nào hôm nay?',
+                  text: 'Cuộc trò chuyện mới đã bắt đầu! Quý khách muốn tìm kiếm món nào hôm nay?',
                   timestamp: new Date().toISOString(),
                 },
               ],

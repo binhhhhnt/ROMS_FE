@@ -40,11 +40,14 @@ export function TransferTableModal({
 
     setIsSubmitting(true)
     try {
-      await tableApi.transferTable(currentTable.activeSessionId!, Number(selectedTargetTableId))
+      await tableApi.transferTable(
+        currentTable.activeSessionId!,
+        Number(selectedTargetTableId),
+        currentTable.id
+      )
       const targetTable = targetOptions.find((t) => t.id === Number(selectedTargetTableId))
       toast.success(
-        `Chuyển phiên phục vụ từ Bàn ${currentTable.tableCode} sang Bàn ${
-          targetTable?.tableCode || selectedTargetTableId
+        `Chuyển phiên phục vụ từ Bàn ${currentTable.tableCode} sang Bàn ${targetTable?.tableCode || selectedTargetTableId
         } thành công!`
       )
       onSuccess()
@@ -128,7 +131,7 @@ export function TransferTableModal({
           </div>
 
           <p className="text-[11px] text-muted leading-relaxed">
-            * Lưu ý: Khi chuyển bàn, toàn bộ các món ăn đang phục vụ, đã gọi hoặc đang chế biến trong bếp sẽ được tự động đồng bộ sang bàn mới.
+            * Lưu ý: Khi chuyển bàn, toàn bộ các món đang phục vụ, đã gọi hoặc đang chế biến trong bếp sẽ được tự động đồng bộ sang bàn mới.
           </p>
 
           {/* Actions */}

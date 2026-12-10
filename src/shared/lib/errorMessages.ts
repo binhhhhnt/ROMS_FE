@@ -29,6 +29,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: 'Không tìm thấy tài khoản người dùng.',
 
   // 2. Bàn, Khu vực & Phiên phục vụ
+  SERVICE_SESSION_NOT_FOUND: 'Không tìm thấy phiên phục vụ yêu cầu.',
   AREA_NOT_FOUND: 'Không tìm thấy thông tin khu vực yêu cầu.',
   DUPLICATE_AREA_NAME: 'Tên khu vực này đã tồn tại. Vui lòng chọn tên khác.',
   AREA_INACTIVE: 'Khu vực này đang tạm ẩn, không thể gán bàn mới vào.',
@@ -45,25 +46,32 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   SESSION_NOT_ACTIVE: 'Phiên phục vụ hiện không còn hoạt động.',
   SESSION_ALREADY_ACTIVE: 'Bàn này đang có phiên phục vụ hoạt động.',
   SESSION_ALREADY_CLOSED: 'Phiên phục vụ đã được đóng trước đó.',
-  SESSION_HAS_UNFINISHED_ITEMS: 'Không thể đóng phiên khi vẫn còn món ăn chưa hoàn tất.',
+  SESSION_HAS_UNFINISHED_ITEMS: 'Không thể đóng phiên khi vẫn còn món chưa hoàn tất.',
   SESSION_CANNOT_CLOSE_WITHOUT_BILL: 'Vui lòng tạo và thanh toán hóa đơn trước khi đóng phiên.',
   TRANSFER_SAME_TABLE: 'Vui lòng chọn một bàn đích khác với bàn hiện tại.',
   TARGET_TABLE_OCCUPIED: 'Bàn đích hiện đang có khách. Vui lòng chọn bàn trống.',
   TARGET_TABLE_INACTIVE: 'Bàn đích đang tạm ngưng hoạt động.',
   TARGET_TABLE_ACCOUNT_LOCKED: 'Tài khoản máy tính bảng của bàn đích đang bị khóa.',
 
+  // 3. Gọi món QR
+  QR_ORDER_NOT_FOUND: 'Không tìm thấy yêu cầu gọi món QR.',
+  QR_ORDERING_DISABLED: 'Chức năng gọi món qua QR hiện đang tạm tắt.',
+  PENDING_QR_ORDERS_EXIST:
+    'Bàn vẫn còn yêu cầu gọi món QR đang chờ xác nhận. Vui lòng xác nhận hoặc hủy trước.',
+  QR_ORDER_ALREADY_PROCESSED: 'Yêu cầu gọi món QR này đã được nhân viên khác xử lý.',
+
   // 4. Thực đơn, Danh mục, Công thức & Excel
-  CATEGORY_NOT_FOUND: 'Không tìm thấy danh mục món ăn yêu cầu.',
-  MENU_ITEM_NOT_FOUND: 'Không tìm thấy món ăn yêu cầu.',
-  MENU_ITEM_IMAGE_NOT_FOUND: 'Không tìm thấy hình ảnh của món ăn.',
-  RECIPE_ITEM_NOT_FOUND: 'Không tìm thấy nguyên liệu trong công thức món.',
-  CATEGORY_IN_USE: 'Danh mục đang chứa món ăn. Vui lòng chuyển hoặc xóa món trước.',
-  MENU_ITEM_IN_USE: 'Món ăn đã phát sinh đơn hàng, không thể xóa. Bạn có thể chọn Ngưng phục vụ.',
-  MENU_ITEM_NOT_SELLABLE: 'Món ăn hiện không đủ nguyên liệu hoặc đang tạm ngưng phục vụ.',
-  MENU_ITEM_UNAVAILABLE: 'Món ăn hiện đang tạm hết hoặc không thể phục vụ.',
-  NO_RECIPE: 'Món ăn chưa có công thức định lượng (BOM). Vui lòng thiết lập công thức trước.',
-  DUPLICATE_RECIPE_ITEM: 'Nguyên liệu này đã có trong công thức của món ăn.',
-  INACTIVE_INGREDIENT: 'Nguyên liệu đã ngưng sử dụng, không thể thêm vào công thức.',
+  CATEGORY_NOT_FOUND: 'Không tìm thấy danh mục món yêu cầu.',
+  MENU_ITEM_NOT_FOUND: 'Không tìm thấy món yêu cầu.',
+  MENU_ITEM_IMAGE_NOT_FOUND: 'Không tìm thấy hình ảnh của món.',
+  RECIPE_ITEM_NOT_FOUND: 'Không tìm thấy nguyên vật liệu trong công thức món.',
+  CATEGORY_IN_USE: 'Danh mục đang chứa món. Vui lòng chuyển hoặc xóa món trước.',
+  MENU_ITEM_IN_USE: 'Món đã phát sinh đơn hàng, không thể xóa. Bạn có thể chọn Ngưng phục vụ.',
+  MENU_ITEM_NOT_SELLABLE: 'Món hiện không đủ nguyên vật liệu hoặc đang tạm ngưng phục vụ.',
+  MENU_ITEM_UNAVAILABLE: 'Món hiện đang tạm hết hoặc không thể phục vụ.',
+  NO_RECIPE: 'Món chưa có công thức định lượng (BOM). Vui lòng thiết lập công thức trước.',
+  DUPLICATE_RECIPE_ITEM: 'Nguyên vật liệu này đã có trong công thức của món.',
+  INACTIVE_INGREDIENT: 'Nguyên vật liệu đã ngưng sử dụng, không thể thêm vào công thức.',
   INVALID_FILE: 'File tải lên không hợp lệ hoặc bị rỗng.',
   INVALID_FILE_FORMAT: 'Định dạng file không được hỗ trợ. Vui lòng kiểm tra lại.',
   EMPTY_SHEET: 'File Excel không có dữ liệu. Vui lòng kiểm tra lại.',
@@ -109,14 +117,14 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   PROMOTION_MAX_USES_REACHED: 'Mã khuyến mãi đã hết lượt sử dụng.',
 
   // 7. Kho & Nhập hàng
-  INGREDIENT_NOT_FOUND: 'Không tìm thấy nguyên liệu yêu cầu.',
+  INGREDIENT_NOT_FOUND: 'Không tìm thấy nguyên vật liệu yêu cầu.',
   INVENTORY_CHECK_NOT_FOUND: 'Không tìm thấy phiếu kiểm kho yêu cầu.',
   PURCHASE_NOT_FOUND: 'Không tìm thấy phiếu nhập hàng yêu cầu.',
-  PURCHASE_ITEM_NOT_FOUND: 'Không tìm thấy dòng nguyên liệu trong phiếu nhập hàng.',
-  INSUFFICIENT_STOCK: 'Nguyên liệu trong kho không đủ để đáp ứng yêu cầu.',
-  INGREDIENT_IN_USE: 'Nguyên liệu đang được sử dụng trong công thức món, không thể tắt.',
-  INGREDIENT_INACTIVE: 'Nguyên liệu đang tạm ngưng sử dụng.',
-  DUPLICATE_INGREDIENT_NAME: 'Tên nguyên liệu này đã tồn tại.',
+  PURCHASE_ITEM_NOT_FOUND: 'Không tìm thấy dòng nguyên vật liệu trong phiếu nhập hàng.',
+  INSUFFICIENT_STOCK: 'Nguyên vật liệu trong kho không đủ để đáp ứng yêu cầu.',
+  INGREDIENT_IN_USE: 'Nguyên vật liệu đang được sử dụng trong công thức món, không thể tắt.',
+  INGREDIENT_INACTIVE: 'Nguyên vật liệu đang tạm ngưng sử dụng.',
+  DUPLICATE_INGREDIENT_NAME: 'Tên nguyên vật liệu này đã tồn tại.',
   INVALID_MINIMUM_STOCK: 'Mức tồn kho tối thiểu không hợp lệ.',
   INVALID_QUANTITY: 'Số lượng phải lớn hơn 0.',
   INVALID_REQUEST_PARAMETER: 'Tham số truy vấn không đúng định dạng. Vui lòng kiểm tra lại.',
@@ -249,4 +257,17 @@ export function getApiErrorCode(error: unknown): string | undefined {
     | { errorCode?: string; code?: string; error?: { code?: string } }
     | undefined
   return responseData?.error?.code || responseData?.errorCode || responseData?.code
+}
+
+const MENU_REFRESH_ERROR_CODES = new Set<string>([
+  'NO_RECIPE',
+  'MENU_ITEM_UNAVAILABLE',
+  'MENU_ITEM_NOT_SELLABLE',
+  'MENU_ITEM_NOT_FOUND',
+  'INSUFFICIENT_STOCK',
+])
+
+export function shouldRefreshMenuOnOrderError(error: unknown): boolean {
+  const code = getApiErrorCode(error)
+  return !!code && MENU_REFRESH_ERROR_CODES.has(code)
 }

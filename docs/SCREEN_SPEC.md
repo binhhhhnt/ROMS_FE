@@ -24,13 +24,13 @@
 | FE-SCR-016 | Không có quyền | ROMS-006 | QUANG | `/access-denied` | Page | auth |
 | FE-SCR-017 | Quản lý tài khoản | ROMS-008, ROMS-009 | QUANG | `/owner/users` | Page + Modal/Action | users |
 | FE-SCR-018 | Chi tiết/sửa tài khoản | ROMS-010 | QUANG | `/owner/users/:userId` | Page | users |
-| FE-SCR-019 | Sơ đồ/danh sách bàn | ROMS-011, ROMS-012 | QUANG | `/staff/tables` | Page + Modal/Action | tables |
+| FE-SCR-019 | Sơ đồ bàn phục vụ (POS) | ROMS-011, ROMS-012 | QUANG | `/tables`, `/staff/tables` | Page | tables |
 | FE-SCR-020 | Chi tiết bàn | ROMS-013, ROMS-014 | QUANG | `/staff/tables/:tableId` | Page + Modal/Action | tables, sessions |
 | FE-SCR-021 | Chi tiết phiên phục vụ | ROMS-015, ROMS-016, ROMS-017 | QUANG | `/staff/sessions/:sessionId` | Page + Modal/Action | sessions |
 | FE-SCR-022 | Lịch sử phiên phục vụ | ROMS-018 | QUANG | `/staff/sessions/history` | Page | sessions |
 | FE-SCR-023 | Trang chào tablet | ROMS-024, ROMS-014 | QUANG | `/tablet/welcome` | Page + Modal/Action | sessions |
 | FE-SCR-024 | Trợ lý AI món ăn | ROMS-032 | QUANG | `/tablet/assistant` | Page/Drawer | ai-assistant |
-| FE-SCR-025 | Bàn đang phục vụ | ROMS-036 | QUANG | `/staff/active-tables` | Page | tables, sessions |
+| FE-SCR-025 | Quản lý bàn & khu vực (Owner) | ROMS-011, ROMS-012 | QUANG | `/owner/tables` | Page + Modal/Action | tables |
 | FE-SCR-026 | Danh mục món | ROMS-019, ROMS-020 | Member 3 | `/owner/categories` | Page + Modal/Action | menu |
 | FE-SCR-027 | Danh sách món & Excel | ROMS-021, BE-038 | Member 3 | `/owner/menu-items` | Page + Modal/Action | menu |
 | FE-SCR-028 | Tạo món | ROMS-022 | Member 3 | `/owner/menu-items/new` | Page | menu |

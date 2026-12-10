@@ -25,6 +25,8 @@ export interface OrderItemResponse {
   id: number
   menuItemId: number
   menuItemName: string
+  stationId?: number | null
+  stationName?: string | null
   quantity: number
   returned_quantity?: number
   returnedQuantity?: number

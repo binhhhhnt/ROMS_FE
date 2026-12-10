@@ -80,7 +80,7 @@ export function RevenueReportPage() {
           Báo cáo & Thống kê
         </h1>
         <p className="text-xs text-muted mt-1">
-          Báo cáo chuyên sâu về doanh thu, món ăn bán chạy, dòng tiền chi phí và hiệu suất vận hành.
+          Báo cáo chuyên sâu về doanh thu, món bán chạy, dòng tiền chi phí và hiệu suất vận hành.
         </p>
       </div>
 

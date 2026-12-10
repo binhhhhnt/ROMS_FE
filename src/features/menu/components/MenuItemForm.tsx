@@ -10,6 +10,7 @@ import { menuItemSchema, type MenuItemFormValues } from '../schemas/menuItemSche
 import { useMenuCategoryOptions } from '../hooks/useMenu'
 import { getMenuErrorMessage, menuControlClass } from '../utils/menu'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
 import type { MenuItemReadResponse, MenuItemWriteRequest } from '../types/menu.types'
 import { CatalogDeleteButton } from './CatalogDeleteButton'
 
@@ -30,6 +31,9 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
     queryFn: () => settingsApi.getTaxCategories(),
   })
 
+  const { data: activeStations = [] } = useActiveKitchenStations()
+  const showStationSelector = activeStations.length >= 2
+
   const itemTaxId = item?.taxCategoryId ?? item?.tax_category_id
   const itemTaxRate = item?.taxRate ?? item?.tax_rate
 
@@ -39,6 +43,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
       name: item?.name ?? '',
       categoryId: item?.category.id,
       taxCategoryId: itemTaxId,
+      stationId: item?.stationId ?? null,
       description: item?.description ?? '',
       price: item ? String(item.price) : '',
       isFeatured: item?.isFeatured ?? false,
@@ -48,6 +53,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
   })
 
   const selectedTaxCategoryId = watch('taxCategoryId')
+  const selectedStationId = watch('stationId')
 
   // Synchronize taxCategoryId when tax categories load or when item changes
   const taxSyncedRef = useRef(false)
@@ -79,7 +85,11 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
     setPending(true)
     setSubmitError(null)
     try {
-      await onSave({ ...values, price: Number(values.price) })
+      await onSave({
+        ...values,
+        price: Number(values.price),
+        stationId: values.stationId ?? null,
+      })
     } catch (error) {
       setSubmitError(getMenuErrorMessage(error))
       if (axios.isAxiosError<ApiErrorResponse>(error) && error.response?.status === 400) {
@@ -101,7 +111,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
       if (deleting) { event.preventDefault(); return }
       void handleSubmit(submit)(event)
     }} noValidate className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6" aria-busy={isSubmitting || pending || deleting}>
-      <h2 className="text-lg font-bold text-primary">Thông tin món ăn</h2>
+      <h2 className="text-lg font-bold text-primary">Thông tin món</h2>
       <fieldset disabled={isSubmitting || pending || deleting} className="mt-5 grid min-w-0 gap-5 md:grid-cols-2">
         {/* Name */}
         <div className="md:col-span-2">
@@ -149,6 +159,37 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
           <p id="menu-item-tax-error" className="mt-1 text-sm text-status-cancelled">{errors.taxCategoryId?.message}</p>
           {isLoadingTax && <p role="status" className="mt-2 text-sm text-muted">Đang tải mức thuế...</p>}
         </div>
+
+        {/* Kitchen Station */}
+        {showStationSelector && (
+          <div className="md:col-span-2">
+            <label htmlFor="menu-item-station" className="mb-2 block text-sm font-semibold">
+              Trạm bếp (KDS)
+            </label>
+            <select
+              id="menu-item-station"
+              className={menuControlClass}
+              value={selectedStationId ?? ''}
+              onChange={(event) => {
+                const val = event.target.value
+                setValue('stationId', val ? Number(val) : null, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }}
+            >
+              <option value="">Trạm mặc định (Bếp chính)</option>
+              {activeStations.filter((st) => !st.isDefault).map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.name}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-muted">
+              Chọn trạm cho món này (hoặc gán hàng loạt trong Quản lý Trạm bếp).
+            </p>
+          </div>
+        )}
 
         {/* Price */}
         <div>
@@ -200,7 +241,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
       </fieldset>
       {submitError && <p role="alert" className="mt-5 rounded-lg bg-status-cancelled/5 p-3 text-sm text-status-cancelled">{submitError}</p>}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
-        {item && <CatalogDeleteButton kind="dish" id={item.id} name={item.name} label="Xóa món ăn" disabled={isSubmitting || pending || deleting} onBusyChange={setDeleting} onDeleted={onDeleted} />}
+        {item && <CatalogDeleteButton kind="dish" id={item.id} name={item.name} label="Xóa món" disabled={isSubmitting || pending || deleting} onBusyChange={setDeleting} onDeleted={onDeleted} />}
         <Button className="ml-auto" type="submit" isLoading={isSubmitting || pending} disabled={deleting || !categories.isSuccess || categories.data.length === 0}>{item ? 'Lưu thông tin' : 'Tạo món và tiếp tục'}</Button>
       </div>
     </form>

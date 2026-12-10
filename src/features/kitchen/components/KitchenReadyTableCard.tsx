@@ -4,6 +4,8 @@ import { toast } from 'sonner'
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
 import { printKitchenReadyTicketViaBrowser } from '@/features/kitchen/utils/kitchenTicketPrinter'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
+import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
 import { Button } from '@/shared/components/ui/button'
 import type { KitchenOrderResponse } from '@/features/kitchen/types/kitchen.types'
 import type { OrderItemResponse } from '@/features/ordering/types/ordering.types'
@@ -17,6 +19,10 @@ export function KitchenReadyTableCard({
   order,
   readyItems,
 }: KitchenReadyTableCardProps) {
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
+  const { data: activeStations = [] } = useActiveKitchenStations()
+  const showStationBadge = activeStations.length >= 2
+
   const { data: settings } = useQuery({
     queryKey: ['restaurant-settings'],
     queryFn: () => settingsApi.getSettings(),
@@ -25,7 +31,7 @@ export function KitchenReadyTableCard({
   const handlePrintReadyTicket = async () => {
     const agentOnline = await settingsApi.isPrintAgentOnline()
     if (agentOnline) {
-      await kitchenApi.printReadyTicket(order.id)
+      await kitchenApi.printReadyTicket(order.id, selectedStationIds)
       toast.success('Đã gửi phiếu ra món tới Print Agent')
       return
     }
@@ -67,7 +73,7 @@ export function KitchenReadyTableCard({
 
         {/* Ready Badge */}
         <span className="px-2.5 py-0.5 rounded-md bg-status-ready/10 border border-status-ready/30 text-status-ready text-xs font-medium shrink-0">
-          {readyItems.length} món chờ bưng
+          {readyItems.length} món chờ trả
         </span>
       </div>
 
@@ -83,9 +89,16 @@ export function KitchenReadyTableCard({
                 {item.quantity}x
               </span>
               <div className="min-w-0 flex-1">
-                <span className="font-semibold text-sm text-text block leading-snug">
-                  {item.menuItemName}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-semibold text-sm text-text leading-snug">
+                    {item.menuItemName}
+                  </span>
+                  {showStationBadge && item.stationName && (
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-accent/10 text-accent">
+                      {item.stationName}
+                    </span>
+                  )}
+                </div>
                 {item.note && (
                   <p className="text-xs text-text mt-1">
                     <span className="font-semibold">Ghi chú:</span> {item.note}
@@ -95,7 +108,7 @@ export function KitchenReadyTableCard({
             </div>
 
             <span className="px-2.5 py-0.5 rounded-md bg-status-ready/10 text-status-ready border border-status-ready/30 text-xs font-medium shrink-0">
-              Chờ bưng
+              Chờ trả
             </span>
           </div>
         ))}

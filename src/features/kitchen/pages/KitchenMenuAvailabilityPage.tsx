@@ -12,10 +12,12 @@ import type { PageResponse } from '@/shared/types/api.types'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { MenuAvailabilityCard } from '@/features/kitchen/components/MenuAvailabilityCard'
 import { MenuStatusConfirmModal } from '@/features/kitchen/components/MenuStatusConfirmModal'
+import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { Input } from '@/shared/components/ui/input'
 
 export function KitchenMenuAvailabilityPage() {
   const queryClient = useQueryClient()
+  const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL')
@@ -71,6 +73,13 @@ export function KitchenMenuAvailabilityPage() {
   // Filtered Menu Items
   const filteredItems = useMemo(() => {
     return menuItems.filter((item) => {
+      // KDS Station filter
+      if (selectedStationIds.length > 0) {
+        if (item.effectiveStationId == null || !selectedStationIds.includes(item.effectiveStationId)) {
+          return false
+        }
+      }
+
       // Category filter
       if (selectedCategory !== 'ALL') {
         const catId = Number(selectedCategory)
@@ -92,7 +101,7 @@ export function KitchenMenuAvailabilityPage() {
 
       return true
     })
-  }, [menuItems, selectedCategory, selectedStatus, searchQuery])
+  }, [menuItems, selectedStationIds, selectedCategory, selectedStatus, searchQuery])
 
   // Open modal on toggle button click
   const handleToggleClick = (item: MenuItemReadItem) => {
@@ -185,10 +194,10 @@ export function KitchenMenuAvailabilityPage() {
       {/* Tầng 1: Top Header */}
       <div className="pb-3 border-b border-border">
         <h1 className="text-xl sm:text-2xl font-bold text-text tracking-tight">
-          Trạng thái món ăn (Menu Availability)
+          Trạng thái món
         </h1>
         <p className="text-xs text-muted mt-0.5">
-          Bật / tắt nhanh khả năng đặt món tại bếp khi hết nguyên liệu đột xuất hoặc mở bán lại
+          Bật / tắt nhanh khả năng đặt món tại bếp khi hết nguyên vật liệu đột xuất hoặc mở bán lại
         </p>
       </div>
 
@@ -203,17 +212,15 @@ export function KitchenMenuAvailabilityPage() {
                 key={tab.value}
                 type="button"
                 onClick={() => setSelectedStatus(tab.value)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer border ${
-                  isActive
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-card text-muted border-border hover:bg-muted-bg hover:text-text'
-                }`}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-2 cursor-pointer border ${isActive
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-card text-muted border-border hover:bg-muted-bg hover:text-text'
+                  }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    isActive ? 'text-white/80' : 'text-muted'
-                  }`}
+                  className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-white/80' : 'text-muted'
+                    }`}
                 >
                   ({tab.count})
                 </span>
@@ -226,9 +233,9 @@ export function KitchenMenuAvailabilityPage() {
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div className="sm:col-span-8 relative">
             <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <Input
+            <Input
               type="text"
-              placeholder="Tìm kiếm theo tên món ăn..."
+              placeholder="Tìm kiếm theo tên món..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 text-xs h-10"
@@ -266,10 +273,10 @@ export function KitchenMenuAvailabilityPage() {
       ) : filteredItems.length === 0 ? (
         <div className="bg-card border border-dashed border-border rounded-lg p-12 text-center flex flex-col items-center justify-center">
           <h3 className="text-sm font-semibold text-text mb-1">
-            Không tìm thấy món ăn nào
+            Không tìm thấy món nào
           </h3>
           <p className="text-xs text-muted max-w-sm">
-            Không có món ăn nào phù hợp với bộ lọc hiện tại. Thử thay đổi từ khóa hoặc đặt lại bộ lọc.
+            Không có món nào phù hợp với bộ lọc hiện tại. Thử thay đổi từ khóa hoặc đặt lại bộ lọc.
           </p>
         </div>
       ) : (

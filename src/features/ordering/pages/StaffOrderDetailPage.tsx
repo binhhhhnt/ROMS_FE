@@ -47,8 +47,8 @@ export function StaffOrderDetailPage() {
     })
     const unsubSession = order?.sessionId
       ? subscribeToTopic(`/topic/session/${order.sessionId}/orders`, () => {
-          refetch()
-        })
+        refetch()
+      })
       : undefined
 
     return () => {
@@ -73,13 +73,13 @@ export function StaffOrderDetailPage() {
     try {
       if (cancelTarget.type === 'ORDER') {
         await orderApi.cancelOrder(order.id, reason)
-        toast.success('Đã hủy đơn hàng thành công, nguyên liệu đã được hoàn lại vào kho!')
+        toast.success('Đã hủy đơn hàng thành công, nguyên vật liệu đã được hoàn lại vào kho!')
       } else {
         await orderApi.cancelOrderItem(order.id, cancelTarget.itemId, reason, quantity)
         toast.success(
           quantity && quantity < cancelTarget.maxQuantity
-            ? `Đã hủy ${quantity} phần "${cancelTarget.itemName}" thành công, nguyên liệu đã được hoàn lại!`
-            : `Đã hủy món "${cancelTarget.itemName}" thành công, nguyên liệu đã được hoàn lại!`
+            ? `Đã hủy ${quantity} phần "${cancelTarget.itemName}" thành công, nguyên vật liệu đã được hoàn lại!`
+            : `Đã hủy món "${cancelTarget.itemName}" thành công, nguyên vật liệu đã được hoàn lại!`
         )
       }
       await refetch()
@@ -95,7 +95,7 @@ export function StaffOrderDetailPage() {
     setServingItemId(itemId)
     try {
       await orderApi.completeOrderItem(parsedOrderId, itemId)
-      toast.success(`Đã xác nhận bưng món "${itemName}" ra Bàn ${order?.tableCode || ''}!`)
+      toast.success(`Đã xác nhận trả món "${itemName}" ra Bàn ${order?.tableCode || ''}!`)
       await refetch()
     } catch (err) {
       toast.error(getApiErrorMessage(err))
@@ -113,7 +113,7 @@ export function StaffOrderDetailPage() {
         await orderApi.completeOrderItem(parsedOrderId, item.id)
       }
       toast.success(
-        `Đã bưng tất cả ${readyItems.length} món sẵn sàng ra Bàn ${order?.tableCode || ''}!`
+        `Đã trả tất cả ${readyItems.length} món sẵn sàng ra Bàn ${order?.tableCode || ''}!`
       )
       await refetch()
     } catch (err) {
@@ -149,8 +149,8 @@ export function StaffOrderDetailPage() {
       { label: string; dot: string; variant: 'pending' | 'cooking' | 'completed' | 'cancelled' }
     > = {
       PENDING: { label: 'Chờ tiếp nhận', dot: 'bg-status-pending', variant: 'pending' },
-      COOKING: { label: 'Đang nấu', dot: 'bg-status-cooking', variant: 'cooking' },
-      COMPLETED: { label: 'Đã hoàn thành', dot: 'bg-status-completed', variant: 'completed' },
+      COOKING: { label: 'Đang xử lý', dot: 'bg-status-cooking', variant: 'cooking' },
+      COMPLETED: { label: 'Hoàn thành', dot: 'bg-status-completed', variant: 'completed' },
       CANCELLED: { label: 'Đã hủy', dot: 'bg-status-cancelled', variant: 'cancelled' },
     }
     const cfg = map[status]
@@ -169,25 +169,25 @@ export function StaffOrderDetailPage() {
         return (
           <Badge variant="pending">
             <span className="w-2 h-2 rounded-full bg-status-pending shrink-0" />
-            Chờ nấu
+            Chờ tiếp nhận
           </Badge>
         )
       case 'COOKING':
         return (
           <Badge variant="cooking">
             <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
-            Đang nấu
+            Đang xử lý
           </Badge>
         )
       case 'READY':
         return (
           <Badge variant="ready">
             <span className="w-2 h-2 rounded-full bg-status-ready shrink-0" />
-            Chờ bưng
+            Sẵn sàng phục vụ
           </Badge>
         )
       case 'COMPLETED':
-        return <Badge variant="completed">Đã phục vụ</Badge>
+        return <Badge variant="completed">Hoàn thành</Badge>
       case 'CANCELLED':
         return <Badge variant="cancelled">Đã hủy</Badge>
       default:
@@ -258,10 +258,10 @@ export function StaffOrderDetailPage() {
         <div className="bg-card border border-border border-l-4 border-l-status-ready rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-sm text-text">
-              Có {readyItemsCount} món đã nấu xong
+              Có {readyItemsCount} món đã xử lý xong
             </div>
             <p className="text-xs text-muted mt-0.5">
-              Sẵn sàng bưng ra{' '}
+              Sẵn sàng trả{' '}
               <span className="font-medium text-text">
                 {order.tableCode ? `Bàn ${order.tableCode}` : `Bàn #${order.tableId}`}
               </span>
@@ -276,7 +276,7 @@ export function StaffOrderDetailPage() {
               className="h-11 px-4 text-sm font-semibold shrink-0"
             >
               <CheckCircle2 className="w-4 h-4 mr-1.5" />
-              Bưng tất cả ({readyItemsCount} món)
+              Trả tất cả ({readyItemsCount} món)
             </Button>
           )}
         </div>
@@ -378,9 +378,8 @@ export function StaffOrderDetailPage() {
             return (
               <div
                 key={item.id}
-                className={`px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  isCancelled ? 'opacity-60' : ''
-                }`}
+                className={`px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isCancelled ? 'opacity-60' : ''
+                  }`}
               >
                 {/* Cột trái: Số lượng (anchor) + Tên món + Ghi chú */}
                 <div className="min-w-0 flex-1 flex items-start gap-3">
@@ -391,9 +390,8 @@ export function StaffOrderDetailPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span
-                        className={`font-semibold text-sm text-text ${
-                          isCancelled ? 'line-through text-muted' : ''
-                        }`}
+                        className={`font-semibold text-sm text-text ${isCancelled ? 'line-through text-muted' : ''
+                          }`}
                       >
                         {item.menuItemName}
                       </span>
@@ -440,7 +438,7 @@ export function StaffOrderDetailPage() {
                         className="h-9 px-3.5 text-xs font-semibold"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                        Đã bưng ra bàn
+                        Đã trả
                       </Button>
                     ) : (
                       <>
@@ -488,7 +486,7 @@ export function StaffOrderDetailPage() {
         isOpen={cancelTarget !== null}
         onClose={() => setCancelTarget(null)}
         onConfirm={handleCancelConfirm}
-        title={cancelTarget?.type === 'ORDER' ? 'Xác nhận hủy toàn bộ đơn hàng' : 'Xác nhận hủy món ăn'}
+        title={cancelTarget?.type === 'ORDER' ? 'Xác nhận hủy toàn bộ đơn hàng' : 'Xác nhận hủy món'}
         itemName={cancelTarget?.type === 'ITEM' ? cancelTarget.itemName : undefined}
         maxQuantity={cancelTarget?.type === 'ITEM' ? cancelTarget.maxQuantity : undefined}
         isLoading={isCancelling}

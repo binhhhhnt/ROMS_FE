@@ -76,7 +76,7 @@ export const useReadyDishesStore = create<ReadyDishesStore>((set) => ({
     })
   },
 
-  // Thêm một món vừa nấu xong từ STOMP
+  // Thêm một món vừa xử lý xong từ STOMP
   addReadyDish: (dish: ReadyDishItem) => {
     set((state) => {
       // Đảm bảo có timestamp hiện tại nếu thiếu

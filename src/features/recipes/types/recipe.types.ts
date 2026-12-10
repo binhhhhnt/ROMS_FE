@@ -37,6 +37,8 @@ export interface RecipeMenuItem {
   description?: string | null
   price: number
   status: 'AVAILABLE' | 'TEMPORARILY_UNAVAILABLE' | 'DISCONTINUED'
+  effectiveStationId?: number | null
+  effectiveStationName?: string | null
   category?: RecipeCategory | null
   availability?: {
     sellable: boolean

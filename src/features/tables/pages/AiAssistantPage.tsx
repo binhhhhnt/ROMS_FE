@@ -80,11 +80,14 @@ export function AiAssistantPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [isListening, setIsListening] = useState(false)
   const recognitionRef = useRef<any>(null)
-  const chatBottomRef = useRef<HTMLDivElement>(null)
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
 
-  // Scroll to bottom on new message
+  // Scroll only inside the chat messages container on new message
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const el = messagesContainerRef.current
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    }
   }, [messages, isLoading])
 
   // Initialize SpeechRecognition if supported
@@ -130,7 +133,7 @@ export function AiAssistantPage() {
       try {
         recognitionRef.current.start()
         setIsListening(true)
-        toast.info('Đang lắng nghe... Quý khách hãy nói yêu cầu món ăn (tiếng Việt)')
+        toast.info('Đang lắng nghe... Quý khách hãy nói yêu cầu món')
       } catch {
         setIsListening(false)
       }
@@ -173,7 +176,7 @@ export function AiAssistantPage() {
       const botMessage: ChatMessage = {
         id: `bot-${Date.now()}`,
         sender: 'bot',
-        text: res.message || 'Dưới đây là các món ăn được lựa chọn riêng theo khẩu vị của quý khách:',
+        text: res.message || 'Dưới đây là các món được lựa chọn riêng theo khẩu vị của quý khách:',
         timestamp: new Date().toISOString(),
         recommendations: res.recommendations || [],
       }
@@ -212,7 +215,7 @@ export function AiAssistantPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-6.5rem)] max-w-5xl mx-auto bg-card rounded-2xl border border-border shadow-lg overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-8.5rem)] max-w-5xl mx-auto bg-card rounded-2xl border border-border shadow-lg overflow-hidden">
       {/* Top Header */}
       <div className="bg-gradient-to-r from-primary to-primary-hover px-6 py-4 text-white flex items-center justify-between border-b border-primary/20 shrink-0">
         <div className="flex items-center gap-3">
@@ -235,7 +238,7 @@ export function AiAssistantPage() {
               )}
             </div>
             <p className="text-xs text-white/80">
-              Gợi ý món ăn chuẩn vị • Kiểm tra nguyên liệu tồn kho theo thời gian thực
+              Gợi ý món chuẩn vị • Kiểm tra nguyên vật liệu tồn kho theo thời gian thực
             </p>
           </div>
         </div>
@@ -256,7 +259,10 @@ export function AiAssistantPage() {
       </div>
 
       {/* Chat Messages Stream */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-background/50">
+      <div
+        ref={messagesContainerRef}
+        className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-background/50"
+      >
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -266,8 +272,8 @@ export function AiAssistantPage() {
             {/* Avatar */}
             <div
               className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 shadow-xs ${msg.sender === 'user'
-                  ? 'bg-primary text-white'
-                  : 'bg-primary/10 text-primary border border-primary/20'
+                ? 'bg-primary text-white'
+                : 'bg-primary/10 text-primary border border-primary/20'
                 }`}
             >
               {msg.sender === 'user' ? (
@@ -281,8 +287,8 @@ export function AiAssistantPage() {
             <div className={`space-y-3 max-w-[85%] sm:max-w-[78%]`}>
               <div
                 className={`p-4 rounded-2xl shadow-xs text-sm leading-relaxed ${msg.sender === 'user'
-                    ? 'bg-primary text-white rounded-tr-xs'
-                    : 'bg-card border border-border text-text rounded-tl-xs'
+                  ? 'bg-primary text-white rounded-tr-xs'
+                  : 'bg-card border border-border text-text rounded-tl-xs'
                   }`}
               >
                 <div className="whitespace-pre-line">{msg.text}</div>
@@ -379,7 +385,7 @@ export function AiAssistantPage() {
             <div className="bg-card border border-border p-4 rounded-2xl rounded-tl-xs shadow-xs space-y-2">
               <div className="flex items-center gap-2 text-xs text-primary font-medium">
                 <Sparkles className="w-3.5 h-3.5 animate-spin" />
-                AI đang rà soát thực đơn & kiểm tra tồn kho nguyên liệu...
+                AI đang rà soát thực đơn & kiểm tra tồn kho nguyên vật liệu...
               </div>
               <div className="flex items-center gap-1.5 py-1">
                 <span className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
@@ -390,7 +396,6 @@ export function AiAssistantPage() {
           </div>
         )}
 
-        <div ref={chatBottomRef} />
       </div>
 
       {/* Quick Prompts Carousel */}

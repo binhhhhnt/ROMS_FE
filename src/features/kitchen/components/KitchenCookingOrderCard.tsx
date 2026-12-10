@@ -3,6 +3,7 @@ import { Printer } from 'lucide-react'
 import type { KitchenOrderResponse } from '@/features/kitchen/types/kitchen.types'
 import type { OrderItemStatus } from '@/features/ordering/types/ordering.types'
 import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
+import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
 import { Button } from '@/shared/components/ui/button'
 
 interface KitchenCookingOrderCardProps {
@@ -27,6 +28,8 @@ export function KitchenCookingOrderCard({
   const [updatingItemIds, setUpdatingItemIds] = useState<Set<number>>(new Set())
   const [isFinishingAll, setIsFinishingAll] = useState(false)
   const overdueMinutes = useKdsSettingsStore((s) => s.overdueMinutes)
+  const { data: activeStations = [] } = useActiveKitchenStations()
+  const showStationBadge = activeStations.length >= 2
 
   const handleUpdateItem = async (
     itemId: number,
@@ -107,21 +110,19 @@ export function KitchenCookingOrderCard({
 
   return (
     <div
-      className={`border rounded-lg overflow-hidden flex flex-col transition-colors ${
-        isAllReady
-          ? 'bg-card border-border border-t-4 border-t-status-ready'
-          : isOverdue
-            ? 'bg-red-50 border-red-400 border-t-4 border-t-red-600 shadow-sm'
-            : 'bg-card border-border'
-      }`}
+      className={`border rounded-lg overflow-hidden flex flex-col transition-colors ${isAllReady
+        ? 'bg-card border-border border-t-4 border-t-status-ready'
+        : isOverdue
+          ? 'bg-red-50 border-red-400 border-t-4 border-t-red-600 shadow-sm'
+          : 'bg-card border-border'
+        }`}
     >
       {/* Header (Hàng cha) */}
       <div
-        className={`px-4 py-3 border-b flex items-center justify-between gap-3 ${
-          isOverdue
-            ? 'bg-red-100/70 border-red-200'
-            : 'bg-surface/60 border-border'
-        }`}
+        className={`px-4 py-3 border-b flex items-center justify-between gap-3 ${isOverdue
+          ? 'bg-red-100/70 border-red-200'
+          : 'bg-surface/60 border-border'
+          }`}
       >
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -150,13 +151,12 @@ export function KitchenCookingOrderCard({
 
           {/* Elapsed Timer Badge */}
           <span
-            className={`px-2.5 py-0.5 rounded-md text-xs font-medium border shrink-0 ${
-              isAllReady
-                ? 'bg-status-ready/15 text-status-ready border-status-ready/35'
-                : isOverdue
-                  ? 'bg-red-600 text-white border-red-700 font-semibold'
-                  : 'bg-card text-muted border-border'
-            }`}
+            className={`px-2.5 py-0.5 rounded-md text-xs font-medium border shrink-0 ${isAllReady
+              ? 'bg-status-ready/15 text-status-ready border-status-ready/35'
+              : isOverdue
+                ? 'bg-red-600 text-white border-red-700 font-semibold'
+                : 'bg-card text-muted border-border'
+              }`}
           >
             {isAllReady
               ? 'Đã xong toàn bộ'
@@ -171,7 +171,7 @@ export function KitchenCookingOrderCard({
       <div className={`divide-y flex-1 ${isOverdue ? 'divide-red-200 bg-red-50/50' : 'divide-border bg-card'}`}>
         {cookingItems.length === 0 ? (
           <div className="text-center py-8 px-4 text-xs font-medium text-status-ready">
-            Tất cả món đã nấu xong ({readyItems.length} món đã chuyển sang quầy chờ bưng)
+            Tất cả món đã xử lý xong ({readyItems.length} món đã chuyển sang quầy chờ trả)
           </div>
         ) : (
           cookingItems.map((item) => (
@@ -184,9 +184,16 @@ export function KitchenCookingOrderCard({
                   {item.quantity}x
                 </span>
                 <div className="min-w-0 flex-1">
-                  <span className="font-semibold text-sm text-text block leading-snug">
-                    {item.menuItemName}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-semibold text-sm text-text leading-snug">
+                      {item.menuItemName}
+                    </span>
+                    {showStationBadge && item.stationName && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-accent/10 text-accent">
+                        {item.stationName}
+                      </span>
+                    )}
+                  </div>
                   {item.note && (
                     <p className="text-xs text-text mt-1">
                       <span className="font-semibold">Ghi chú:</span> {item.note}
@@ -204,9 +211,9 @@ export function KitchenCookingOrderCard({
                     onClick={() => handleUpdateItem(item.id, 'COOKING')}
                     disabled={isFinishingAll || updatingItemIds.has(item.id)}
                     className="h-9 px-3.5 text-xs font-semibold"
-                    title="Bắt đầu nấu món này"
+                    title="Bắt đầu nhận món này"
                   >
-                    Nấu
+                    Nhận
                   </Button>
                 ) : (
                   <Button
@@ -216,9 +223,9 @@ export function KitchenCookingOrderCard({
                     onClick={() => handleUpdateItem(item.id, 'READY')}
                     disabled={isFinishingAll || updatingItemIds.has(item.id)}
                     className="h-9 px-3.5 text-xs font-semibold"
-                    title="Báo món đã nấu xong và chuyển ra quầy"
+                    title="Báo món đã xử lý xong và chuyển ra quầy"
                   >
-                    Ra món
+                    Xong
                   </Button>
                 )}
               </div>
@@ -238,7 +245,7 @@ export function KitchenCookingOrderCard({
               disabled={isFinishingAll || updatingItemIds.size > 0}
               className="w-full h-11 text-sm font-semibold"
             >
-              Nấu tất cả
+              Nhận tất cả
             </Button>
           ) : (
             <Button
@@ -248,12 +255,12 @@ export function KitchenCookingOrderCard({
               disabled={isFinishingAll || updatingItemIds.size > 0}
               className="w-full h-11 text-sm font-semibold"
             >
-              Ra tất cả
+              Xong tất cả
             </Button>
           )
         ) : (
           <div className="text-center text-xs font-medium text-status-ready py-1">
-            Toàn bộ món đã nấu xong &amp; chuyển ra quầy chờ bưng
+            Toàn bộ món đã xử lý xong &amp; chuyển ra quầy chờ trả
           </div>
         )}
       </div>

@@ -25,7 +25,7 @@ export function BestSellingDishesCard({ dishes, isLoading = false }: BestSelling
             <Flame className="w-4 h-4" />
           </div>
           <div>
-            <CardTitle className="text-base font-bold text-text">Món ăn bán chạy</CardTitle>
+            <CardTitle className="text-base font-bold text-text">Món bán chạy</CardTitle>
             <p className="text-xs text-muted">Xếp hạng theo sản lượng đã phục vụ</p>
           </div>
         </div>
@@ -88,9 +88,8 @@ export function BestSellingDishesCard({ dishes, isLoading = false }: BestSelling
                   {/* Progress bar */}
                   <div className="w-full bg-muted-bg h-1.5 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        rank === 1 ? 'bg-accent' : 'bg-primary/60'
-                      }`}
+                      className={`h-full rounded-full transition-all duration-500 ${rank === 1 ? 'bg-accent' : 'bg-primary/60'
+                        }`}
                       style={{ width: `${percentage}%` }}
                     />
                   </div>

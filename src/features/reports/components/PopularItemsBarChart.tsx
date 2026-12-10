@@ -35,7 +35,7 @@ export function PopularItemsBarChart({ dishes, isLoading = false }: PopularItems
         <div>
           <CardTitle className="text-base font-bold text-text">Biểu đồ Phân bổ Sản lượng Tiêu thụ</CardTitle>
           <p className="text-xs text-muted mt-0.5">
-            So sánh số lượng phần đã phục vụ giữa các món ăn hàng đầu.
+            So sánh số lượng phần đã phục vụ giữa các món hàng đầu.
           </p>
         </div>
       </CardHeader>
@@ -51,7 +51,7 @@ export function PopularItemsBarChart({ dishes, isLoading = false }: PopularItems
           <div className="h-64 flex flex-col items-center justify-center border border-dashed border-border rounded-xl text-center p-6">
             <span className="text-sm font-semibold text-text">Chưa có số liệu tiêu thụ</span>
             <p className="text-xs text-muted max-w-sm mt-1">
-              Chưa ghi nhận món ăn nào được hoàn thành trong kỳ lọc này.
+              Chưa ghi nhận món nào được hoàn thành trong kỳ lọc này.
             </p>
           </div>
         )}
@@ -72,9 +72,8 @@ export function PopularItemsBarChart({ dishes, isLoading = false }: PopularItems
               return (
                 <div
                   key={dish.menuItemId}
-                  className={`flex flex-col gap-1.5 p-2 rounded-xl transition-all cursor-pointer ${
-                    isHovered ? 'bg-surface/60 shadow-xs' : 'hover:bg-surface/30'
-                  }`}
+                  className={`flex flex-col gap-1.5 p-2 rounded-xl transition-all cursor-pointer ${isHovered ? 'bg-surface/60 shadow-xs' : 'hover:bg-surface/30'
+                    }`}
                   onMouseEnter={() => setHoveredIndex(idx)}
                   onMouseLeave={() => setHoveredIndex(null)}
                 >
@@ -101,15 +100,14 @@ export function PopularItemsBarChart({ dishes, isLoading = false }: PopularItems
                   {/* Horizontal Bar */}
                   <div className="w-full bg-muted-bg/80 h-2.5 rounded-full overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        rank === 1
+                      className={`h-full rounded-full transition-all duration-500 ${rank === 1
                           ? 'bg-amber-400'
                           : rank === 2
-                          ? 'bg-[#3D92CB]'
-                          : rank === 3
-                          ? 'bg-[#3D92CB]/80'
-                          : 'bg-[#1D3557]/70'
-                      }`}
+                            ? 'bg-[#3D92CB]'
+                            : rank === 3
+                              ? 'bg-[#3D92CB]/80'
+                              : 'bg-[#1D3557]/70'
+                        }`}
                       style={{ width: `${Math.max(percentage, 3)}%` }}
                     />
                   </div>

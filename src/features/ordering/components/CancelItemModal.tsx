@@ -91,11 +91,10 @@ export function CancelItemModal({
               <button
                 type="button"
                 onClick={() => setCancelQuantity(maxQuantity)}
-                className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                  cancelQuantity === maxQuantity
+                className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors cursor-pointer ${cancelQuantity === maxQuantity
                     ? 'bg-status-cancelled text-white'
                     : 'bg-status-cancelled/10 text-status-cancelled hover:bg-status-cancelled/20'
-                }`}
+                  }`}
               >
                 Hủy tất cả ({maxQuantity})
               </button>
@@ -129,7 +128,7 @@ export function CancelItemModal({
               <span className="text-xs text-muted">
                 {cancelQuantity < maxQuantity ? (
                   <>
-                    Giữ lại nấu:{' '}
+                    Giữ lại:{' '}
                     <strong className="text-status-pending">
                       {maxQuantity - cancelQuantity} phần
                     </strong>

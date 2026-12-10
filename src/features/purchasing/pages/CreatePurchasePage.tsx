@@ -150,7 +150,7 @@ export function CreatePurchasePage() {
   // Remove row
   const handleRemoveRow = (tempId: string) => {
     if (rows.length === 1) {
-      toast.warning('Phiếu nhập hàng cần ít nhất 1 dòng nguyên liệu')
+      toast.warning('Phiếu nhập hàng cần ít nhất 1 dòng nguyên vật liệu')
       return
     }
     setRows((prev) => prev.filter((r) => r.tempId !== tempId))
@@ -201,7 +201,7 @@ export function CreatePurchasePage() {
     }
 
     if (rows.length === 0) {
-      toast.error('Vui lòng thêm ít nhất 1 nguyên liệu vào phiếu nhập')
+      toast.error('Vui lòng thêm ít nhất 1 nguyên vật liệu vào phiếu nhập')
       return
     }
 
@@ -216,7 +216,7 @@ export function CreatePurchasePage() {
         return
       }
       if (row.ingredientId === '') {
-        toast.error(`Dòng ${i + 1}: Vui lòng chọn nguyên liệu`)
+        toast.error(`Dòng ${i + 1}: Vui lòng chọn nguyên vật liệu`)
         return
       }
 
@@ -235,7 +235,7 @@ export function CreatePurchasePage() {
       if (seenIngredientIds.has(row.ingredientId)) {
         const ingName = ingredientMap.get(row.ingredientId)?.name || `ID ${row.ingredientId}`
         toast.warning(
-          `Nguyên liệu "${ingName}" bị lặp lại ở nhiều dòng. Bạn có thể gộp số lượng vào 1 dòng duy nhất.`
+          `Nguyên vật liệu "${ingName}" bị lặp lại ở nhiều dòng. Bạn có thể gộp số lượng vào 1 dòng duy nhất.`
         )
       }
       seenIngredientIds.add(row.ingredientId)
@@ -279,7 +279,7 @@ export function CreatePurchasePage() {
           </Button>
         </div>
         {ingredientLoadError && <div role="alert" className="mt-3 flex items-center gap-3 text-sm text-status-cancelled">
-          Không tải được danh mục nguyên liệu.
+          Không tải được danh mục nguyên vật liệu.
           <Button type="button" variant="outline" size="sm" onClick={() => refetchIngredients()}>Thử lại</Button>
         </div>}
       </div>
@@ -342,7 +342,7 @@ export function CreatePurchasePage() {
                 Danh sách nguyên vật liệu nhập
               </h2>
               <p className="text-xs text-muted mt-0.5">
-                Mỗi dòng nguyên liệu sẽ được tự động cộng dồn vào tồn kho ngay khi lưu phiếu.
+                Mỗi dòng nguyên vật liệu sẽ được tự động cộng dồn vào tồn kho ngay khi lưu phiếu.
               </p>
             </div>
 
@@ -361,7 +361,7 @@ export function CreatePurchasePage() {
 
           {importFileName && <p role="status" className="rounded-lg bg-surface/40 p-3 text-xs text-text">
             File gần nhất: <strong>{importFileName}</strong>. Các dòng có sẵn được giữ lại; dòng trống ban đầu được thay bằng dữ liệu Excel.
-            {invalidRowCount > 0 ? ` Có ${invalidRowCount} dòng chưa hợp lệ. Hãy sửa, chọn lại nguyên liệu hoặc xóa dòng.` : ' Tất cả dòng đã đủ thông tin để nhập kho.'}
+            {invalidRowCount > 0 ? ` Có ${invalidRowCount} dòng chưa hợp lệ. Hãy sửa, chọn lại nguyên vật liệu hoặc xóa dòng.` : ' Tất cả dòng đã đủ thông tin để nhập kho.'}
           </p>}
 
           {/* Table */}
@@ -370,7 +370,7 @@ export function CreatePurchasePage() {
               <thead className="bg-surface/60 border-b border-border text-muted font-medium">
                 <tr>
                   <th className="px-3 py-2.5 text-center w-10">STT</th>
-                  <th className="px-3 py-2.5 text-left min-w-[200px]">Nguyên liệu</th>
+                  <th className="px-3 py-2.5 text-left min-w-[200px]">Nguyên vật liệu</th>
                   <th className="px-3 py-2.5 text-center w-20">ĐVT</th>
                   <th className="px-3 py-2.5 text-right w-24">Tồn hiện tại</th>
                   <th className="px-3 py-2.5 text-right min-w-[110px]">Số lượng nhập</th>
@@ -395,7 +395,7 @@ export function CreatePurchasePage() {
                       {/* Ingredient Selector */}
                       <td className="px-3 py-2.5">
                         <select
-                          aria-label={`Nguyên liệu dòng ${idx + 1}`}
+                          aria-label={`Nguyên vật liệu dòng ${idx + 1}`}
                           value={row.ingredientId}
                           onChange={(e) => {
                             const val = e.target.value === '' ? '' : Number(e.target.value)
@@ -404,7 +404,7 @@ export function CreatePurchasePage() {
                           disabled={isLoadingIngredients}
                           className="w-full h-8 px-2.5 rounded border border-input bg-card text-xs text-text focus:outline-none focus:ring-1 focus:ring-accent"
                         >
-                          <option value="">-- Chọn nguyên liệu kho --</option>
+                          <option value="">-- Chọn nguyên vật liệu kho --</option>
                           {ingredients.map((ing) => (
                             <option key={ing.id} value={ing.id}>
                               {ing.name} ({ing.unit})
@@ -512,7 +512,7 @@ export function CreatePurchasePage() {
             <div className="text-xs text-muted-foreground flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 text-accent" />
               <span>
-                Tổng cộng: <strong>{rows.length}</strong> dòng nguyên liệu
+                Tổng cộng: <strong>{rows.length}</strong> dòng nguyên vật liệu
               </span>
             </div>
 

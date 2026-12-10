@@ -5,6 +5,7 @@ import type {
   TableItem,
   CreateTablePayload,
   UpdateTablePayload,
+  UpdateTableLayoutPayload,
   TableFilterParams,
   ServiceSessionItem,
   TableTransferHistoryItem,
@@ -47,6 +48,11 @@ export const tableApi = {
     const res = await apiClient.patch<ApiResponse<TableItem>>(`/api/tables/${id}/status`, {
       isActive,
     })
+    return res.data.data
+  },
+
+  async updateLayout(payload: UpdateTableLayoutPayload): Promise<TableItem[]> {
+    const res = await apiClient.put<ApiResponse<TableItem[]>>('/api/tables/layout', payload)
     return res.data.data
   },
 
@@ -113,10 +119,22 @@ export const tableApi = {
     return res.data.data
   },
 
-  async transferTable(sessionId: number, toTableId: number): Promise<ServiceSessionItem> {
+  async transferTable(
+    sessionId: number,
+    toTableId: number,
+    fromTableId?: number
+  ): Promise<ServiceSessionItem> {
     const res = await apiClient.post<ApiResponse<ServiceSessionItem>>(
       `/api/sessions/${sessionId}/transfer`,
-      { toTableId }
+      { toTableId, fromTableId }
+    )
+    return res.data.data
+  },
+
+  async mergeTables(sessionId: number, tableIds: number[]): Promise<ServiceSessionItem> {
+    const res = await apiClient.post<ApiResponse<ServiceSessionItem>>(
+      `/api/sessions/${sessionId}/merge`,
+      { tableIds }
     )
     return res.data.data
   },

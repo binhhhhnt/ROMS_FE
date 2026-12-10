@@ -136,7 +136,7 @@ export function TabletOrderTrackingPage() {
       count: orders.filter((o) => o.status === 'PENDING').length,
     },
     {
-      label: 'Đang nấu',
+      label: 'Đang xử lý',
       value: 'COOKING',
       count: orders.filter((o) => o.status === 'COOKING').length,
     },
@@ -159,7 +159,7 @@ export function TabletOrderTrackingPage() {
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-text flex items-center gap-2">
             <Clock className="w-6 h-6 text-accent" />
-            Theo dõi trạng thái món ăn
+            Theo dõi trạng thái món
           </h2>
           <p className="text-xs text-muted mt-0.5">
             Cập nhật tiến độ chế biến và phục vụ tại{' '}
@@ -191,15 +191,15 @@ export function TabletOrderTrackingPage() {
                 type="button"
                 onClick={() => setSelectedFilter(tab.value as OrderStatus | 'ALL')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${isActive
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-muted hover:bg-surface/50 hover:text-text'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-muted hover:bg-surface/50 hover:text-text'
                   }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] ${isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-muted-bg text-muted'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-muted-bg text-muted'
                     }`}
                 >
                   {tab.count}
@@ -214,7 +214,7 @@ export function TabletOrderTrackingPage() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">
           <div className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs text-muted">Đang tải danh sách đơn món ăn...</p>
+          <p className="text-xs text-muted">Đang tải danh sách đơn món...</p>
         </div>
       ) : !activeSessionId || filteredOrders.length === 0 ? (
         <div className="bg-card border border-dashed border-border rounded-2xl p-12 text-center flex flex-col items-center justify-center my-6">
@@ -226,7 +226,7 @@ export function TabletOrderTrackingPage() {
           </h3>
           <p className="text-xs text-muted max-w-sm mb-5">
             {!activeSessionId || selectedFilter === 'ALL'
-              ? 'Bàn của bạn hiện chưa gửi đơn món ăn nào. Hãy xem thực đơn để bắt đầu gọi món nhé!'
+              ? 'Bàn của bạn hiện chưa gửi đơn món nào. Hãy xem thực đơn để bắt đầu gọi món nhé!'
               : 'Không có đơn hàng nào ở trạng thái này.'}
           </p>
           <Link to="/tablet/menu">
@@ -256,7 +256,7 @@ export function TabletOrderTrackingPage() {
         onConfirm={handleConfirmCancel}
         title={
           modalState.type === 'item'
-            ? 'Xác nhận hủy món ăn'
+            ? 'Xác nhận hủy món'
             : `Xác nhận hủy toàn bộ đơn #${modalState.orderId}`
         }
         itemName={

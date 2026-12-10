@@ -37,7 +37,7 @@ export function StaffOrderCard({ order }: StaffOrderCardProps) {
       case 'PENDING':
         return <Badge variant="pending">Chờ tiếp nhận</Badge>
       case 'COOKING':
-        return <Badge variant="cooking">Đang nấu</Badge>
+        return <Badge variant="cooking">Đang xử lý</Badge>
       case 'COMPLETED':
         return <Badge variant="completed">Hoàn thành</Badge>
       case 'CANCELLED':
@@ -50,13 +50,13 @@ export function StaffOrderCard({ order }: StaffOrderCardProps) {
   const getItemStatusBadge = (status: OrderItemStatus) => {
     switch (status) {
       case 'PENDING':
-        return <Badge variant="pending">Chờ bếp</Badge>
+        return <Badge variant="pending">Chờ tiếp nhận</Badge>
       case 'COOKING':
-        return <Badge variant="cooking">Đang nấu</Badge>
+        return <Badge variant="cooking">Đang xử lý</Badge>
       case 'READY':
-        return <Badge variant="ready">Sẵn sàng bưng</Badge>
+        return <Badge variant="ready">Sẵn sàng phục vụ</Badge>
       case 'COMPLETED':
-        return <Badge variant="completed">Đã phục vụ</Badge>
+        return <Badge variant="completed">Hoàn thành</Badge>
       case 'CANCELLED':
         return <Badge variant="cancelled">Đã hủy</Badge>
       default:
@@ -69,14 +69,13 @@ export function StaffOrderCard({ order }: StaffOrderCardProps) {
 
   return (
     <div
-      className={`bg-card border border-border rounded-lg overflow-hidden flex flex-col ${
-        readyItemsCount > 0 ? 'border-t-4 border-t-status-ready' : ''
-      }`}
+      className={`bg-card border border-border rounded-lg overflow-hidden flex flex-col ${readyItemsCount > 0 ? 'border-t-4 border-t-status-ready' : ''
+        }`}
     >
       {/* Ready Alert Strip */}
       {readyItemsCount > 0 && (
         <div className="bg-card border-b border-border border-l-4 border-l-status-ready px-4 py-2 text-xs text-status-ready font-medium">
-          Có {readyItemsCount} món đã xong, cần bưng ra bàn
+          Có {readyItemsCount} món đã xong, cần trả
         </div>
       )}
 
@@ -136,7 +135,7 @@ export function StaffOrderCard({ order }: StaffOrderCardProps) {
 
         {order.items.length > 4 && (
           <div className="px-4 py-2 text-center text-xs text-muted">
-            +{order.items.length - 4} món ăn khác
+            +{order.items.length - 4} món khác
           </div>
         )}
       </div>

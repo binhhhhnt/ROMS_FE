@@ -16,7 +16,7 @@ export function CartItemList({ items }: CartItemListProps) {
       {/* List Header */}
       <div className="flex items-center justify-between pb-2 border-b border-border">
         <h3 className="font-semibold text-lg text-text">
-          Món ăn đã chọn ({getTotalItemCount()})
+          Món đã chọn ({getTotalItemCount()})
         </h3>
         <Button
           type="button"
