@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { useQuery } from '@tanstack/react-query'
 import { scrollPageToTop } from '@/shared/utils/pagination'
 import { toast } from 'sonner'
@@ -123,6 +124,7 @@ export function BillsPage() {
         method: p.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản',
         amount: p.amount,
       })),
+      paperSize: resolveLocalPrintConfig('BILL').paperSize,
     })
   }
 
@@ -156,7 +158,7 @@ export function BillsPage() {
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Tìm theo mã HĐ (VD: BILL-...) hoặc mã bàn..."
+              placeholder="Tìm theo mã HĐ (VD: B-...) hoặc mã bàn..."
               className="pl-9 h-9 text-xs"
             />
           </div>

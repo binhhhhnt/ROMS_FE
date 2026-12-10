@@ -1,6 +1,9 @@
-import { UtensilsCrossed, Clock } from 'lucide-react'
+import { useState } from 'react'
+import { UtensilsCrossed, Clock, PauseCircle } from 'lucide-react'
 import type { OrderItemStatus } from '@/features/ordering/types/ordering.types'
+import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import { PartialReadyModal } from '@/features/kitchen/components/PartialReadyModal'
 import type { ConsolidatedDish, ConsolidatedTableItem } from './KitchenSummaryDishCard'
 
 interface KitchenSummaryTableBreakdownProps {
@@ -10,8 +13,10 @@ interface KitchenSummaryTableBreakdownProps {
   onUpdateItemStatus: (
     orderId: number,
     itemId: number,
-    targetStatus: OrderItemStatus
+    targetStatus: OrderItemStatus,
+    quantity?: number
   ) => Promise<void>
+  onRequestPauseDish?: (dish: ConsolidatedDish) => void
 }
 
 export function KitchenSummaryTableBreakdown({
@@ -19,7 +24,9 @@ export function KitchenSummaryTableBreakdown({
   updatingItemIds,
   isDishBatchProcessing,
   onUpdateItemStatus,
+  onRequestPauseDish,
 }: KitchenSummaryTableBreakdownProps) {
+  const [partialTarget, setPartialTarget] = useState<ConsolidatedTableItem | null>(null)
 
   if (!dish) {
     return (
@@ -64,10 +71,30 @@ export function KitchenSummaryTableBreakdown({
           </h2>
         </div>
 
-        <div className="text-right shrink-0 tabular-nums">
-          <div className="text-xs text-muted">Tổng</div>
-          <div className="text-xl font-bold text-primary font-mono">
-            {dish.totalQuantity} <span className="text-xs font-medium text-muted">suất</span>
+        <div className="flex items-center gap-3 shrink-0">
+          {dish.menuItemStatus === 'TEMPORARILY_UNAVAILABLE' ? (
+            <Badge variant="pending">Đã tạm ngưng bán</Badge>
+          ) : (
+            onRequestPauseDish && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onRequestPauseDish(dish)}
+                className="h-8 px-2.5 text-xs font-medium text-status-pending border-status-pending/40 hover:bg-status-pending/10 gap-1.5"
+                title="Tạm khóa gọi thêm món này trên thực đơn"
+              >
+                <PauseCircle className="w-3.5 h-3.5" />
+                Tạm ngưng bán
+              </Button>
+            )
+          )}
+
+          <div className="text-right shrink-0 tabular-nums">
+            <div className="text-xs text-muted">Tổng</div>
+            <div className="text-xl font-bold text-primary font-mono">
+              {dish.totalQuantity} <span className="text-xs font-medium text-muted">suất</span>
+            </div>
           </div>
         </div>
       </div>
@@ -85,9 +112,21 @@ export function KitchenSummaryTableBreakdown({
             >
               {/* Left: Quantity Anchor + Table + Time + Notes */}
               <div className="min-w-0 flex-1 flex items-start gap-3">
-                <span className="font-mono font-bold text-base text-text shrink-0 w-9 pt-0.5 tabular-nums">
-                  {item.quantity}x
-                </span>
+                {item.status === 'COOKING' && item.quantity > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setPartialTarget(item)}
+                    disabled={isDishBatchProcessing || updatingItemIds.has(item.itemId)}
+                    title="Chạm để chọn số lượng xong trước"
+                    className="font-mono font-bold text-base text-primary shrink-0 min-w-[2.25rem] px-1.5 py-0.5 rounded-md border border-primary/30 bg-surface/60 hover:border-status-ready hover:text-status-ready transition-colors tabular-nums cursor-pointer disabled:opacity-40"
+                  >
+                    {item.quantity}x
+                  </button>
+                ) : (
+                  <span className="font-mono font-bold text-base text-text shrink-0 w-9 pt-0.5 tabular-nums">
+                    {item.quantity}x
+                  </span>
+                )}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -147,6 +186,25 @@ export function KitchenSummaryTableBreakdown({
           )
         })}
       </div>
+
+      <PartialReadyModal
+        isOpen={partialTarget !== null}
+        onClose={() => setPartialTarget(null)}
+        onConfirm={async (qty) => {
+          if (!partialTarget) return
+          await onUpdateItemStatus(partialTarget.orderId, partialTarget.itemId, 'READY', qty)
+        }}
+        itemName={dish.menuItemName}
+        tableLabel={
+          partialTarget
+            ? partialTarget.tableCode
+              ? `Bàn ${partialTarget.tableCode}`
+              : `Bàn #${partialTarget.tableId}`
+            : undefined
+        }
+        maxQuantity={partialTarget?.quantity || 1}
+        isLoading={partialTarget ? updatingItemIds.has(partialTarget.itemId) : false}
+      />
     </div>
   )
 }

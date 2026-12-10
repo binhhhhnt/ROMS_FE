@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { printKitchenOrderTicketViaBrowser, printKitchenReadyTicketViaBrowser } from '@/features/kitchen/utils/kitchenTicketPrinter'
 import type { KitchenOrderResponse } from '@/features/kitchen/types/kitchen.types'
 import type { OrderItemStatus } from '@/features/ordering/types/ordering.types'
@@ -60,7 +61,8 @@ export function KitchenCookingPage() {
   const handleUpdateItemStatus = async (
     orderId: number,
     itemId: number,
-    targetStatus: OrderItemStatus
+    targetStatus: OrderItemStatus,
+    quantity?: number
   ) => {
     try {
       const order = orders.find((o) => o.id === orderId)
@@ -70,7 +72,7 @@ export function KitchenCookingPage() {
         return
       }
 
-      await kitchenApi.updateOrderItemStatus(orderId, itemId, targetStatus)
+      await kitchenApi.updateOrderItemStatus(orderId, itemId, targetStatus, quantity)
       if (targetStatus === 'READY' && settings?.printReadyTicket !== false && order && currentItem) {
         const agentOnline = await settingsApi.isPrintAgentOnline()
         if (!agentOnline) {
@@ -81,11 +83,11 @@ export function KitchenCookingPage() {
             items: [
               {
                 itemName: currentItem.menuItemName,
-                quantity: currentItem.quantity,
+                quantity: quantity ?? currentItem.quantity,
                 note: currentItem.note,
               },
             ],
-            paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+            paperSize: resolveLocalPrintConfig('KITCHEN_READY').paperSize,
           })
         }
       }
@@ -128,7 +130,7 @@ export function KitchenCookingPage() {
               quantity: i.quantity,
               note: i.note,
             })),
-            paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+            paperSize: resolveLocalPrintConfig('KITCHEN_READY').paperSize,
           })
         }
       }
@@ -158,7 +160,7 @@ export function KitchenCookingPage() {
         quantity: i.quantity,
         note: i.note,
       })),
-      paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+      paperSize: resolveLocalPrintConfig('KITCHEN_ORDER').paperSize,
     })
   }
 

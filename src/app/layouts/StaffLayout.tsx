@@ -31,12 +31,14 @@ import {
   X,
   QrCode,
   ChefHat,
+  Flame,
   Printer,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
 import { StaffCallPanel } from '@/features/tables/components/StaffCallPanel'
-import { ReadyDishesPanel } from '@/features/tables/components/ReadyDishesPanel'
+import { KitchenNotificationsPanel } from '@/features/tables/components/KitchenNotificationsPanel'
+import { useKitchenAlertsStore } from '@/features/tables/store/kitchenAlertsStore'
 import { QrOrderNotificationPanel } from '@/features/qr/components/QrOrderNotificationPanel'
 
 interface SidebarNavItem {
@@ -106,6 +108,7 @@ export function StaffLayout() {
     } catch {
       // ignore
     } finally {
+      useKitchenAlertsStore.getState().clearAll()
       clearAuth()
       navigate('/login')
     }
@@ -155,7 +158,6 @@ export function StaffLayout() {
       title: 'Thực đơn & Khuyến mãi',
       items: [
         { to: '/owner/categories', label: 'Danh mục món', icon: FolderOpen, visible: isOwner },
-        { to: '/owner/kitchen-stations', label: 'Trạm bếp (KDS)', icon: Monitor, visible: isOwner },
         { to: '/owner/menu-items', label: 'Danh sách món', icon: UtensilsCrossed, visible: isOwner },
         { to: '/owner/recipes', label: 'Công thức món (BOM)', icon: BookOpen, visible: isOwner },
         { to: '/owner/promotions', label: 'Khuyến mãi', icon: Tag, visible: isOwner },
@@ -166,6 +168,7 @@ export function StaffLayout() {
       title: 'Kho & Nhập hàng',
       items: [
         { to: '/inventory/ingredients', label: 'Nguyên vật liệu & Tồn kho', icon: Boxes, visible: isInventoryOrOwner },
+        { to: '/inventory/production-batches', label: 'Mẻ chế biến', icon: Flame, visible: isInventoryOrOwner },
         { to: '/inventory/purchases', label: 'Phiếu nhập hàng', icon: ShoppingBag, visible: isInventoryOrOwner },
         { to: '/inventory/checks', label: 'Kiểm kê kho', icon: ClipboardCheck, visible: isInventoryOrOwner },
         { to: '/inventory/movements', label: 'Biến động kho', icon: History, visible: isInventoryOrOwner },
@@ -176,6 +179,7 @@ export function StaffLayout() {
       title: 'Hệ thống',
       items: [
         { to: '/kitchen/cooking', label: 'Bếp', icon: ChefHat, visible: isOwner },
+        { to: '/owner/kitchen-stations', label: 'Trạm bếp (KDS)', icon: Monitor, visible: isOwner },
         { to: '/owner/users', label: 'Quản lý tài khoản', icon: Users, visible: isOwner },
         { to: '/owner/tables', label: 'Quản lý bàn & khu vực', icon: LayoutGrid, visible: isOwner },
         { to: '/owner/qr-tables', label: 'Quản lý QR bàn', icon: QrCode, visible: isOwner },
@@ -292,7 +296,7 @@ export function StaffLayout() {
                 onToggle={toggleQrPanel}
                 onClose={closeAllPanels}
               />
-              <ReadyDishesPanel
+              <KitchenNotificationsPanel
                 isOpen={activePanel === 'ready'}
                 onToggle={toggleReadyPanel}
                 onClose={closeAllPanels}

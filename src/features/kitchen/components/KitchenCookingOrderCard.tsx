@@ -5,13 +5,15 @@ import type { OrderItemStatus } from '@/features/ordering/types/ordering.types'
 import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
 import { Button } from '@/shared/components/ui/button'
+import { PartialReadyModal } from '@/features/kitchen/components/PartialReadyModal'
 
 interface KitchenCookingOrderCardProps {
   order: KitchenOrderResponse
   onUpdateItemStatus: (
     orderId: number,
     itemId: number,
-    targetStatus: OrderItemStatus
+    targetStatus: OrderItemStatus,
+    quantity?: number
   ) => Promise<void>
   onReadyAll?: (orderId: number) => Promise<void>
   onCookAll?: (orderId: number) => Promise<void>
@@ -27,17 +29,23 @@ export function KitchenCookingOrderCard({
 }: KitchenCookingOrderCardProps) {
   const [updatingItemIds, setUpdatingItemIds] = useState<Set<number>>(new Set())
   const [isFinishingAll, setIsFinishingAll] = useState(false)
+  const [partialTarget, setPartialTarget] = useState<{
+    itemId: number
+    itemName: string
+    quantity: number
+  } | null>(null)
   const overdueMinutes = useKdsSettingsStore((s) => s.overdueMinutes)
   const { data: activeStations = [] } = useActiveKitchenStations()
   const showStationBadge = activeStations.length >= 2
 
   const handleUpdateItem = async (
     itemId: number,
-    targetStatus: OrderItemStatus
+    targetStatus: OrderItemStatus,
+    quantity?: number
   ) => {
     setUpdatingItemIds((prev) => new Set(prev).add(itemId))
     try {
-      await onUpdateItemStatus(order.id, itemId, targetStatus)
+      await onUpdateItemStatus(order.id, itemId, targetStatus, quantity)
     } finally {
       setUpdatingItemIds((prev) => {
         const next = new Set(prev)
@@ -180,9 +188,27 @@ export function KitchenCookingOrderCard({
               className="px-4 py-3 flex items-center justify-between gap-3"
             >
               <div className="min-w-0 flex-1 flex items-start gap-3">
-                <span className="font-mono font-bold text-base text-text shrink-0 w-9 pt-0.5 tabular-nums">
-                  {item.quantity}x
-                </span>
+                {item.status === 'COOKING' && item.quantity > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPartialTarget({
+                        itemId: item.id,
+                        itemName: item.menuItemName,
+                        quantity: item.quantity,
+                      })
+                    }
+                    disabled={isFinishingAll || updatingItemIds.has(item.id)}
+                    title="Chạm để chọn số lượng xong trước"
+                    className="font-mono font-bold text-base text-primary shrink-0 min-w-[2.25rem] px-1.5 py-0.5 rounded-md border border-primary/30 bg-surface/60 hover:border-status-ready hover:text-status-ready transition-colors tabular-nums cursor-pointer disabled:opacity-40"
+                  >
+                    {item.quantity}x
+                  </button>
+                ) : (
+                  <span className="font-mono font-bold text-base text-text shrink-0 w-9 pt-0.5 tabular-nums">
+                    {item.quantity}x
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-semibold text-sm text-text leading-snug">
@@ -264,6 +290,19 @@ export function KitchenCookingOrderCard({
           </div>
         )}
       </div>
+
+      <PartialReadyModal
+        isOpen={partialTarget !== null}
+        onClose={() => setPartialTarget(null)}
+        onConfirm={async (qty) => {
+          if (!partialTarget) return
+          await handleUpdateItem(partialTarget.itemId, 'READY', qty)
+        }}
+        itemName={partialTarget?.itemName || ''}
+        tableLabel={order.tableCode ? `Bàn ${order.tableCode}` : `Bàn #${order.tableId}`}
+        maxQuantity={partialTarget?.quantity || 1}
+        isLoading={partialTarget ? updatingItemIds.has(partialTarget.itemId) : false}
+      />
     </div>
   )
 }

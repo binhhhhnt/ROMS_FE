@@ -24,10 +24,6 @@ export const settingsApi = {
       printKitchenOrderTicket: Boolean(
         raw?.printKitchenOrderTicket ?? raw?.print_kitchen_order_ticket ?? false
       ),
-      billPrinterName: raw?.billPrinterName ?? raw?.bill_printer_name ?? null,
-      billPaperSize: raw?.billPaperSize ?? raw?.bill_paper_size ?? 'K80',
-      readyTicketPrinterName: raw?.readyTicketPrinterName ?? raw?.ready_ticket_printer_name ?? null,
-      readyTicketPaperSize: raw?.readyTicketPaperSize ?? raw?.ready_ticket_paper_size ?? 'K80',
       qrOrderingEnabled: raw?.qrOrderingEnabled ?? raw?.qr_ordering_enabled ?? true,
       qr_ordering_enabled: raw?.qrOrderingEnabled ?? raw?.qr_ordering_enabled ?? true,
       createdAt: raw?.createdAt ?? raw?.created_at ?? '',
@@ -49,10 +45,6 @@ export const settingsApi = {
         data.printKitchenOrderTicket ?? data.print_kitchen_order_ticket,
       printKitchenOrderTicket:
         data.printKitchenOrderTicket ?? data.print_kitchen_order_ticket,
-      bill_printer_name: data.billPrinterName ?? data.bill_printer_name,
-      bill_paper_size: data.billPaperSize ?? data.bill_paper_size,
-      ready_ticket_printer_name: data.readyTicketPrinterName ?? data.ready_ticket_printer_name,
-      ready_ticket_paper_size: data.readyTicketPaperSize ?? data.ready_ticket_paper_size,
       qr_ordering_enabled: data.qrOrderingEnabled ?? data.qr_ordering_enabled,
       qrOrderingEnabled: data.qrOrderingEnabled ?? data.qr_ordering_enabled,
     }
@@ -74,10 +66,6 @@ export const settingsApi = {
           payload.print_kitchen_order_ticket ??
           false
       ),
-      billPrinterName: raw?.billPrinterName ?? raw?.bill_printer_name ?? payload.bill_printer_name,
-      billPaperSize: raw?.billPaperSize ?? raw?.bill_paper_size ?? payload.bill_paper_size,
-      readyTicketPrinterName: raw?.readyTicketPrinterName ?? raw?.ready_ticket_printer_name ?? payload.ready_ticket_printer_name,
-      readyTicketPaperSize: raw?.readyTicketPaperSize ?? raw?.ready_ticket_paper_size ?? payload.ready_ticket_paper_size,
       qrOrderingEnabled: raw?.qrOrderingEnabled ?? raw?.qr_ordering_enabled ?? payload.qr_ordering_enabled ?? true,
       qr_ordering_enabled: raw?.qrOrderingEnabled ?? raw?.qr_ordering_enabled ?? payload.qr_ordering_enabled ?? true,
       createdAt: raw?.createdAt ?? raw?.created_at ?? '',

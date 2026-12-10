@@ -18,19 +18,17 @@ export function OperationsCapacityCard({ overview, isLoading = false }: Operatio
       <Card className="shadow-xs border border-border">
         <CardHeader className="flex flex-row items-center justify-between pb-3 border-b border-border/50">
           <div className="flex items-center gap-2">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-              lowStock > 0 ? 'bg-status-cancelled/15 text-status-cancelled' : 'bg-status-ready/15 text-status-ready'
-            }`}>
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${lowStock > 0 ? 'bg-status-cancelled/15 text-status-cancelled' : 'bg-status-ready/15 text-status-ready'
+              }`}>
               <Warehouse className="w-4 h-4" />
             </div>
             <div>
-              <CardTitle className="text-sm font-bold text-text">Sức khỏe Kho & Nguyên vật liệu</CardTitle>
+              <CardTitle className="text-sm font-bold text-text">Kho & Nguyên vật liệu</CardTitle>
               <p className="text-[11px] text-muted">Cảnh báo tồn kho dưới ngưỡng an toàn</p>
             </div>
           </div>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-            lowStock > 0 ? 'bg-status-cancelled/20 text-status-cancelled' : 'bg-status-ready/20 text-status-ready'
-          }`}>
+          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${lowStock > 0 ? 'bg-status-cancelled/20 text-status-cancelled' : 'bg-status-ready/20 text-status-ready'
+            }`}>
             {lowStock > 0 ? `${lowStock} mặt hàng cần nhập` : 'An toàn'}
           </span>
         </CardHeader>

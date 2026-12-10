@@ -68,3 +68,19 @@ export interface MenuItemStatusResponse {
   status: MenuItemAvailabilityStatus
   updatedAt: string
 }
+
+export interface KitchenCancelRequestItem {
+  orderItemId: number
+  orderId: number
+  tableId: number | null
+  tableCode: string | null
+  menuItemId: number | null
+  menuItemName: string
+  stationId?: number | null
+  stationName?: string | null
+  currentQuantity: number
+  cancelRequestQuantity: number
+  reason: string | null
+  requestedByName: string | null
+  requestedAt: string | null
+}

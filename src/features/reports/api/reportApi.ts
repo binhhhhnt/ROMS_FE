@@ -4,6 +4,8 @@ import type {
   DailyRevenueExpenseResponse,
   DashboardOverviewResponse,
   BestSellingDishResponse,
+  CancelReturnAuditPageResponse,
+  CancelReturnEventType,
 } from '@/features/dashboard/types/dashboard.types'
 
 export const reportApi = {
@@ -55,5 +57,27 @@ export const reportApi = {
       { responseType: 'blob' }
     )
     return res.data
+  },
+
+  async getCancelReturnAudit(options: {
+    startDate?: string
+    endDate?: string
+    type?: CancelReturnEventType
+    keyword?: string
+    page?: number
+    size?: number
+  }): Promise<CancelReturnAuditPageResponse> {
+    const params = new URLSearchParams()
+    if (options.startDate) params.append('startDate', options.startDate)
+    if (options.endDate) params.append('endDate', options.endDate)
+    if (options.type) params.append('type', options.type)
+    if (options.keyword?.trim()) params.append('keyword', options.keyword.trim())
+    params.append('page', String(options.page ?? 0))
+    params.append('size', String(options.size ?? 50))
+
+    const res = await apiClient.get<ApiResponse<CancelReturnAuditPageResponse>>(
+      `/api/dashboard/cancel-return-audit?${params.toString()}`
+    )
+    return res.data.data
   },
 }

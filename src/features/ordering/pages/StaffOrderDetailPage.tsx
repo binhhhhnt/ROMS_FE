@@ -62,7 +62,7 @@ export function StaffOrderDetailPage() {
 
   const [cancelTarget, setCancelTarget] = useState<
     | { type: 'ORDER' }
-    | { type: 'ITEM'; itemId: number; itemName: string; maxQuantity: number }
+    | { type: 'ITEM'; itemId: number; itemName: string; maxQuantity: number; itemStatus: OrderItemStatus }
     | null
   >(null)
   const [isCancelling, setIsCancelling] = useState(false)
@@ -74,6 +74,9 @@ export function StaffOrderDetailPage() {
       if (cancelTarget.type === 'ORDER') {
         await orderApi.cancelOrder(order.id, reason)
         toast.success('Đã hủy đơn hàng thành công, nguyên vật liệu đã được hoàn lại vào kho!')
+      } else if (cancelTarget.itemStatus === 'COOKING') {
+        await orderApi.requestCancelCookingItem(order.id, cancelTarget.itemId, reason, quantity)
+        toast.success(`Đã gửi yêu cầu hủy "${cancelTarget.itemName}" xuống Bếp chờ duyệt!`)
       } else {
         await orderApi.cancelOrderItem(order.id, cancelTarget.itemId, reason, quantity)
         toast.success(
@@ -454,6 +457,7 @@ export function StaffOrderDetailPage() {
                                 itemId: item.id,
                                 itemName: item.menuItemName,
                                 maxQuantity: item.quantity,
+                                itemStatus: item.status,
                               })
                             }
                             className="text-xs h-9 px-2.5"
@@ -461,6 +465,30 @@ export function StaffOrderDetailPage() {
                             Hủy món
                           </Button>
                         )}
+                        {item.status === 'COOKING' &&
+                          (item.cancelRequestStatus === 'PENDING' ? (
+                            <Badge variant="pending">
+                              Chờ bếp duyệt hủy ({item.cancelRequestQuantity ?? item.quantity}x)
+                            </Badge>
+                          ) : (
+                            <Button
+                              type="button"
+                              variant="destructiveOutline"
+                              size="sm"
+                              onClick={() =>
+                                setCancelTarget({
+                                  type: 'ITEM',
+                                  itemId: item.id,
+                                  itemName: item.menuItemName,
+                                  maxQuantity: item.quantity,
+                                  itemStatus: item.status,
+                                })
+                              }
+                              className="text-xs h-9 px-2.5"
+                            >
+                              Yêu cầu hủy
+                            </Button>
+                          ))}
                       </>
                     )}
                   </div>
@@ -486,9 +514,16 @@ export function StaffOrderDetailPage() {
         isOpen={cancelTarget !== null}
         onClose={() => setCancelTarget(null)}
         onConfirm={handleCancelConfirm}
-        title={cancelTarget?.type === 'ORDER' ? 'Xác nhận hủy toàn bộ đơn hàng' : 'Xác nhận hủy món'}
+        title={
+          cancelTarget?.type === 'ORDER'
+            ? 'Xác nhận hủy toàn bộ đơn hàng'
+            : cancelTarget?.itemStatus === 'COOKING'
+              ? 'Gửi yêu cầu hủy món xuống Bếp'
+              : 'Xác nhận hủy món'
+        }
         itemName={cancelTarget?.type === 'ITEM' ? cancelTarget.itemName : undefined}
         maxQuantity={cancelTarget?.type === 'ITEM' ? cancelTarget.maxQuantity : undefined}
+        isCookingItem={cancelTarget?.type === 'ITEM' && cancelTarget.itemStatus === 'COOKING'}
         isLoading={isCancelling}
       />
     </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Printer, Receipt, ChefHat, CheckCircle2, Settings } from 'lucide-react'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import {
   buildReceiptHtml,
   printReceiptViaBrowser,
@@ -33,14 +34,6 @@ export function PrintTemplatesPage() {
     queryFn: () => settingsApi.getSettings(),
   })
 
-  const activePaperSize: 'K80' | 'K58' | 'A5' = useMemo(() => {
-    if (paperOverride !== 'DEFAULT') return paperOverride
-    if (activeTab === 'bill' || activeTab === 'proforma') {
-      return (settings?.billPaperSize as 'K80' | 'K58' | 'A5') || 'K80'
-    }
-    return (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80'
-  }, [activeTab, paperOverride, settings])
-
   const backendTemplateType: 'BILL' | 'PROFORMA' | 'KITCHEN_READY' | 'KITCHEN_ORDER' =
     activeTab === 'bill'
       ? 'BILL'
@@ -49,6 +42,13 @@ export function PrintTemplatesPage() {
         : activeTab === 'ready'
           ? 'KITCHEN_READY'
           : 'KITCHEN_ORDER'
+
+  const configuredPaperLabel = resolveLocalPrintConfig(backendTemplateType).paperSize
+
+  const activePaperSize: 'K80' | 'K58' | 'A5' = useMemo(() => {
+    if (paperOverride !== 'DEFAULT') return paperOverride
+    return configuredPaperLabel
+  }, [paperOverride, configuredPaperLabel])
 
   const { data: backendPreview, isLoading: isLoadingPreview } = useQuery({
     queryKey: ['print-template-preview', backendTemplateType, activePaperSize],
@@ -67,7 +67,7 @@ export function PrintTemplatesPage() {
       tableCode: 'Bàn T01',
       openedAt: SAMPLE_OPENED,
       closedAt: SAMPLE_NOW,
-      billCode: 'BILL-20261128-0001',
+      billCode: 'B-20261128-0001',
       items: [
         {
           index: 1,
@@ -144,11 +144,6 @@ export function PrintTemplatesPage() {
       : activePaperSize === 'K58'
         ? 'w-full max-w-[270px]'
         : 'w-full max-w-[350px]'
-
-  const configuredPaperLabel =
-    activeTab === 'bill' || activeTab === 'proforma'
-      ? settings?.billPaperSize || 'K80'
-      : settings?.readyTicketPaperSize || 'K80'
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 text-left">

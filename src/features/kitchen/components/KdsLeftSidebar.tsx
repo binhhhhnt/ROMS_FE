@@ -15,6 +15,7 @@ export interface KdsNavItem {
   path: string
   label: string
   icon: LucideIcon
+  badgeCount?: number
 }
 
 const KDS_BELL_MODE_OPTIONS: {
@@ -43,6 +44,7 @@ interface KdsLeftSidebarProps {
   isOpen: boolean
   currentPath: string
   navItems: KdsNavItem[]
+  extraNavItems?: KdsNavItem[]
   showStationSection: boolean
   currentStationLabel: string
   onClose: () => void
@@ -53,6 +55,7 @@ export function KdsLeftSidebar({
   isOpen,
   currentPath,
   navItems,
+  extraNavItems = [],
   showStationSection,
   currentStationLabel,
   onClose,
@@ -109,11 +112,45 @@ export function KdsLeftSidebar({
                 )}
               >
                 <Icon className="w-4 h-4 text-accent shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.badgeCount !== undefined && item.badgeCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white tabular-nums">
+                    {item.badgeCount > 99 ? '99+' : item.badgeCount}
+                  </span>
+                )}
               </Link>
             )
           })}
         </div>
+
+        {/* Quản lý thực đơn & công thức (hiển thị trên mọi kích thước màn hình) */}
+        {extraNavItems.length > 0 && (
+          <div className="flex flex-col gap-1 pb-3 border-b border-border">
+            <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted/80 select-none">
+              Thực đơn &amp; Định lượng
+            </div>
+            {extraNavItems.map((item) => {
+              const Icon = item.icon
+              const isActive = currentPath === item.path
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  onClick={onClose}
+                  className={cn(
+                    'flex items-center gap-2.5 px-3 py-2.5 rounded-md text-sm transition-colors',
+                    isActive
+                      ? 'bg-surface text-primary font-semibold shadow-[inset_3px_0_0_var(--color-accent)]'
+                      : 'text-text hover:bg-surface/50'
+                  )}
+                >
+                  <Icon className="w-4 h-4 text-accent shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              )
+            })}
+          </div>
+        )}
 
         {/* Section 1: Đổi trạm bếp (chỉ hiện khi có >= 2 trạm active) */}
         {showStationSection && (

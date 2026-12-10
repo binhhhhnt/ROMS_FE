@@ -6,6 +6,7 @@ import { Layers, CheckCircle2 } from 'lucide-react'
 
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { printKitchenReadyTicketViaBrowser } from '@/features/kitchen/utils/kitchenTicketPrinter'
 import type { OrderItemStatus } from '@/features/ordering/types/ordering.types'
 import { subscribeToTopic } from '@/shared/lib/stomp'
@@ -17,6 +18,10 @@ import {
   type ConsolidatedTableItem,
 } from '@/features/kitchen/components/KitchenSummaryDishCard'
 import { KitchenSummaryTableBreakdown } from '@/features/kitchen/components/KitchenSummaryTableBreakdown'
+import {
+  MenuStatusConfirmModal,
+  type InFlightMenuSummary,
+} from '@/features/kitchen/components/MenuStatusConfirmModal'
 import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 
 export function KitchenSummaryPage() {
@@ -25,6 +30,8 @@ export function KitchenSummaryPage() {
   const [selectedMenuItemId, setSelectedMenuItemId] = useState<number | null>(null)
   const [updatingItemIds, setUpdatingItemIds] = useState<Set<number>>(new Set())
   const [processingMenuItemIds, setProcessingMenuItemIds] = useState<Set<number>>(new Set())
+  const [pauseTargetDish, setPauseTargetDish] = useState<ConsolidatedDish | null>(null)
+  const [isPausingDish, setIsPausingDish] = useState(false)
   const [currentTime, setCurrentTime] = useState<string>(
     new Date().toLocaleTimeString('vi-VN')
   )
@@ -55,9 +62,13 @@ export function KitchenSummaryPage() {
     const unsubKitchen = subscribeToTopic('/topic/kitchen/orders', () => {
       queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
     })
+    const unsubMenu = subscribeToTopic('/topic/menu', () => {
+      queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
+    })
 
     return () => {
       unsubKitchen()
+      unsubMenu()
     }
   }, [queryClient])
 
@@ -84,6 +95,7 @@ export function KitchenSummaryPage() {
             map.set(item.menuItemId, {
               menuItemId: item.menuItemId,
               menuItemName: item.menuItemName,
+              menuItemStatus: item.menuItemStatus,
               totalQuantity: item.quantity,
               pendingQuantity: item.status === 'PENDING' ? item.quantity : 0,
               cookingQuantity: item.status === 'COOKING' ? item.quantity : 0,
@@ -149,7 +161,8 @@ export function KitchenSummaryPage() {
   const handleUpdateItemStatus = async (
     orderId: number,
     itemId: number,
-    targetStatus: OrderItemStatus
+    targetStatus: OrderItemStatus,
+    quantity?: number
   ) => {
     setUpdatingItemIds((prev) => new Set(prev).add(itemId))
     try {
@@ -160,7 +173,7 @@ export function KitchenSummaryPage() {
         return
       }
 
-      await kitchenApi.updateOrderItemStatus(orderId, itemId, targetStatus)
+      await kitchenApi.updateOrderItemStatus(orderId, itemId, targetStatus, quantity)
       if (targetStatus === 'READY' && settings?.printReadyTicket !== false && order && currentItem) {
         const agentOnline = await settingsApi.isPrintAgentOnline()
         if (!agentOnline) {
@@ -171,11 +184,11 @@ export function KitchenSummaryPage() {
             items: [
               {
                 itemName: currentItem.menuItemName,
-                quantity: currentItem.quantity,
+                quantity: quantity ?? currentItem.quantity,
                 note: currentItem.note,
               },
             ],
-            paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+            paperSize: resolveLocalPrintConfig('KITCHEN_READY').paperSize,
           })
         }
       }
@@ -248,7 +261,7 @@ export function KitchenSummaryPage() {
                 quantity: gi.quantity,
                 note: gi.note,
               })),
-              paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+              paperSize: resolveLocalPrintConfig('KITCHEN_READY').paperSize,
             })
           }
         }
@@ -263,6 +276,38 @@ export function KitchenSummaryPage() {
         next.delete(dish.menuItemId)
         return next
       })
+    }
+  }
+
+  const pauseInFlightSummary = useMemo<InFlightMenuSummary | null>(() => {
+    if (!pauseTargetDish) return null
+    const qtyByTable = new Map<string, number>()
+    pauseTargetDish.tableItems.forEach((ti) => {
+      const label = ti.tableCode ? `Bàn ${ti.tableCode}` : `Bàn #${ti.tableId}`
+      qtyByTable.set(label, (qtyByTable.get(label) ?? 0) + ti.quantity)
+    })
+    return {
+      totalPortions: pauseTargetDish.totalQuantity,
+      tables: Array.from(qtyByTable.entries()).map(([tableLabel, quantity]) => ({
+        tableLabel,
+        quantity,
+      })),
+    }
+  }, [pauseTargetDish])
+
+  const handleConfirmPauseDish = async () => {
+    if (!pauseTargetDish) return
+    setIsPausingDish(true)
+    try {
+      await kitchenApi.updateMenuStatus(pauseTargetDish.menuItemId, 'TEMPORARILY_UNAVAILABLE')
+      toast.success(`Đã tạm ngưng món "${pauseTargetDish.menuItemName}"!`)
+      setPauseTargetDish(null)
+      await queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
+      await queryClient.invalidateQueries({ queryKey: ['kitchen', 'menu-items'] })
+    } catch (err) {
+      toast.error(getApiErrorMessage(err))
+    } finally {
+      setIsPausingDish(false)
     }
   }
 
@@ -362,10 +407,31 @@ export function KitchenSummaryPage() {
                 selectedDish ? processingMenuItemIds.has(selectedDish.menuItemId) : false
               }
               onUpdateItemStatus={handleUpdateItemStatus}
+              onRequestPauseDish={(d) => setPauseTargetDish(d)}
             />
           </div>
         </div>
       )}
+
+      <MenuStatusConfirmModal
+        isOpen={pauseTargetDish !== null}
+        onClose={() => setPauseTargetDish(null)}
+        onConfirm={handleConfirmPauseDish}
+        item={
+          pauseTargetDish
+            ? {
+                id: pauseTargetDish.menuItemId,
+                name: pauseTargetDish.menuItemName,
+                price: 0,
+                status: pauseTargetDish.menuItemStatus || 'AVAILABLE',
+                images: [],
+              }
+            : null
+        }
+        targetStatus="TEMPORARILY_UNAVAILABLE"
+        inFlightSummary={pauseInFlightSummary}
+        isLoading={isPausingDish}
+      />
     </div>
   )
 }

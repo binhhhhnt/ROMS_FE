@@ -25,6 +25,7 @@ export interface OrderItemResponse {
   id: number
   menuItemId: number
   menuItemName: string
+  menuItemStatus?: 'AVAILABLE' | 'TEMPORARILY_UNAVAILABLE' | 'DISCONTINUED' | null
   stationId?: number | null
   stationName?: string | null
   quantity: number
@@ -43,6 +44,9 @@ export interface OrderItemResponse {
   returned_by_id?: number | null
   returnedByName?: string | null
   returned_by_name?: string | null
+  returnReason?: string | null
+  cancelRequestStatus?: 'PENDING' | null
+  cancelRequestQuantity?: number | null
   createdAt: string
 }
 
@@ -54,6 +58,10 @@ export interface DirectSaleItemDto {
   orderedQuantity: number
   returnedQuantity: number
   usedQuantity: number
+  alreadyBilledQuantity?: number
+  isDirectSale?: boolean
+  returnReason?: string | null
+  returnedByName?: string | null
   unitPrice: number
   subtotal: number
   status: OrderItemStatus
@@ -64,6 +72,7 @@ export interface ReturnOrderItemsRequest {
   items: {
     orderItemId: number
     returnQuantity: number
+    reason?: string
   }[]
 }
 

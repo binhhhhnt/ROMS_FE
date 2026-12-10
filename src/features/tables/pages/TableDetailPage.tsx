@@ -104,16 +104,10 @@ export function TableDetailPage() {
   useEffect(() => {
     if (!activeSessionId) return
 
-    const unsubSession = subscribeToTopic<{ newStatus?: string; itemName?: string }>(
+    const unsubSession = subscribeToTopic(
       `/topic/session/${activeSessionId}/orders`,
-      (payload) => {
+      () => {
         refetchOrders()
-        if (payload?.newStatus === 'READY') {
-          toast.success(
-            `Bàn ${table?.tableCode}: Món "${payload.itemName || 'Món'}" đã xử lý xong, hãy trả món!`,
-            { duration: 8000 }
-          )
-        }
       }
     )
 
@@ -125,7 +119,7 @@ export function TableDetailPage() {
       unsubSession()
       unsubKitchen()
     }
-  }, [activeSessionId, refetchOrders, table?.tableCode])
+  }, [activeSessionId, refetchOrders])
 
   // Extract all READY items waiting to be served
   const allReadyItems = useMemo(() => {
@@ -205,6 +199,14 @@ export function TableDetailPage() {
         toast.success(
           `Đã hủy đơn hàng #${cancelTarget.orderId} thành công, nguyên vật liệu đã được hoàn lại vào kho!`
         )
+      } else if (cancelTarget.itemStatus === 'COOKING') {
+        await orderApi.requestCancelCookingItem(
+          cancelTarget.orderId,
+          cancelTarget.itemId,
+          reason,
+          quantity
+        )
+        toast.success(`Đã gửi yêu cầu hủy "${cancelTarget.itemName}" xuống Bếp chờ duyệt!`)
       } else {
         await orderApi.cancelOrderItem(
           cancelTarget.orderId,
@@ -271,17 +273,20 @@ export function TableDetailPage() {
     )
   }, [sessionOrders])
 
-  // Extract all returned direct-sale items across session orders
+  // Extract all returned items (both direct-sale and cooked) across session orders
   const aggregatedReturnedItems = useMemo(() => {
     const map = new Map<
       number,
       {
         menuItemId: number
         menuItemName: string
+        isDirectSale: boolean
         totalReturned: number
         unitPrice: number
         totalDeduction: number
         orders: number[]
+        reasons: string[]
+        returnedByNames: string[]
       }
     >()
 
@@ -294,10 +299,13 @@ export function TableDetailPage() {
             entry = {
               menuItemId: item.menuItemId,
               menuItemName: item.menuItemName,
+              isDirectSale: Boolean(item.isDirectSale ?? item.is_direct_sale),
               totalReturned: 0,
               unitPrice: item.unitPrice,
               totalDeduction: 0,
               orders: [],
+              reasons: [],
+              returnedByNames: [],
             }
             map.set(item.menuItemId, entry)
           }
@@ -305,6 +313,13 @@ export function TableDetailPage() {
           entry.totalDeduction += retQty * item.unitPrice
           if (!entry.orders.includes(o.id)) {
             entry.orders.push(o.id)
+          }
+          if (item.returnReason && !entry.reasons.includes(item.returnReason)) {
+            entry.reasons.push(item.returnReason)
+          }
+          const byName = item.returnedByName ?? item.returned_by_name
+          if (byName && !entry.returnedByNames.includes(byName)) {
+            entry.returnedByNames.push(byName)
           }
         }
       })
@@ -582,10 +597,10 @@ export function TableDetailPage() {
               <div className="px-4 py-3 sm:px-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <h4 className="font-semibold text-sm text-text">
-                    Hàng đã trả lại kho ({aggregatedReturnedItems.reduce((sum, item) => sum + item.totalReturned, 0)} món)
+                    Món đã kiểm trả / Giảm trừ ({aggregatedReturnedItems.reduce((sum, item) => sum + item.totalReturned, 0)} phần)
                   </h4>
                   <p className="text-xs text-muted mt-0.5">
-                    Đã hoàn kho và trừ trực tiếp vào hóa đơn bàn.
+                    Trừ trực tiếp vào hóa đơn bàn (đồ bán trực tiếp tự động hoàn kho, món chế biến không hoàn kho).
                   </p>
                 </div>
                 <div className="text-left sm:text-right shrink-0 tabular-nums">
@@ -610,7 +625,25 @@ export function TableDetailPage() {
                     {aggregatedReturnedItems.map((item) => (
                       <tr key={item.menuItemId}>
                         <td className="py-2.5 px-4 sm:px-5 font-medium text-text">
-                          {item.menuItemName}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span>{item.menuItemName}</span>
+                            {item.isDirectSale ? (
+                              <Badge variant="ready">Hoàn kho</Badge>
+                            ) : (
+                              <Badge variant="pending">Không hoàn kho</Badge>
+                            )}
+                          </div>
+                          {(item.reasons.length > 0 || item.returnedByNames.length > 0) && (
+                            <div className="text-[11px] text-muted mt-0.5 font-normal">
+                              {item.reasons.length > 0 && (
+                                <span>Lý do: {item.reasons.join('; ')}</span>
+                              )}
+                              {item.reasons.length > 0 && item.returnedByNames.length > 0 && ' • '}
+                              {item.returnedByNames.length > 0 && (
+                                <span>Bởi: {item.returnedByNames.join(', ')}</span>
+                              )}
+                            </div>
+                          )}
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-semibold text-status-cancelled">
                           -{item.totalReturned}
@@ -727,10 +760,13 @@ export function TableDetailPage() {
         title={
           cancelTarget?.type === 'ORDER'
             ? `Hủy đơn hàng #${cancelTarget.orderId}`
-            : `Hủy món: ${cancelTarget?.itemName || ''}`
+            : cancelTarget?.itemStatus === 'COOKING'
+              ? `Gửi yêu cầu hủy: ${cancelTarget.itemName}`
+              : `Hủy món: ${cancelTarget?.itemName || ''}`
         }
         itemName={cancelTarget?.type === 'ITEM' ? cancelTarget.itemName : undefined}
         maxQuantity={cancelTarget?.type === 'ITEM' ? cancelTarget.maxQuantity : undefined}
+        isCookingItem={cancelTarget?.type === 'ITEM' && cancelTarget.itemStatus === 'COOKING'}
         isLoading={isCancelling}
       />
 

@@ -25,7 +25,7 @@ const TABS: TabItem[] = [
     icon: PieChart,
   },
   {
-    name: 'Hiệu suất Vận hành',
+    name: 'Kiểm soát Hủy & Trả món',
     to: '/owner/reports/operations',
     icon: Activity,
   },

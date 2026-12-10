@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Scale, RotateCcw } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, Scale, RotateCcw, Flame, PackageCheck } from 'lucide-react'
 import type { StockMovementType } from '@/features/inventory/types/stockMovement.types'
 import { Badge } from '@/shared/components/ui/badge'
 
@@ -46,6 +46,26 @@ export function MovementTypeBadge({ type }: MovementTypeBadgeProps) {
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Hoàn trả kiểm đồ</span>
+        </Badge>
+      )
+    case 'PRODUCTION_CONSUMPTION':
+      return (
+        <Badge
+          variant="outline"
+          className="border-status-cooking text-status-cooking bg-status-cooking/10 flex items-center gap-1 font-medium"
+        >
+          <Flame className="w-3.5 h-3.5" />
+          <span>Xuất nấu mẻ</span>
+        </Badge>
+      )
+    case 'PRODUCTION_OUTPUT':
+      return (
+        <Badge
+          variant="outline"
+          className="border-status-ready text-status-ready bg-status-ready/10 flex items-center gap-1 font-medium"
+        >
+          <PackageCheck className="w-3.5 h-3.5" />
+          <span>Nhập thành phẩm</span>
         </Badge>
       )
     default:

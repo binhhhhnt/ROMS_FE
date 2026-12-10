@@ -10,6 +10,7 @@ import {
 } from '@/features/inventory/schemas/ingredientSchema'
 import { ingredientApi } from '@/features/inventory/api/ingredientApi'
 import type { IngredientResponse } from '@/features/inventory/types/ingredient.types'
+import { useAuthStore } from '@/app/store/authStore'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -28,27 +29,40 @@ export function IngredientFormModal({
   onSuccess,
 }: IngredientFormModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { user } = useAuthStore()
+  const isOwner = user?.role === 'OWNER'
   const isEdit = Boolean(initialData)
 
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<IngredientFormValues>({
     resolver: zodResolver(ingredientSchema),
     defaultValues: {
       name: '',
       unit: '',
+      ingredientType: 'RAW',
+      expectedYield: '',
       minimumStock: '',
     },
   })
+
+  const selectedType = watch('ingredientType')
 
   useEffect(() => {
     if (initialData) {
       reset({
         name: initialData.name,
         unit: initialData.unit,
+        ingredientType: initialData.ingredientType ?? 'RAW',
+        expectedYield:
+          initialData.expectedYield !== null && initialData.expectedYield !== undefined
+            ? String(initialData.expectedYield)
+            : '',
         minimumStock:
           initialData.minimumStock !== null && initialData.minimumStock !== undefined
             ? String(initialData.minimumStock)
@@ -58,6 +72,8 @@ export function IngredientFormModal({
       reset({
         name: '',
         unit: '',
+        ingredientType: 'RAW',
+        expectedYield: '',
         minimumStock: '',
       })
     }
@@ -72,21 +88,29 @@ export function IngredientFormModal({
         ? Number(values.minimumStock)
         : null
 
+    const parsedExpectedYield =
+      values.ingredientType === 'PREPARATION' && values.expectedYield && values.expectedYield.trim() !== ''
+        ? Number(values.expectedYield)
+        : null
+
     try {
       if (isEdit && initialData) {
         await ingredientApi.updateIngredient(initialData.id, {
           name: values.name.trim(),
           unit: values.unit.trim(),
           minimumStock: parsedMinStock,
+          expectedYield: parsedExpectedYield,
         })
-        toast.success(`Đã cập nhật nguyên vật liệu "${values.name.trim()}"`)
+        toast.success(`Đã cập nhật "${values.name.trim()}"`)
       } else {
         await ingredientApi.createIngredient({
           name: values.name.trim(),
           unit: values.unit.trim(),
           minimumStock: parsedMinStock,
+          ingredientType: values.ingredientType,
+          expectedYield: parsedExpectedYield,
         })
-        toast.success(`Đã thêm nguyên vật liệu mới "${values.name.trim()}"`)
+        toast.success(`Đã thêm mới "${values.name.trim()}"`)
       }
       onSuccess()
       onClose()
@@ -135,6 +159,37 @@ export function IngredientFormModal({
 
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          {/* Loại nguyên vật liệu */}
+          {!isEdit && isOwner && (
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold text-text">Phân loại</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setValue('ingredientType', 'RAW')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-colors ${
+                    selectedType === 'RAW'
+                      ? 'border-accent bg-accent/10 text-accent'
+                      : 'border-border bg-background text-muted hover:text-text'
+                  }`}
+                >
+                  Nguyên liệu thô
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setValue('ingredientType', 'PREPARATION')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-colors ${
+                    selectedType === 'PREPARATION'
+                      ? 'border-accent bg-accent/10 text-accent'
+                      : 'border-border bg-background text-muted hover:text-text'
+                  }`}
+                >
+                  Bán thành phẩm
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Tên nguyên vật liệu */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="name" className="text-xs font-semibold text-text flex items-center justify-between">
@@ -174,6 +229,31 @@ export function IngredientFormModal({
               </span>
             )}
           </div>
+
+          {/* Sản lượng dự kiến (chỉ dành cho Bán thành phẩm) */}
+          {selectedType === 'PREPARATION' && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="expectedYield" className="text-xs font-semibold text-text flex items-center justify-between">
+                <span>Sản lượng dự kiến mỗi mẻ</span>
+                <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
+              </label>
+              <Input
+                id="expectedYield"
+                type="number"
+                step="any"
+                min="0.001"
+                placeholder="Ví dụ: 30 (tính theo đơn vị tính ở trên)"
+                error={Boolean(errors.expectedYield)}
+                {...register('expectedYield')}
+              />
+              {errors.expectedYield && (
+                <span className="text-xs text-status-cancelled flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  {errors.expectedYield.message}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Mức tồn tối thiểu */}
           <div className="flex flex-col gap-1.5">

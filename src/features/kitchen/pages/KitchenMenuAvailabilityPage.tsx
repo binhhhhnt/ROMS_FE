@@ -10,8 +10,12 @@ import type {
 } from '@/features/kitchen/types/kitchen.types'
 import type { PageResponse } from '@/shared/types/api.types'
 import { getApiErrorMessage } from '@/shared/lib/axios'
+import { fetchAllPages } from '@/shared/utils/pagination'
 import { MenuAvailabilityCard } from '@/features/kitchen/components/MenuAvailabilityCard'
-import { MenuStatusConfirmModal } from '@/features/kitchen/components/MenuStatusConfirmModal'
+import {
+  MenuStatusConfirmModal,
+  type InFlightMenuSummary,
+} from '@/features/kitchen/components/MenuStatusConfirmModal'
 import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { Input } from '@/shared/components/ui/input'
 
@@ -40,9 +44,43 @@ export function KitchenMenuAvailabilityPage() {
     isLoading: isLoadingMenu,
   } = useQuery({
     queryKey: ['kitchen', 'menu-items'],
-    queryFn: () => kitchenApi.getMenuItems(undefined, 0, 100),
+    queryFn: () => fetchAllPages((page) => kitchenApi.getMenuItems(undefined, page, 100)),
   })
 
+  // Fetch active kitchen orders to warn about in-flight portions when pausing a dish
+  const { data: kitchenOrders = [] } = useQuery({
+    queryKey: ['kitchen', 'orders', 'availability-check'],
+    queryFn: () => kitchenApi.getKitchenOrders(),
+    staleTime: 10000,
+  })
+
+  const modalInFlightSummary = useMemo<InFlightMenuSummary | null>(() => {
+    if (!modalState.isOpen || !modalState.item || modalState.targetStatus !== 'TEMPORARILY_UNAVAILABLE') {
+      return null
+    }
+    const targetId = modalState.item.id
+    const qtyByTable = new Map<string, number>()
+    let totalPortions = 0
+
+    kitchenOrders.forEach((order) => {
+      order.items.forEach((oi) => {
+        if (oi.menuItemId === targetId && (oi.status === 'PENDING' || oi.status === 'COOKING')) {
+          totalPortions += oi.quantity
+          const label = order.tableCode ? `Bàn ${order.tableCode}` : `Bàn #${order.tableId}`
+          qtyByTable.set(label, (qtyByTable.get(label) ?? 0) + oi.quantity)
+        }
+      })
+    })
+
+    if (totalPortions === 0) return null
+    return {
+      totalPortions,
+      tables: Array.from(qtyByTable.entries()).map(([tableLabel, quantity]) => ({
+        tableLabel,
+        quantity,
+      })),
+    }
+  }, [modalState.isOpen, modalState.item, modalState.targetStatus, kitchenOrders])
   // Fetch Categories for Filter
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
@@ -300,6 +338,7 @@ export function KitchenMenuAvailabilityPage() {
         onConfirm={handleConfirmStatusChange}
         item={modalState.item}
         targetStatus={modalState.targetStatus}
+        inFlightSummary={modalInFlightSummary}
         isLoading={isUpdating}
       />
     </div>
