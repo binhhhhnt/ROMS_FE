@@ -4,15 +4,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/app/store/authStore'
 import { authApi } from '@/features/auth/api/authApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { printKitchenOrderTicketViaBrowser } from '@/features/kitchen/utils/kitchenTicketPrinter'
 import { useKdsSettingsStore, type KdsBellMode } from '@/features/kitchen/store/kdsSettingsStore'
 import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
-import { KdsLeftSidebar } from '@/features/kitchen/components/KdsLeftSidebar'
+import { KdsLeftSidebar, type KdsNavItem } from '@/features/kitchen/components/KdsLeftSidebar'
 import { KdsStationPickerModal } from '@/features/kitchen/components/KdsStationPickerModal'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { Button } from '@/shared/components/ui/button'
-import { ChefHat, LogOut, Flame, Layers, CheckCircle2, UtensilsCrossed, BookOpen, LayoutDashboard, Menu, BellRing, Monitor } from 'lucide-react'
+import { ChefHat, LogOut, Flame, Layers, CheckCircle2, UtensilsCrossed, BookOpen, LayoutDashboard, Menu, BellRing, Monitor, Ban } from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
 
 const BELL_COOLDOWN_MS = 1000
@@ -24,6 +25,15 @@ interface PendingBellOrder {
   totalItems: number
 }
 
+interface PendingCancelBellAlert {
+  orderItemId: number
+  orderId: number
+  tableName: string
+  menuItemName: string
+  requestedQuantity: number
+  reason: string
+}
+
 export function KitchenLayout() {
   const { user, clearAuth } = useAuthStore()
   const navigate = useNavigate()
@@ -32,6 +42,7 @@ export function KitchenLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [isStationPickerOpen, setIsStationPickerOpen] = useState(false)
   const [pendingBellOrders, setPendingBellOrders] = useState<PendingBellOrder[]>([])
+  const [pendingCancelBellAlerts, setPendingCancelBellAlerts] = useState<PendingCancelBellAlert[]>([])
   const mainRef = useRef<HTMLElement>(null)
   const {
     bellMode,
@@ -86,6 +97,16 @@ export function KitchenLayout() {
     queryKey: ['restaurant-settings'],
     queryFn: () => settingsApi.getSettings(),
   })
+  const { data: pendingCancelRequests = [] } = useQuery({
+    queryKey: ['kitchen', 'cancel-requests', 'pending', selectedStationIds],
+    queryFn: () => kitchenApi.getPendingCancelRequests(selectedStationIds),
+    staleTime: 5000,
+    refetchInterval: 20000,
+  })
+  const selectedStationIdsRef = useRef<number[]>(selectedStationIds)
+  useEffect(() => {
+    selectedStationIdsRef.current = selectedStationIds
+  }, [selectedStationIds])
   const settingsRef = useRef(settings)
   useEffect(() => {
     settingsRef.current = settings
@@ -131,6 +152,44 @@ export function KitchenLayout() {
       '/topic/kitchen/orders',
       (event) => {
         queryClient.invalidateQueries({ queryKey: ['kitchen', 'orders'] })
+
+        if (event && typeof event === 'object' && typeof event.type === 'string') {
+          if (event.type.startsWith('CANCEL_REQUEST_')) {
+            queryClient.invalidateQueries({ queryKey: ['kitchen', 'cancel-requests'] })
+          }
+          if (event.type === 'CANCEL_REQUEST_CREATED' && typeof event.orderItemId === 'number') {
+            const stationFilter = selectedStationIdsRef.current
+            const eventStationId = typeof event.stationId === 'number' ? event.stationId : null
+            if (stationFilter.length > 0 && eventStationId != null && !stationFilter.includes(eventStationId)) {
+              return
+            }
+            const orderItemId = event.orderItemId
+            const orderId = typeof event.orderId === 'number' ? event.orderId : 0
+            const tableName =
+              typeof event.tableCode === 'string' && event.tableCode.trim()
+                ? `Bàn ${event.tableCode}`
+                : typeof event.tableId === 'number'
+                  ? `Bàn #${event.tableId}`
+                  : 'Bàn'
+            const menuItemName =
+              typeof event.menuItemName === 'string' ? event.menuItemName : 'Món'
+            const requestedQuantity =
+              typeof event.requestedQuantity === 'number' ? event.requestedQuantity : 1
+            const reason = typeof event.reason === 'string' ? event.reason : ''
+
+            setPendingCancelBellAlerts((prev) =>
+              prev.some((a) => a.orderItemId === orderItemId)
+                ? prev
+                : [...prev, { orderItemId, orderId, tableName, menuItemName, requestedQuantity, reason }]
+            )
+            if (audioRef.current && (audioRef.current.paused || !audioRef.current.loop)) {
+              audioRef.current.loop = true
+              audioRef.current.currentTime = 0
+              audioRef.current.play().catch(() => {})
+            }
+            return
+          }
+        }
 
         const isNewKitchenOrder =
           Boolean(event) &&
@@ -210,8 +269,7 @@ export function KitchenLayout() {
                   quantity: i.quantity,
                   note: i.note,
                 })),
-                paperSize:
-                  (currentSettings.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+                paperSize: resolveLocalPrintConfig('KITCHEN_ORDER').paperSize,
               })
             })
             .catch(() => {
@@ -231,6 +289,14 @@ export function KitchenLayout() {
     setPendingBellOrders([])
   }
 
+  const handleAcknowledgeCancelBell = (navigateToTab: boolean) => {
+    stopBellAudio()
+    setPendingCancelBellAlerts([])
+    if (navigateToTab) {
+      navigate('/kitchen/cancel-requests')
+    }
+  }
+
   const handleLogout = async () => {
     try {
       await authApi.logout()
@@ -242,11 +308,21 @@ export function KitchenLayout() {
     }
   }
 
-  const navItems = [
+  const navItems: KdsNavItem[] = [
     { label: 'Xử lý', path: '/kitchen/cooking', icon: Flame },
     { label: 'Tổng hợp', path: '/kitchen/summary', icon: Layers },
     { label: 'Chờ trả đồ', path: '/kitchen/ready', icon: CheckCircle2 },
+    {
+      label: 'Yêu cầu hủy',
+      path: '/kitchen/cancel-requests',
+      icon: Ban,
+      badgeCount: pendingCancelRequests.length,
+    },
+  ]
+
+  const extraNavItems: KdsNavItem[] = [
     { label: 'Trạng thái món', path: '/kitchen/menu-availability', icon: UtensilsCrossed },
+    { label: 'Mẻ chế biến', path: '/kitchen/production-batches', icon: Flame },
     { label: 'Công thức (BOM)', path: '/kitchen/recipes', icon: BookOpen },
   ]
 
@@ -288,7 +364,12 @@ export function KitchenLayout() {
                   )}
                 >
                   <Icon className="w-4 h-4" />
-                  {item.label}
+                  <span>{item.label}</span>
+                  {item.badgeCount !== undefined && item.badgeCount > 0 && (
+                    <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white tabular-nums leading-none">
+                      {item.badgeCount > 99 ? '99+' : item.badgeCount}
+                    </span>
+                  )}
                 </Link>
               )
             })}
@@ -341,6 +422,7 @@ export function KitchenLayout() {
         isOpen={isSidebarOpen}
         currentPath={location.pathname}
         navItems={navItems}
+        extraNavItems={extraNavItems}
         showStationSection={showStationSelector}
         currentStationLabel={currentStationLabel}
         onClose={() => setIsSidebarOpen(false)}
@@ -404,6 +486,71 @@ export function KitchenLayout() {
             >
               OK / Đã nhận đơn
             </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Cancel Request Alert Modal (continuous bell) */}
+      {pendingCancelBellAlerts.length > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-card border-2 border-red-600 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0 animate-bounce">
+                <Ban className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-text">
+                  Có yêu cầu hủy món cần Bếp duyệt!
+                </h2>
+                <p className="text-xs text-muted">
+                  Chuông sẽ kêu liên tục cho đến khi Bếp xác nhận đã nghe hoặc mở màn hình duyệt.
+                </p>
+              </div>
+            </div>
+
+            <div className="max-h-52 overflow-y-auto divide-y divide-border rounded-lg border border-border bg-surface/40">
+              {pendingCancelBellAlerts.map((alert) => (
+                <div
+                  key={alert.orderItemId}
+                  className="px-3.5 py-2.5 space-y-0.5 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-text">
+                      {alert.tableName}{' '}
+                      <span className="font-mono text-muted">#{alert.orderId}</span>
+                    </span>
+                    <span className="font-mono font-bold text-status-cancelled">
+                      Xin hủy {alert.requestedQuantity}x
+                    </span>
+                  </div>
+                  <div className="font-semibold text-primary">
+                    {alert.menuItemName}
+                  </div>
+                  {alert.reason && (
+                    <div className="text-muted">Lý do: {alert.reason}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleAcknowledgeCancelBell(false)}
+                className="h-11 text-xs font-semibold"
+              >
+                Đã nghe / Tắt chuông
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => handleAcknowledgeCancelBell(true)}
+                className="h-11 text-xs font-bold"
+              >
+                Xem &amp; Duyệt ngay
+              </Button>
+            </div>
           </div>
         </div>
       )}

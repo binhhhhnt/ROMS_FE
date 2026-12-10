@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Button } from '@/shared/components/ui/button'
 import { billApi } from '@/features/billing/api/billApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { printReceiptViaBrowser, groupBillingItems } from '@/features/billing/utils/receiptPrinter'
 import type { BillResponse } from '@/features/billing/types/bill.types'
 
@@ -63,6 +64,7 @@ export function BillDetailModal({ isOpen, onClose, bill }: BillDetailModalProps)
         method: p.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản',
         amount: p.amount,
       })),
+      paperSize: resolveLocalPrintConfig('BILL').paperSize,
     })
   }
 

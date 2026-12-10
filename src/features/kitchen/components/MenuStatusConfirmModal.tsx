@@ -6,12 +6,18 @@ import type {
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 
+export interface InFlightMenuSummary {
+  totalPortions: number
+  tables: { tableLabel: string; quantity: number }[]
+}
+
 interface MenuStatusConfirmModalProps {
   isOpen: boolean
   onClose: () => void
   onConfirm: () => Promise<void>
   item: MenuItemReadItem | null
   targetStatus: MenuItemAvailabilityStatus
+  inFlightSummary?: InFlightMenuSummary | null
   isLoading: boolean
 }
 
@@ -21,6 +27,7 @@ export function MenuStatusConfirmModal({
   onConfirm,
   item,
   targetStatus,
+  inFlightSummary,
   isLoading,
 }: MenuStatusConfirmModalProps) {
   if (!isOpen || !item) return null
@@ -76,9 +83,25 @@ export function MenuStatusConfirmModal({
 
           <p className="text-muted text-xs leading-relaxed pt-2 border-t border-border">
             {isPausing
-              ? 'Món sẽ tạm khóa đặt trên tablet tại bàn. Các đơn đã đặt trước đó vẫn được giữ nguyên.'
+              ? 'Món sẽ tạm khóa. Các đơn đã đặt trước đó vẫn được giữ nguyên.'
               : 'Món sẽ được mở bán lại và cho phép khách đặt bình thường.'}
           </p>
+
+          {isPausing && inFlightSummary && inFlightSummary.totalPortions > 0 && (
+            <div className="mt-1 p-2.5 rounded-md bg-amber-50 border border-amber-300 text-amber-900 space-y-1">
+              <div className="font-semibold text-xs">
+                Hiện đang có {inFlightSummary.totalPortions} suất chờ/đang nấu trong bếp:
+              </div>
+              <div className="text-[11px] leading-snug">
+                {inFlightSummary.tables
+                  .map((t) => `${t.tableLabel} (${t.quantity}x)`)
+                  .join(', ')}
+              </div>
+              <div className="text-[11px] text-amber-800">
+                Nếu không đủ nguyên liệu làm nốt, vui lòng báo Phục vụ đổi/hủy món cho khách.
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Modal Actions */}

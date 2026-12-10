@@ -31,6 +31,7 @@ import { StaffOrderDetailPage } from '@/features/ordering/pages/StaffOrderDetail
 import { KitchenCookingPage } from '@/features/kitchen/pages/KitchenCookingPage'
 import { KitchenSummaryPage } from '@/features/kitchen/pages/KitchenSummaryPage'
 import { KitchenReadyPage } from '@/features/kitchen/pages/KitchenReadyPage'
+import { KitchenCancelRequestsPage } from '@/features/kitchen/pages/KitchenCancelRequestsPage'
 import { KitchenMenuAvailabilityPage } from '@/features/kitchen/pages/KitchenMenuAvailabilityPage'
 import { KitchenStationManagementPage } from '@/features/kitchen/pages/KitchenStationManagementPage'
 import { ExpensesPage } from '@/features/expenses/pages/ExpensesPage'
@@ -42,6 +43,7 @@ import { PopularItemsReportPage } from '@/features/reports/pages/PopularItemsRep
 import { ProfitReportPage } from '@/features/reports/pages/ProfitReportPage'
 import { OperationsReportPage } from '@/features/reports/pages/OperationsReportPage'
 import { IngredientsPage } from '@/features/inventory/pages/IngredientsPage'
+import { ProductionBatchesPage } from '@/features/inventory/pages/ProductionBatchesPage'
 import { StockMovementsPage } from '@/features/inventory/pages/StockMovementsPage'
 import { InventoryChecksPage } from '@/features/inventory/pages/InventoryChecksPage'
 import { RecipesPage } from '@/features/recipes/pages/RecipesPage'
@@ -128,6 +130,7 @@ export function AppRoutes() {
             {/* Inventory Staff & Owner Routes */}
             <Route element={<RoleGuard allowedRoles={['INVENTORY_STAFF', 'OWNER']} />}>
               <Route path="/inventory/ingredients" element={<IngredientsPage />} />
+              <Route path="/inventory/production-batches" element={<ProductionBatchesPage />} />
               <Route path="/inventory/movements" element={<StockMovementsPage />} />
               <Route path="/inventory/checks" element={<InventoryChecksPage />} />
               <Route path="/inventory/purchases" element={<PurchasesPage />} />
@@ -174,7 +177,9 @@ export function AppRoutes() {
             <Route path="/kitchen/cooking" element={<KitchenCookingPage />} />
             <Route path="/kitchen/summary" element={<KitchenSummaryPage />} />
             <Route path="/kitchen/ready" element={<KitchenReadyPage />} />
+            <Route path="/kitchen/cancel-requests" element={<KitchenCancelRequestsPage />} />
             <Route path="/kitchen/menu-availability" element={<KitchenMenuAvailabilityPage />} />
+            <Route path="/kitchen/production-batches" element={<ProductionBatchesPage />} />
             <Route path="/kitchen/recipes" element={<RecipesPage />} />
             <Route path="/kitchen/profile" element={<ProfilePage defaultTab="profile" />} />
             <Route path="/kitchen/profile/change-password" element={<ProfilePage defaultTab="password" />} />

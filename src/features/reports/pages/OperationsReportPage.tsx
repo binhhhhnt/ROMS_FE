@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { reportApi } from '@/features/reports/api/reportApi'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { ReportNavTabs } from '@/features/reports/components/ReportNavTabs'
 import { ReportFilterBar } from '@/features/reports/components/ReportFilterBar'
-import { OperationsSummaryCards } from '@/features/reports/components/OperationsSummaryCards'
-import { OrderFulfillmentAnalysis } from '@/features/reports/components/OrderFulfillmentAnalysis'
-import { OperationsCapacityCard } from '@/features/reports/components/OperationsCapacityCard'
+import { CancelReturnSummaryCards } from '@/features/reports/components/CancelReturnSummaryCards'
+import { CancelReturnAuditTable } from '@/features/reports/components/CancelReturnAuditTable'
+import type { CancelReturnEventType } from '@/features/dashboard/types/dashboard.types'
+
+const PAGE_SIZE = 50
 
 export function OperationsReportPage() {
   const queryClient = useQueryClient()
@@ -22,21 +24,48 @@ export function OperationsReportPage() {
     }
   })
 
-  // Overview query containing operational metrics
+  const [typeFilter, setTypeFilter] = useState<CancelReturnEventType>('ALL')
+  const [keywordInput, setKeywordInput] = useState('')
+  const [debouncedKeyword, setDebouncedKeyword] = useState('')
+  const [page, setPage] = useState(0)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedKeyword(keywordInput)
+      setPage(0)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [keywordInput])
+
   const {
-    data: overview,
-    isLoading: isLoadingOverview,
-    isRefetching: isRefetchingOverview,
-    isError: isOverviewError,
-    error: overviewError,
+    data: auditData,
+    isLoading,
+    isRefetching,
+    isError,
+    error,
   } = useQuery({
-    queryKey: ['reports', 'overview', dates.startDate, dates.endDate],
-    queryFn: () => reportApi.getOverview(dates.startDate, dates.endDate),
+    queryKey: [
+      'reports',
+      'cancel-return-audit',
+      dates.startDate,
+      dates.endDate,
+      typeFilter,
+      debouncedKeyword,
+      page,
+    ],
+    queryFn: () =>
+      reportApi.getCancelReturnAudit({
+        startDate: dates.startDate,
+        endDate: dates.endDate,
+        type: typeFilter,
+        keyword: debouncedKeyword,
+        page,
+        size: PAGE_SIZE,
+      }),
   })
 
-  // Refresh data
   const handleRefresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['reports'] })
+    await queryClient.invalidateQueries({ queryKey: ['reports', 'cancel-return-audit'] })
   }
 
   return (
@@ -44,10 +73,10 @@ export function OperationsReportPage() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-black text-text tracking-tight">
-          Báo cáo Hiệu suất Vận hành
+          Kiểm soát Hủy & Trả món
         </h1>
         <p className="text-xs text-muted mt-1">
-          Theo dõi chất lượng hoàn tất đơn hàng, tỷ lệ hủy đơn, công suất phục vụ bàn và tình trạng cảnh báo kho.
+          Đối soát lịch sử hủy món, kiểm đồ trả lại (chế biến & đóng gói), lý do và truy vết phiên bàn.
         </p>
       </div>
 
@@ -58,33 +87,40 @@ export function OperationsReportPage() {
       <ReportFilterBar
         startDate={dates.startDate}
         endDate={dates.endDate}
-        onDateChange={(start, end) => setDates({ startDate: start, endDate: end })}
+        onDateChange={(start, end) => {
+          setDates({ startDate: start, endDate: end })
+          setPage(0)
+        }}
         onRefresh={handleRefresh}
-        isRefreshing={isRefetchingOverview}
+        isRefreshing={isRefetching}
       />
 
       {/* Error Alert */}
-      {isOverviewError && (
+      {isError && (
         <div className="p-4 rounded-xl bg-status-cancelled/10 border border-status-cancelled/30 text-status-cancelled text-xs">
-          Có lỗi khi tải dữ liệu báo cáo vận hành: {getApiErrorMessage(overviewError)}
+          Có lỗi khi tải dữ liệu kiểm soát hủy & trả món: {getApiErrorMessage(error)}
         </div>
       )}
 
       {/* KPI Summary Cards */}
-      <OperationsSummaryCards overview={overview} isLoading={isLoadingOverview} />
+      <CancelReturnSummaryCards summary={auditData?.summary} isLoading={isLoading} />
 
-      {/* Detailed Operational Sections */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Order Fulfillment Breakdown */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          <OrderFulfillmentAnalysis overview={overview} isLoading={isLoadingOverview} />
-        </div>
-
-        {/* Right Column: Capacity & Inventory Health */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          <OperationsCapacityCard overview={overview} isLoading={isLoadingOverview} />
-        </div>
-      </div>
+      {/* Unified Audit Table */}
+      <CancelReturnAuditTable
+        items={auditData?.items ?? []}
+        isLoading={isLoading}
+        typeFilter={typeFilter}
+        onTypeFilterChange={(nextType) => {
+          setTypeFilter(nextType)
+          setPage(0)
+        }}
+        keyword={keywordInput}
+        onKeywordChange={setKeywordInput}
+        page={auditData?.page ?? page}
+        totalPages={auditData?.totalPages ?? 0}
+        totalElements={auditData?.totalElements ?? 0}
+        onPageChange={setPage}
+      />
     </div>
   )
 }

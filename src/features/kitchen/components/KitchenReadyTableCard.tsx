@@ -1,8 +1,8 @@
 import { Printer } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { printKitchenReadyTicketViaBrowser } from '@/features/kitchen/utils/kitchenTicketPrinter'
 import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
 import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
@@ -23,11 +23,6 @@ export function KitchenReadyTableCard({
   const { data: activeStations = [] } = useActiveKitchenStations()
   const showStationBadge = activeStations.length >= 2
 
-  const { data: settings } = useQuery({
-    queryKey: ['restaurant-settings'],
-    queryFn: () => settingsApi.getSettings(),
-  })
-
   const handlePrintReadyTicket = async () => {
     const agentOnline = await settingsApi.isPrintAgentOnline()
     if (agentOnline) {
@@ -44,7 +39,7 @@ export function KitchenReadyTableCard({
         quantity: i.quantity,
         note: i.note,
       })),
-      paperSize: (settings?.readyTicketPaperSize as 'K80' | 'K58' | 'A5') || 'K80',
+      paperSize: resolveLocalPrintConfig('KITCHEN_READY').paperSize,
     })
   }
   const formatTime = (isoString?: string) => {

@@ -5,6 +5,8 @@ import type {
   CreateIngredientRequest,
   UpdateIngredientRequest,
   IngredientFilterParams,
+  PreparationRecipeResponse,
+  UpdatePreparationRecipeRequest,
 } from '@/features/inventory/types/ingredient.types'
 
 export const ingredientApi = {
@@ -12,6 +14,9 @@ export const ingredientApi = {
     const searchParams = new URLSearchParams()
     if (params?.isActive !== undefined) {
       searchParams.append('isActive', params.isActive.toString())
+    }
+    if (params?.ingredientType) {
+      searchParams.append('ingredientType', params.ingredientType)
     }
     if (params?.page !== undefined) {
       searchParams.append('page', params.page.toString())
@@ -72,5 +77,23 @@ export const ingredientApi = {
       responseType: 'blob',
     })
     return res.data
+  },
+
+  async getPreparationRecipe(preparationId: number): Promise<PreparationRecipeResponse> {
+    const res = await apiClient.get<ApiResponse<PreparationRecipeResponse>>(
+      `/api/preparations/${preparationId}/recipe`
+    )
+    return res.data.data
+  },
+
+  async updatePreparationRecipe(
+    preparationId: number,
+    request: UpdatePreparationRecipeRequest
+  ): Promise<PreparationRecipeResponse> {
+    const res = await apiClient.put<ApiResponse<PreparationRecipeResponse>>(
+      `/api/preparations/${preparationId}/recipe`,
+      request
+    )
+    return res.data.data
   },
 }

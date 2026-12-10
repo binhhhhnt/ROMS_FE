@@ -91,6 +91,22 @@ export const orderApi = {
     return res.data.data
   },
 
+  async requestCancelCookingItem(
+    orderId: number,
+    itemId: number,
+    reason: string,
+    quantity?: number
+  ): Promise<OrderItemResponse> {
+    const payload: { reason: string; quantity?: number } = { reason }
+    if (quantity !== undefined) payload.quantity = quantity
+
+    const res = await apiClient.post<ApiResponse<OrderItemResponse>>(
+      `/api/orders/${orderId}/items/${itemId}/cancel-request`,
+      payload
+    )
+    return res.data.data
+  },
+
   async completeOrderItem(
     orderId: number,
     itemId: number

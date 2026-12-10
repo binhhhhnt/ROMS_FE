@@ -62,10 +62,8 @@ export function TableCard({
       {hasReadyDishes && (
         <span
           title={`${readyItemsCount} món chờ trả`}
-          className="absolute top-1.5 right-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-status-ready text-white text-[11px] font-bold flex items-center justify-center shadow-xs"
-        >
-          {readyItemsCount}
-        </span>
+          className="absolute top-2 right-2 w-3 h-3 rounded-full bg-orange-500 ring-2 ring-white/90 shadow-xs"
+        />
       )}
 
       <span

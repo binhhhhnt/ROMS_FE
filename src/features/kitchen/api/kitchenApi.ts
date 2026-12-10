@@ -1,7 +1,9 @@
 import { apiClient } from '@/shared/lib/axios'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import type { ApiResponse, PageResponse } from '@/shared/types/api.types'
 import type {
   KitchenOrderResponse,
+  KitchenCancelRequestItem,
   MenuItemReadItem,
   MenuItemAvailabilityStatus,
   MenuItemStatusResponse,
@@ -41,13 +43,6 @@ export const kitchenApi = {
     return res.data.data
   },
 
-  async acceptOrder(id: number): Promise<KitchenOrderResponse> {
-    const res = await apiClient.post<ApiResponse<KitchenOrderResponse>>(
-      `/api/kitchen/orders/${id}/accept`
-    )
-    return res.data.data
-  },
-
   async cookAll(id: number, stationIds?: number[]): Promise<KitchenOrderResponse> {
     const q = buildStationQuery(stationIds)
     const res = await apiClient.post<ApiResponse<KitchenOrderResponse>>(
@@ -66,22 +61,31 @@ export const kitchenApi = {
 
   async printReadyTicket(id: number, stationIds?: number[]): Promise<void> {
     const q = buildStationQuery(stationIds)
-    await apiClient.post(`/api/kitchen/orders/${id}/print-ready${q ? `?${q}` : ''}`)
+    const { printerName, paperSize } = resolveLocalPrintConfig('KITCHEN_READY')
+    await apiClient.post(`/api/kitchen/orders/${id}/print-ready${q ? `?${q}` : ''}`, {
+      printerName: printerName || null,
+      paperSize,
+    })
   },
 
   async printOrderTicket(id: number, stationIds?: number[]): Promise<void> {
     const q = buildStationQuery(stationIds)
-    await apiClient.post(`/api/kitchen/orders/${id}/print-order${q ? `?${q}` : ''}`)
+    const { printerName, paperSize } = resolveLocalPrintConfig('KITCHEN_ORDER')
+    await apiClient.post(`/api/kitchen/orders/${id}/print-order${q ? `?${q}` : ''}`, {
+      printerName: printerName || null,
+      paperSize,
+    })
   },
 
   async updateOrderItemStatus(
     orderId: number,
     itemId: number,
-    status: OrderItemStatus
+    status: OrderItemStatus,
+    quantity?: number
   ): Promise<OrderItemResponse> {
     const res = await apiClient.patch<ApiResponse<OrderItemResponse>>(
       `/api/kitchen/orders/${orderId}/items/${itemId}/status`,
-      { status }
+      quantity !== undefined ? { status, quantity } : { status }
     )
     return res.data.data
   },
@@ -116,6 +120,29 @@ export const kitchenApi = {
   async getCategories(): Promise<PageResponse<CategoryItem>> {
     const res = await apiClient.get<ApiResponse<PageResponse<CategoryItem>>>(
       '/api/categories?size=100'
+    )
+    return res.data.data
+  },
+
+  async getPendingCancelRequests(stationIds?: number[]): Promise<KitchenCancelRequestItem[]> {
+    const q = buildStationQuery(stationIds)
+    const res = await apiClient.get<ApiResponse<KitchenCancelRequestItem[]>>(
+      `/api/kitchen/cancel-requests${q ? `?${q}` : ''}`
+    )
+    return res.data.data
+  },
+
+  async approveCancelRequest(itemId: number): Promise<OrderItemResponse> {
+    const res = await apiClient.patch<ApiResponse<OrderItemResponse>>(
+      `/api/kitchen/cancel-requests/${itemId}/approve`
+    )
+    return res.data.data
+  },
+
+  async rejectCancelRequest(itemId: number, reason?: string): Promise<OrderItemResponse> {
+    const res = await apiClient.patch<ApiResponse<OrderItemResponse>>(
+      `/api/kitchen/cancel-requests/${itemId}/reject`,
+      reason ? { reason } : {}
     )
     return res.data.data
   },

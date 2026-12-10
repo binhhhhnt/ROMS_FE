@@ -16,6 +16,7 @@ export interface ConsolidatedTableItem {
 export interface ConsolidatedDish {
   menuItemId: number
   menuItemName: string
+  menuItemStatus?: 'AVAILABLE' | 'TEMPORARILY_UNAVAILABLE' | 'DISCONTINUED' | null
   totalQuantity: number
   pendingQuantity: number
   cookingQuantity: number

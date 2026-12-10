@@ -1,12 +1,19 @@
 import { CheckCircle2 } from 'lucide-react'
 
-import type { OrderResponse } from '@/features/ordering/types/ordering.types'
+import type { OrderItemStatus, OrderResponse } from '@/features/ordering/types/ordering.types'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 
 export type CancelOrderOrItemTarget =
   | { type: 'ORDER'; orderId: number }
-  | { type: 'ITEM'; orderId: number; itemId: number; itemName: string; maxQuantity: number }
+  | {
+      type: 'ITEM'
+      orderId: number
+      itemId: number
+      itemName: string
+      maxQuantity: number
+      itemStatus: OrderItemStatus
+    }
 
 interface TableOrdersSectionProps {
   orders: OrderResponse[]
@@ -144,6 +151,11 @@ export function TableOrdersSection({
                                 <span className="font-semibold">Ghi chú:</span> {item.note}
                               </p>
                             )}
+                            {isCancelled && item.terminationReason && (
+                              <p className="text-xs text-status-cancelled mt-1">
+                                Lý do hủy: {item.terminationReason}
+                              </p>
+                            )}
                           </div>
                         </div>
 
@@ -170,6 +182,7 @@ export function TableOrdersSection({
                                       itemId: item.id,
                                       itemName: item.menuItemName,
                                       maxQuantity: item.quantity,
+                                      itemStatus: item.status,
                                     })
                                   }
                                   className="h-9 px-2.5 text-xs"
@@ -192,10 +205,36 @@ export function TableOrdersSection({
                             ) : item.status === 'COMPLETED' ? (
                               <Badge variant="completed">Hoàn thành</Badge>
                             ) : item.status === 'COOKING' ? (
-                              <Badge variant="cooking">
-                                <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
-                                Đang xử lý
-                              </Badge>
+                              <>
+                                <Badge variant="cooking">
+                                  <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
+                                  Đang xử lý
+                                </Badge>
+                                {item.cancelRequestStatus === 'PENDING' ? (
+                                  <Badge variant="pending">
+                                    Chờ bếp duyệt hủy ({item.cancelRequestQuantity ?? item.quantity}x)
+                                  </Badge>
+                                ) : (
+                                  <Button
+                                    type="button"
+                                    variant="destructiveOutline"
+                                    size="sm"
+                                    onClick={() =>
+                                      onSelectCancelTarget({
+                                        type: 'ITEM',
+                                        orderId: order.id,
+                                        itemId: item.id,
+                                        itemName: item.menuItemName,
+                                        maxQuantity: item.quantity,
+                                        itemStatus: item.status,
+                                      })
+                                    }
+                                    className="h-9 px-2.5 text-xs"
+                                  >
+                                    Yêu cầu hủy
+                                  </Button>
+                                )}
+                              </>
                             ) : item.status === 'CANCELLED' ? (
                               <Badge variant="cancelled">Đã hủy</Badge>
                             ) : null}

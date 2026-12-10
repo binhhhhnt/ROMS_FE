@@ -68,10 +68,6 @@ export function OwnerQrTablesPage() {
         phone: settings.phone,
         receiptFooter: settings.receiptFooter,
         printReadyTicket: settings.printReadyTicket,
-        billPrinterName: settings.billPrinterName,
-        billPaperSize: settings.billPaperSize,
-        readyTicketPrinterName: settings.readyTicketPrinterName,
-        readyTicketPaperSize: settings.readyTicketPaperSize,
         qrOrderingEnabled: !qrEnabled,
       })
       await queryClient.invalidateQueries({ queryKey: ['restaurant-settings'] })

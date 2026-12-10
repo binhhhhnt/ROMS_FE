@@ -52,16 +52,19 @@ export function SessionDetailPage() {
     enabled: !!sId,
   })
 
-  // Group direct-sale returned items across all session orders
+  // Group returned items (direct-sale & cooked) across all session orders
   const aggregatedReturnedItems = useMemo(() => {
     const map = new Map<
       number,
       {
         menuItemId: number
         menuItemName: string
+        isDirectSale: boolean
         totalReturned: number
         unitPrice: number
         totalDeduction: number
+        reasons: string[]
+        returnedByNames: string[]
       }
     >()
 
@@ -74,14 +77,24 @@ export function SessionDetailPage() {
             entry = {
               menuItemId: item.menuItemId,
               menuItemName: item.menuItemName,
+              isDirectSale: Boolean(item.isDirectSale ?? item.is_direct_sale),
               totalReturned: 0,
               unitPrice: item.unitPrice,
               totalDeduction: 0,
+              reasons: [],
+              returnedByNames: [],
             }
             map.set(item.menuItemId, entry)
           }
           entry.totalReturned += retQty
           entry.totalDeduction += retQty * item.unitPrice
+          if (item.returnReason && !entry.reasons.includes(item.returnReason)) {
+            entry.reasons.push(item.returnReason)
+          }
+          const byName = item.returnedByName ?? item.returned_by_name
+          if (byName && !entry.returnedByNames.includes(byName)) {
+            entry.returnedByNames.push(byName)
+          }
         }
       })
     })
@@ -211,10 +224,10 @@ export function SessionDetailPage() {
           <div className="px-4 py-3 sm:px-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h4 className="font-semibold text-sm text-text">
-                Hàng đã trả lại kho ({aggregatedReturnedItems.reduce((sum, item) => sum + item.totalReturned, 0)} món)
+                Món đã kiểm trả / Giảm trừ ({aggregatedReturnedItems.reduce((sum, item) => sum + item.totalReturned, 0)} phần)
               </h4>
               <p className="text-xs text-muted mt-0.5">
-                Đã hoàn kho và trừ trực tiếp vào hóa đơn bàn.
+                Trừ trực tiếp vào hóa đơn bàn (đồ bán trực tiếp tự động hoàn kho, món chế biến không hoàn kho).
               </p>
             </div>
 
@@ -240,7 +253,25 @@ export function SessionDetailPage() {
                 {aggregatedReturnedItems.map((item) => (
                   <tr key={item.menuItemId}>
                     <td className="py-2.5 px-4 sm:px-5 font-medium text-text">
-                      {item.menuItemName}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span>{item.menuItemName}</span>
+                        {item.isDirectSale ? (
+                          <Badge variant="ready">Hoàn kho</Badge>
+                        ) : (
+                          <Badge variant="pending">Không hoàn kho</Badge>
+                        )}
+                      </div>
+                      {(item.reasons.length > 0 || item.returnedByNames.length > 0) && (
+                        <div className="text-[11px] text-muted mt-0.5 font-normal">
+                          {item.reasons.length > 0 && (
+                            <span>Lý do: {item.reasons.join('; ')}</span>
+                          )}
+                          {item.reasons.length > 0 && item.returnedByNames.length > 0 && ' • '}
+                          {item.returnedByNames.length > 0 && (
+                            <span>Bởi: {item.returnedByNames.join(', ')}</span>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="py-2.5 px-3 text-center font-mono font-semibold text-status-cancelled">
                       -{item.totalReturned}

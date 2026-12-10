@@ -17,12 +17,18 @@ import {
   FileCheck,
   FileSpreadsheet,
   Upload,
+  ChefHat,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { ingredientApi } from '@/features/inventory/api/ingredientApi'
-import type { IngredientResponse, StockStatus } from '@/features/inventory/types/ingredient.types'
+import type {
+  IngredientResponse,
+  IngredientType,
+  StockStatus,
+} from '@/features/inventory/types/ingredient.types'
 import { IngredientFormModal } from '@/features/inventory/components/IngredientFormModal'
+import { PreparationRecipeModal } from '@/features/inventory/components/PreparationRecipeModal'
 import { ImportIngredientsModal } from '@/features/inventory/components/ImportIngredientsModal'
 import { DeactivateIngredientModal } from '@/features/inventory/components/DeactivateIngredientModal'
 import { useAuthStore } from '@/app/store/authStore'
@@ -40,6 +46,7 @@ export function IngredientsPage() {
 
   // State
   const [page, setPage] = useState(0)
+  const [typeFilter, setTypeFilter] = useState<'ALL' | IngredientType>('ALL')
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
   const [stockStatusFilter, setStockStatusFilter] = useState<'ALL' | StockStatus>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
@@ -47,6 +54,7 @@ export function IngredientsPage() {
   // Modals & Excel state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
+  const [recipePreparation, setRecipePreparation] = useState<IngredientResponse | null>(null)
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false)
   const [isExportingExcel, setIsExportingExcel] = useState(false)
   const [editingIngredient, setEditingIngredient] = useState<IngredientResponse | null>(null)
@@ -61,6 +69,7 @@ export function IngredientsPage() {
 
   const activeParam =
     activeFilter === 'ACTIVE' ? true : activeFilter === 'INACTIVE' ? false : undefined
+  const typeParam = typeFilter === 'ALL' ? undefined : typeFilter
 
   const {
     data: pageData,
@@ -68,10 +77,11 @@ export function IngredientsPage() {
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['ingredients', { activeParam, page, size: PAGE_SIZE }],
+    queryKey: ['ingredients', { activeParam, typeParam, page, size: PAGE_SIZE }],
     queryFn: () =>
       ingredientApi.getIngredients({
         isActive: activeParam,
+        ingredientType: typeParam,
         page,
         size: PAGE_SIZE,
         sort: 'name,asc',
@@ -321,6 +331,20 @@ export function IngredientsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Type filter */}
+          <select
+            value={typeFilter}
+            onChange={(e) => {
+              setTypeFilter(e.target.value as 'ALL' | IngredientType)
+              setPage(0)
+            }}
+            className="text-xs border border-border rounded-lg px-2.5 py-1.5 bg-background text-text focus:outline-none focus:border-accent"
+          >
+            <option value="ALL">Tất cả loại</option>
+            <option value="RAW">Nguyên liệu thô</option>
+            <option value="PREPARATION">Bán thành phẩm</option>
+          </select>
+
           {/* Active status filter */}
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted">
             <Filter className="w-3.5 h-3.5 text-accent" />
@@ -361,6 +385,7 @@ export function IngredientsPage() {
               <tr>
                 <th className="py-3 px-4 w-16">STT</th>
                 <th className="py-3 px-4">Tên nguyên vật liệu</th>
+                <th className="py-3 px-4 w-36">Loại</th>
                 <th className="py-3 px-4 w-28">Đơn vị</th>
                 <th className="py-3 px-4 w-36 text-right">Tồn hiện tại</th>
                 <th className="py-3 px-4 w-36 text-right">Mức tối thiểu</th>
@@ -373,14 +398,14 @@ export function IngredientsPage() {
               {isLoading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
                   <tr key={idx} className="animate-pulse">
-                    <td colSpan={canModify ? 8 : 7} className="py-4 px-4">
+                    <td colSpan={canModify ? 9 : 8} className="py-4 px-4">
                       <div className="h-4 bg-surface/70 rounded w-full" />
                     </td>
                   </tr>
                 ))
               ) : displayedItems.length === 0 ? (
                 <tr>
-                  <td colSpan={canModify ? 8 : 7} className="py-12 text-center text-muted">
+                  <td colSpan={canModify ? 9 : 8} className="py-12 text-center text-muted">
                     <Boxes className="w-10 h-10 mx-auto text-muted/60 mb-2" />
                     <p className="font-medium">Không tìm thấy nguyên vật liệu phù hợp</p>
                     <p className="text-xs text-muted/80 mt-1">
@@ -402,7 +427,25 @@ export function IngredientsPage() {
 
                       {/* Name */}
                       <td className="py-3.5 px-4">
-                        <span className="font-semibold text-text">{item.name}</span>
+                        <div className="font-semibold text-text">{item.name}</div>
+                        {item.ingredientType === 'PREPARATION' && item.expectedYield && (
+                          <div className="text-[11px] text-muted">
+                            Mẻ chuẩn: {formatNumber(item.expectedYield)} {item.unit}
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Type */}
+                      <td className="py-3.5 px-4">
+                        {item.ingredientType === 'PREPARATION' ? (
+                          <Badge variant="outline" className="border-accent text-accent bg-accent/10 text-xs">
+                            Bán thành phẩm
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-border text-muted text-xs">
+                            Nguyên liệu thô
+                          </Badge>
+                        )}
                       </td>
 
                       {/* Unit */}
@@ -472,15 +515,30 @@ export function IngredientsPage() {
                       {canModify && (
                         <td className="py-3.5 px-4 text-right">
                           <div className="flex items-center justify-end gap-1.5">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleOpenEdit(item)}
-                              className="text-accent hover:bg-surface/50 p-1.5 h-auto"
-                              title="Sửa thông tin"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </Button>
+                            {isOwner && item.ingredientType === 'PREPARATION' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setRecipePreparation(item)}
+                                className="text-primary border-primary/30 hover:bg-surface/60 px-2 py-1 h-7 text-xs gap-1"
+                                title="Cấu hình công thức mẻ"
+                              >
+                                <ChefHat className="w-3.5 h-3.5" />
+                                <span>Công thức</span>
+                              </Button>
+                            )}
+
+                            {(isOwner || item.ingredientType !== 'PREPARATION') && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleOpenEdit(item)}
+                                className="text-accent hover:bg-surface/50 p-1.5 h-auto"
+                                title="Sửa thông tin"
+                              >
+                                <Edit2 className="w-4 h-4" />
+                              </Button>
+                            )}
 
                             {/* Toggle active / inactive button: Only for OWNER */}
                             {isOwner && (
@@ -567,6 +625,12 @@ export function IngredientsPage() {
         onClose={() => setIsFormModalOpen(false)}
         initialData={editingIngredient}
         onSuccess={handleMutationSuccess}
+      />
+
+      <PreparationRecipeModal
+        isOpen={Boolean(recipePreparation)}
+        onClose={() => setRecipePreparation(null)}
+        preparation={recipePreparation}
       />
 
       <DeactivateIngredientModal

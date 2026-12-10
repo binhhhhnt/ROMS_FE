@@ -31,3 +31,45 @@ export interface DashboardFilterParams {
   endDate?: string
   limit?: number
 }
+
+export type CancelReturnEventType = 'ALL' | 'CANCELLED' | 'RETURN_COOKED' | 'RETURN_DIRECT'
+
+export interface CancelReturnAuditItem {
+  orderItemId: number
+  orderId: number
+  sessionId: number
+  sessionCode: string
+  tableName: string
+  menuItemName: string
+  isDirectSale: boolean
+  eventType: Exclude<CancelReturnEventType, 'ALL'>
+  quantity: number
+  unitPrice: number
+  lossAmount: number
+  reason: string | null
+  actorName: string
+  occurredAt: string
+}
+
+export interface CancelReturnAuditSummary {
+  totalCancelledAmount: number
+  totalCancelledQty: number
+  totalReturnedAmount: number
+  totalReturnedQty: number
+  cookedReturnedAmount: number
+  cookedReturnedQty: number
+  directReturnedAmount: number
+  directReturnedQty: number
+  cancelReturnRatePercent: number
+  topReason: string | null
+  topReasonCount: number
+}
+
+export interface CancelReturnAuditPageResponse {
+  summary: CancelReturnAuditSummary
+  items: CancelReturnAuditItem[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}

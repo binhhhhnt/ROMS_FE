@@ -9,14 +9,20 @@ interface CancelItemModalProps {
   title: string
   itemName?: string
   maxQuantity?: number
+  isCookingItem?: boolean
   isLoading?: boolean
 }
 
-const COMMON_REASONS = [
+const BASE_REASONS = [
   'Khách đổi ý, muốn chọn món khác',
   'Thời gian chờ đợi quá lâu',
   'Bấm nhầm số lượng món',
   'Lý do khác',
+]
+
+const STAFF_COOKING_REASONS = [
+  'Bếp báo hết nguyên liệu đột xuất',
+  ...BASE_REASONS,
 ]
 
 export function CancelItemModal({
@@ -26,17 +32,21 @@ export function CancelItemModal({
   title,
   itemName,
   maxQuantity,
+  isCookingItem = false,
   isLoading = false,
 }: CancelItemModalProps) {
-  const [selectedReason, setSelectedReason] = useState(COMMON_REASONS[0])
+  const reasons = isCookingItem ? STAFF_COOKING_REASONS : BASE_REASONS
+  const [selectedReason, setSelectedReason] = useState(reasons[0])
   const [customReason, setCustomReason] = useState('')
   const [cancelQuantity, setCancelQuantity] = useState<number>(1)
 
   useEffect(() => {
     if (isOpen) {
       setCancelQuantity(maxQuantity && maxQuantity > 0 ? 1 : 1)
+      setSelectedReason(isCookingItem ? STAFF_COOKING_REASONS[0] : BASE_REASONS[0])
+      setCustomReason('')
     }
-  }, [isOpen, maxQuantity])
+  }, [isOpen, maxQuantity, isCookingItem])
 
   if (!isOpen) return null
 
@@ -76,7 +86,9 @@ export function CancelItemModal({
               </p>
             )}
             <p className="text-xs text-muted mt-1 leading-relaxed">
-              Chỉ có thể hủy khi món hoặc đơn đang ở trạng thái Chờ tiếp nhận.
+              {isCookingItem
+                ? 'Món đang chế biến — yêu cầu sẽ được gửi xuống màn hình Bếp để xác nhận trước khi hủy.'
+                : 'Chỉ có thể hủy khi món hoặc đơn đang ở trạng thái Chờ tiếp nhận.'}
             </p>
           </div>
         </div>
@@ -149,7 +161,7 @@ export function CancelItemModal({
             Chọn lý do hủy:
           </label>
           <div className="flex flex-col gap-1.5">
-            {COMMON_REASONS.map((reason) => (
+            {reasons.map((reason) => (
               <label
                 key={reason}
                 className="flex items-center gap-2.5 text-xs text-text p-2 rounded-lg border border-border/80 hover:bg-surface/30 cursor-pointer transition-colors"
@@ -197,9 +209,13 @@ export function CancelItemModal({
             onClick={handleConfirm}
             className="h-9 px-4 text-xs font-semibold"
           >
-            {canSelectQuantity
-              ? `Xác nhận hủy (${cancelQuantity}/${maxQuantity})`
-              : 'Xác nhận hủy'}
+            {isCookingItem
+              ? canSelectQuantity
+                ? `Gửi yêu cầu hủy (${cancelQuantity}/${maxQuantity})`
+                : 'Gửi yêu cầu cho Bếp duyệt'
+              : canSelectQuantity
+                ? `Xác nhận hủy (${cancelQuantity}/${maxQuantity})`
+                : 'Xác nhận hủy'}
           </Button>
         </div>
       </div>

@@ -52,6 +52,14 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   TARGET_TABLE_OCCUPIED: 'Bàn đích hiện đang có khách. Vui lòng chọn bàn trống.',
   TARGET_TABLE_INACTIVE: 'Bàn đích đang tạm ngưng hoạt động.',
   TARGET_TABLE_ACCOUNT_LOCKED: 'Tài khoản máy tính bảng của bàn đích đang bị khóa.',
+  DUPLICATE_TABLE_IN_LAYOUT: 'Danh sách bố cục có bàn bị trùng lặp.',
+  INVALID_GRID_POSITION: 'Tọa độ hàng và cột trên sơ đồ bàn không hợp lệ.',
+  DUPLICATE_GRID_POSITION: 'Có hai bàn đang bị xếp trùng cùng một vị trí trên sơ đồ.',
+  TABLE_AREA_MISMATCH: 'Bàn được xếp không thuộc khu vực đang chỉnh sửa.',
+  MERGE_SAME_TABLE: 'Không thể gộp bàn vào chính phiên phục vụ của nó.',
+  TABLE_ALREADY_MERGED: 'Bàn này đã thuộc một nhóm gộp khác.',
+  SESSION_HAS_BILLS: 'Không thể gộp bàn khi phiên đã phát sinh hóa đơn thanh toán.',
+  TABLE_NOT_IN_SESSION: 'Bàn xuất phát không thuộc phiên phục vụ hiện tại.',
 
   // 3. Gọi món QR
   QR_ORDER_NOT_FOUND: 'Không tìm thấy yêu cầu gọi món QR.',
@@ -88,11 +96,27 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_ORDER_ITEM_STATUS: 'Trạng thái món không hợp lệ cho thao tác này.',
   INVALID_ORDER_ITEM_TRANSITION: 'Không thể chuyển trạng thái món theo thao tác này.',
   INVALID_CANCEL_QUANTITY: 'Số lượng hủy không hợp lệ.',
+  INVALID_READY_QUANTITY: 'Số lượng báo xong không hợp lệ.',
   INVALID_RETURN_QUANTITY: 'Số lượng trả món không hợp lệ.',
+  CANCEL_REASON_REQUIRED: 'Vui lòng nhập lý do hủy món.',
+  RETURN_REASON_REQUIRED: 'Vui lòng nhập lý do kiểm đồ trả món.',
+  CANCEL_REQUEST_ALREADY_PENDING: 'Món này đang có yêu cầu hủy chờ bếp duyệt.',
+  CANCEL_REQUEST_NOT_PENDING: 'Yêu cầu hủy món này đã được bếp xử lý trước đó.',
   RETURN_EXCEEDS_QUANTITY: 'Số lượng trả vượt quá số lượng đã gọi.',
   NOT_DIRECT_SALE: 'Chỉ có thể trả các món bán trực tiếp.',
   ITEM_NOT_COMPLETED: 'Chỉ có thể trả món khi món đã ở trạng thái hoàn tất phục vụ.',
   ITEM_CANCELLED: 'Món này đã được hủy trước đó.',
+  STATION_NOT_FOUND: 'Không tìm thấy trạm bếp yêu cầu.',
+  DEFAULT_STATION_NOT_FOUND: 'Hệ thống chưa cấu hình trạm bếp mặc định.',
+  DUPLICATE_STATION_NAME: 'Tên trạm bếp này đã tồn tại. Vui lòng chọn tên khác.',
+  DUPLICATE_STATION_CODE: 'Mã trạm bếp này đã tồn tại. Vui lòng chọn mã khác.',
+  DUPLICATE_STATION: 'Tên hoặc mã trạm bếp đã tồn tại trong hệ thống.',
+  DEFAULT_STATION_PROTECTED: 'Không thể xóa hoặc ngừng hoạt động trạm bếp mặc định.',
+  STATION_INACTIVE: 'Trạm bếp đang ngừng hoạt động, không thể gán món.',
+  STATION_HAS_ACTIVE_ORDERS:
+    'Trạm bếp đang có món chưa hoàn thành. Vui lòng xử lý xong trước khi ngừng hoạt động.',
+  OPTIMISTIC_LOCK_CONFLICT:
+    'Thông tin trạm bếp vừa được người khác cập nhật. Vui lòng làm mới trang và thử lại.',
 
   // 6. Thanh toán, Hóa đơn, Thuế & Khuyến mãi
   BILL_NOT_FOUND: 'Không tìm thấy hóa đơn yêu cầu.',
@@ -102,6 +126,8 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_EXPENSE_STATUS_FILTER: 'Bộ lọc trạng thái chi phí không hợp lệ.',
   BILL_ALREADY_EXISTS: 'Phiên phục vụ này đã được xuất hóa đơn trước đó.',
   EMPTY_BILL: 'Không thể tạo hóa đơn khi phiên chưa có món hợp lệ.',
+  DUPLICATE_SPLIT_ITEM: 'Danh sách tách hóa đơn có món bị trùng lặp.',
+  INVALID_SPLIT_QUANTITY: 'Số lượng món cần tách vượt quá số lượng chưa thanh toán.',
   PAYMENT_REQUIRED: 'Vui lòng hoàn tất thanh toán trước khi thực hiện thao tác này.',
   PAYMENT_AMOUNT_MISMATCH: 'Số tiền thanh toán không khớp với tổng tiền hóa đơn.',
   TAX_CATEGORY_NOT_FOUND: 'Không tìm thấy cấu hình thuế yêu cầu.',
@@ -128,6 +154,27 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_MINIMUM_STOCK: 'Mức tồn kho tối thiểu không hợp lệ.',
   INVALID_QUANTITY: 'Số lượng phải lớn hơn 0.',
   INVALID_REQUEST_PARAMETER: 'Tham số truy vấn không đúng định dạng. Vui lòng kiểm tra lại.',
+
+  // 8. Bán thành phẩm (Preparation) & Mẻ chế biến (Production Batch)
+  INVALID_EXPECTED_YIELD: 'Sản lượng dự kiến mỗi mẻ của bán thành phẩm phải lớn hơn 0.',
+  PREPARATION_CANNOT_BE_PURCHASED:
+    'Bán thành phẩm không thể nhập mua trực tiếp, vui lòng tạo mẻ chế biến.',
+  NOT_A_PREPARATION: 'Mặt hàng được chọn không phải là bán thành phẩm.',
+  INACTIVE_PREPARATION: 'Bán thành phẩm đang tạm ngưng sử dụng.',
+  EMPTY_PREPARATION_RECIPE: 'Công thức bán thành phẩm phải có ít nhất một nguyên liệu.',
+  CYCLIC_PREPARATION_RECIPE: 'Công thức bán thành phẩm không được tham chiếu vòng lặp.',
+  NO_PREPARATION_RECIPE: 'Bán thành phẩm chưa được thiết lập công thức chế biến.',
+  PRODUCTION_BATCH_NOT_FOUND: 'Không tìm thấy mẻ chế biến yêu cầu.',
+  INVALID_BATCH_INPUT_QUANTITY: 'Số lượng nguyên liệu đầu vào phải lớn hơn 0.',
+  EMPTY_BATCH_INPUTS: 'Danh sách nguyên liệu đầu vào của mẻ không được để trống.',
+  INGREDIENT_NOT_IN_RECIPE: 'Không được tự ý thêm nguyên liệu ngoài công thức vào mẻ chế biến.',
+  DUPLICATE_BATCH_INPUT: 'Nguyên liệu đầu vào trong mẻ chế biến bị trùng lặp.',
+  MISSING_RECIPE_INPUTS: 'Mẻ chế biến phải bao gồm đầy đủ tất cả nguyên liệu trong công thức.',
+  BATCH_NOT_MODIFIABLE: 'Chỉ có thể chỉnh sửa mẻ chế biến đang ở trạng thái Đang nấu.',
+  BATCH_NOT_CANCELLABLE: 'Chỉ có thể hủy mẻ chế biến đang ở trạng thái Đang nấu.',
+  BATCH_ALREADY_COMPLETED: 'Mẻ chế biến này đã được xác nhận hoàn thành trước đó.',
+  BATCH_CANCELLED: 'Không thể hoàn thành mẻ chế biến đã bị hủy.',
+  ACTUAL_YIELD_REQUIRED: 'Vui lòng nhập sản lượng thực tế (> 0) khi hoàn thành mẻ.',
 }
 
 const PATTERN_TRANSLATIONS: Array<[RegExp, string]> = [
@@ -227,6 +274,55 @@ export function resolveApiErrorMessage(error: unknown): string {
 
     if (errorCode === 'UNAUTHORIZED' && rawMessage) {
       return translateRawMessage(rawMessage, status ?? 401)
+    }
+
+    if (errorCode === 'INSUFFICIENT_STOCK' && errorDetails && typeof errorDetails === 'object') {
+      const details = errorDetails as {
+        affectedMenuItems?: Array<{ name?: string }>
+        insufficientIngredients?: Array<{ name?: string }>
+      }
+      const dishNames = Array.from(
+        new Set(
+          (details.affectedMenuItems ?? [])
+            .map((item) => item.name?.trim())
+            .filter((name): name is string => Boolean(name))
+        )
+      )
+
+      if (dishNames.length > 0) {
+        return `Không đủ nguyên liệu cho món: ${dishNames.join(', ')}.`
+      }
+
+      const ingNames = Array.from(
+        new Set(
+          (details.insufficientIngredients ?? [])
+            .map((ing) => ing.name?.trim())
+            .filter((name): name is string => Boolean(name))
+        )
+      )
+
+      if (ingNames.length > 0) {
+        return `Không đủ nguyên liệu trong kho: ${ingNames.join(', ')}.`
+      }
+    }
+
+    if (
+      (errorCode === 'NO_RECIPE' ||
+        errorCode === 'MENU_ITEM_UNAVAILABLE' ||
+        errorCode === 'MENU_ITEM_NOT_SELLABLE') &&
+      errorDetails &&
+      typeof errorDetails === 'object'
+    ) {
+      const itemName = (errorDetails as { name?: string }).name?.trim()
+      if (itemName) {
+        if (errorCode === 'NO_RECIPE') {
+          return `Món "${itemName}" chưa có công thức định lượng (BOM). Vui lòng thiết lập công thức trước.`
+        }
+        if (errorCode === 'MENU_ITEM_UNAVAILABLE') {
+          return `Món "${itemName}" hiện đang tạm hết hoặc không thể phục vụ.`
+        }
+        return `Món "${itemName}" hiện không đủ nguyên vật liệu hoặc đang tạm ngưng phục vụ.`
+      }
     }
 
     if (errorCode && ERROR_CODE_MESSAGES[errorCode]) {

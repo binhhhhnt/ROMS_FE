@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -257,7 +258,7 @@ export function SessionCheckoutPage() {
         method: p.paymentMethod,
         amount: p.amount,
       })),
-      paperSize: (settings?.billPaperSize as any) || 'K80',
+      paperSize: resolveLocalPrintConfig('BILL').paperSize,
     })
   }
 
@@ -362,7 +363,7 @@ export function SessionCheckoutPage() {
       promotionCode: activePromo?.code,
       taxRows,
       totalAmount,
-      paperSize: (settings?.billPaperSize as any) || 'K80',
+      paperSize: resolveLocalPrintConfig('PROFORMA').paperSize,
     })
   }
 

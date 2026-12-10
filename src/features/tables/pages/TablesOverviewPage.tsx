@@ -95,6 +95,32 @@ export function TablesOverviewPage() {
     return { placed, unplaced, colCount }
   }, [selectedAreaId, filteredTables])
 
+  const tablesByAreaId = useMemo(() => {
+    const map = new Map<number, typeof tables>()
+    for (const area of activeAreas) {
+      map.set(area.id, [])
+    }
+    for (const table of tables) {
+      if (table.areaId != null && map.has(table.areaId)) {
+        map.get(table.areaId)!.push(table)
+      }
+    }
+    return map
+  }, [tables, activeAreas])
+
+  const renderAutoGrid = (list: typeof tables) => (
+    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+      {list.map((table) => (
+        <TableCard
+          key={table.id}
+          table={table}
+          readyItemsCount={readyCountByTableId[table.id] || 0}
+          onSelect={(t) => navigate(`/tables/${t.id}`)}
+        />
+      ))}
+    </div>
+  )
+
   return (
     <div className="flex flex-col gap-4">
       {/* Top Header + Legend */}
@@ -116,6 +142,10 @@ export function TablesOverviewPage() {
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-muted/60 shrink-0" />
               Ngưng phục vụ
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0" />
+              Có món chờ trả
             </span>
           </div>
         </div>
@@ -169,6 +199,28 @@ export function TablesOverviewPage() {
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
           Đang tải sơ đồ bàn...
         </div>
+      ) : selectedAreaId === 'all' ? (
+        activeAreas.length === 0 ? (
+          <div className="py-16 text-center text-muted bg-card border border-border rounded-lg text-sm">
+            Chưa có khu vực nào đang hoạt động.
+          </div>
+        ) : (
+          <div className="flex flex-col divide-y divide-border">
+            {activeAreas.map((area) => {
+              const areaTables = tablesByAreaId.get(area.id) || []
+              return (
+                <section key={area.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
+                  <h2 className="text-sm font-bold text-text">{area.name}</h2>
+                  {areaTables.length === 0 ? (
+                    <p className="text-xs text-muted py-2">Chưa có bàn</p>
+                  ) : (
+                    renderAutoGrid(areaTables)
+                  )}
+                </section>
+              )
+            })}
+          </div>
+        )
       ) : filteredTables.length === 0 ? (
         <div className="py-16 text-center text-muted bg-card border border-border rounded-lg text-sm">
           Chưa có bàn nào trong khu vực này.
@@ -205,30 +257,12 @@ export function TablesOverviewPage() {
               <span className="text-xs font-medium text-muted">
                 Chưa xếp vị trí ({spatialLayout.unplaced.length})
               </span>
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-                {spatialLayout.unplaced.map((table) => (
-                  <TableCard
-                    key={table.id}
-                    table={table}
-                    readyItemsCount={readyCountByTableId[table.id] || 0}
-                    onSelect={(t) => navigate(`/tables/${t.id}`)}
-                  />
-                ))}
-              </div>
+              {renderAutoGrid(spatialLayout.unplaced)}
             </div>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-          {filteredTables.map((table) => (
-            <TableCard
-              key={table.id}
-              table={table}
-              readyItemsCount={readyCountByTableId[table.id] || 0}
-              onSelect={(t) => navigate(`/tables/${t.id}`)}
-            />
-          ))}
-        </div>
+        renderAutoGrid(filteredTables)
       )}
     </div>
   )
