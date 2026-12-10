@@ -33,6 +33,9 @@ export function useSaveKitchenStation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: STATION_QUERY_KEYS.ownerAll })
       queryClient.invalidateQueries({ queryKey: STATION_QUERY_KEYS.active })
+      queryClient.invalidateQueries({ queryKey: STATION_QUERY_KEYS.menuTree })
+      queryClient.invalidateQueries({ queryKey: ['menu-items'] })
+      queryClient.invalidateQueries({ queryKey: ['recipes'] })
     },
   })
 }
@@ -57,6 +60,7 @@ export function useStationMenuTree(enabled = true) {
     queryFn: () => stationApi.getMenuAssignmentTree(),
     enabled,
     staleTime: 0,
+    refetchOnMount: 'always',
   })
 }
 

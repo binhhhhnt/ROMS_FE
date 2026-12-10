@@ -40,7 +40,11 @@ export function TransferTableModal({
 
     setIsSubmitting(true)
     try {
-      await tableApi.transferTable(currentTable.activeSessionId!, Number(selectedTargetTableId))
+      await tableApi.transferTable(
+        currentTable.activeSessionId!,
+        Number(selectedTargetTableId),
+        currentTable.id
+      )
       const targetTable = targetOptions.find((t) => t.id === Number(selectedTargetTableId))
       toast.success(
         `Chuyển phiên phục vụ từ Bàn ${currentTable.tableCode} sang Bàn ${targetTable?.tableCode || selectedTargetTableId

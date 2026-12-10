@@ -40,6 +40,7 @@ export interface BillPreviewResponse {
   totalTax: number
   amountBeforeDiscount: number
   availablePromotions: PromotionDto[]
+  paidBills?: BillResponse[]
 }
 
 export interface PaymentItemDto {
@@ -47,8 +48,14 @@ export interface PaymentItemDto {
   amount: number
 }
 
+export interface SplitBillItemPayload {
+  orderItemId: number
+  quantity: number
+}
+
 export interface CheckoutBillPayload {
   promotionCode?: string
+  items?: SplitBillItemPayload[]
   payments: PaymentItemDto[]
 }
 
@@ -89,5 +96,6 @@ export interface BillResponse {
   createdAt: string
   openedAt?: string
   closedAt?: string
+  sessionClosed?: boolean
 }
 

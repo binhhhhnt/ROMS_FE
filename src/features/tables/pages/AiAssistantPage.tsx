@@ -80,11 +80,14 @@ export function AiAssistantPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [isListening, setIsListening] = useState(false)
   const recognitionRef = useRef<any>(null)
-  const chatBottomRef = useRef<HTMLDivElement>(null)
+  const messagesContainerRef = useRef<HTMLDivElement>(null)
 
-  // Scroll to bottom on new message
+  // Scroll only inside the chat messages container on new message
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const el = messagesContainerRef.current
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    }
   }, [messages, isLoading])
 
   // Initialize SpeechRecognition if supported
@@ -212,7 +215,7 @@ export function AiAssistantPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-6.5rem)] max-w-5xl mx-auto bg-card rounded-2xl border border-border shadow-lg overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-8.5rem)] max-w-5xl mx-auto bg-card rounded-2xl border border-border shadow-lg overflow-hidden">
       {/* Top Header */}
       <div className="bg-gradient-to-r from-primary to-primary-hover px-6 py-4 text-white flex items-center justify-between border-b border-primary/20 shrink-0">
         <div className="flex items-center gap-3">
@@ -256,7 +259,10 @@ export function AiAssistantPage() {
       </div>
 
       {/* Chat Messages Stream */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-background/50">
+      <div
+        ref={messagesContainerRef}
+        className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-background/50"
+      >
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -390,7 +396,6 @@ export function AiAssistantPage() {
           </div>
         )}
 
-        <div ref={chatBottomRef} />
       </div>
 
       {/* Quick Prompts Carousel */}

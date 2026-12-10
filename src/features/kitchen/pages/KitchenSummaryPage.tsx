@@ -280,9 +280,6 @@ export function KitchenSummaryPage() {
               {totalDishesCount} MÓN ({totalPortionsCount} SUẤT CẦN XỬ LÝ)
             </span>
           </div>
-          <p className="text-xs text-muted mt-0.5">
-            Tổng hợp số lượng theo từng món để gom xử lý cùng lúc. Chọn món để xem danh sách bàn cần phục vụ.
-          </p>
         </div>
 
         {/* Live Clock & Link */}

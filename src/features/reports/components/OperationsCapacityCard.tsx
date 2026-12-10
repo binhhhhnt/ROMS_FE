@@ -106,10 +106,10 @@ export function OperationsCapacityCard({ overview, isLoading = false }: Operatio
                 Giám sát phiên phục vụ thời gian thực giúp tối ưu tốc độ quay vòng bàn và nâng cao trải nghiệm khách hàng tại chỗ.
               </p>
               <Link
-                to="/staff/active-tables"
+                to="/tables"
                 className="text-xs text-secondary hover:underline font-semibold flex items-center gap-1 self-start"
               >
-                Xem sơ đồ & bàn đang phục vụ <ArrowRight className="w-3.5 h-3.5" />
+                Xem sơ đồ bàn phục vụ <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           )}

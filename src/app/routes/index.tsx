@@ -51,6 +51,7 @@ import { PurchaseDetailPage } from '@/features/purchasing/pages/PurchaseDetailPa
 
 import { UserManagementPage } from '@/features/users/pages/UserManagementPage'
 import { TablesOverviewPage } from '@/features/tables/pages/TablesOverviewPage'
+import { TableManagementPage } from '@/features/tables/pages/TableManagementPage'
 import { TableDetailPage } from '@/features/tables/pages/TableDetailPage'
 import { SessionDetailPage } from '@/features/tables/pages/SessionDetailPage'
 import { SessionHistoryPage } from '@/features/tables/pages/SessionHistoryPage'
@@ -104,6 +105,7 @@ export function AppRoutes() {
               <Route path="/owner/promotions" element={<PromotionsPage />} />
               <Route path="/owner/settings" element={<RestaurantSettingsPage />} />
               <Route path="/owner/print-templates" element={<PrintTemplatesPage />} />
+              <Route path="/owner/tables" element={<TableManagementPage />} />
               <Route path="/owner/qr-tables" element={<OwnerQrTablesPage />} />
               <Route path="/owner/recipes" element={<RecipesPage />} />
             </Route>
@@ -137,7 +139,6 @@ export function AppRoutes() {
             <Route element={<RoleGuard allowedRoles={['SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
               <Route path="/tables" element={<TablesOverviewPage />} />
               <Route path="/staff/tables" element={<TablesOverviewPage />} />
-              <Route path="/staff/active-tables" element={<TablesOverviewPage initialActiveOnly={true} />} />
               <Route path="/tables/:tableId" element={<TableDetailPage />} />
               <Route path="/staff/tables/:tableId" element={<TableDetailPage />} />
               <Route path="/sessions/:sessionId" element={<SessionDetailPage />} />

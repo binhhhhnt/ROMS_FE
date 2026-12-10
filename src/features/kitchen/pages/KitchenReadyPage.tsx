@@ -79,9 +79,6 @@ export function KitchenReadyPage() {
               {totalReadyCount} SUẤT CẦN TRẢ ({ordersWithReadyItems.length} BÀN)
             </span>
           </div>
-          <p className="text-xs text-muted mt-0.5">
-            Món đã xử lý xong, đang đặt ở quầy chờ nhân viên phục vụ trả ra bàn cho thực khách
-          </p>
         </div>
 
         {/* Live Clock */}

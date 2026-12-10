@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, Link, NavLink, useNavigate, useMatch, useLocation } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/app/store/authStore'
 import { authApi } from '@/features/auth/api/authApi'
-import { settingsApi } from '@/features/settings/api/settingsApi'
 import { Button } from '@/shared/components/ui/button'
 import {
   UtensilsCrossed,
@@ -22,6 +20,7 @@ import {
   UserCog,
   Users,
   Layers,
+  LayoutGrid,
   Sparkles,
   Sliders,
   Tag,
@@ -117,13 +116,6 @@ export function StaffLayout() {
   const isServiceOrOwner = isOwner || user?.role === 'SERVICE_STAFF' || user?.role === 'CASHIER_STAFF'
   const isInventoryOrOwner = isOwner || user?.role === 'INVENTORY_STAFF'
 
-  const { data: settings } = useQuery({
-    queryKey: ['restaurant-settings'],
-    queryFn: () => settingsApi.getSettings(),
-    enabled: isServiceOrOwner,
-  })
-  const qrOrderingEnabled = settings?.qrOrderingEnabled ?? true
-
   const navGroups: SidebarNavGroup[] = [
     {
       id: 'overview',
@@ -152,7 +144,7 @@ export function StaffLayout() {
       title: 'Vận hành bàn & Order',
       items: [
         { to: '/tables', label: 'Sơ đồ bàn', icon: Layers, visible: isServiceOrOwner },
-        { to: '/staff/qr-orders', label: 'Xác nhận đơn QR', icon: QrCode, visible: isServiceOrOwner && qrOrderingEnabled },
+        { to: '/staff/qr-orders', label: 'Xác nhận đơn QR', icon: QrCode, visible: isServiceOrOwner },
         { to: '/staff/orders', label: 'Danh sách Order', icon: ClipboardList, visible: isServiceOrOwner },
         { to: '/sessions/history', label: 'Lịch sử phiên bàn', icon: History, visible: isServiceOrOwner },
         { to: '/ai-assistant', label: 'Trợ lý AI Gemini', icon: Sparkles, visible: isServiceOrOwner },
@@ -185,6 +177,7 @@ export function StaffLayout() {
       items: [
         { to: '/kitchen/cooking', label: 'Bếp', icon: ChefHat, visible: isOwner },
         { to: '/owner/users', label: 'Quản lý tài khoản', icon: Users, visible: isOwner },
+        { to: '/owner/tables', label: 'Quản lý bàn & khu vực', icon: LayoutGrid, visible: isOwner },
         { to: '/owner/qr-tables', label: 'Quản lý QR bàn', icon: QrCode, visible: isOwner },
         { to: '/owner/print-templates', label: 'Quản lý phiếu in', icon: Printer, visible: isOwner },
         { to: '/owner/settings', label: 'Cài đặt & Thuế', icon: Sliders, visible: isOwner },
@@ -294,13 +287,11 @@ export function StaffLayout() {
         <div className="flex items-center gap-2 sm:gap-4">
           {isServiceOrOwner && (
             <>
-              {qrOrderingEnabled && (
-                <QrOrderNotificationPanel
-                  isOpen={activePanel === 'qr'}
-                  onToggle={toggleQrPanel}
-                  onClose={closeAllPanels}
-                />
-              )}
+              <QrOrderNotificationPanel
+                isOpen={activePanel === 'qr'}
+                onToggle={toggleQrPanel}
+                onClose={closeAllPanels}
+              />
               <ReadyDishesPanel
                 isOpen={activePanel === 'ready'}
                 onToggle={toggleReadyPanel}

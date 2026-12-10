@@ -58,8 +58,6 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   QR_ORDERING_DISABLED: 'Chức năng gọi món qua QR hiện đang tạm tắt.',
   PENDING_QR_ORDERS_EXIST:
     'Bàn vẫn còn yêu cầu gọi món QR đang chờ xác nhận. Vui lòng xác nhận hoặc hủy trước.',
-  QR_DISABLE_BLOCKED_BY_PENDING_ORDERS:
-    'Không thể tắt gọi món QR khi vẫn còn yêu cầu gọi món QR đang chờ xác nhận. Vui lòng xác nhận hoặc hủy hết trước.',
   QR_ORDER_ALREADY_PROCESSED: 'Yêu cầu gọi món QR này đã được nhân viên khác xử lý.',
 
   // 4. Thực đơn, Danh mục, Công thức & Excel

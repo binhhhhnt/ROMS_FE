@@ -20,7 +20,7 @@ export function KitchenStationAssignMenuModal({
   onClose,
 }: KitchenStationAssignMenuModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const { data: tree = [], isLoading, isError, refetch } = useStationMenuTree(true)
+  const { data: tree = [], isLoading, isFetching, isError, refetch } = useStationMenuTree(true)
   const assignMutation = useAssignStationMenuItems()
 
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
@@ -28,9 +28,9 @@ export function KitchenStationAssignMenuModal({
   const [expandedCategoryIds, setExpandedCategoryIds] = useState<Set<number>>(new Set())
   const [searchQuery, setSearchQuery] = useState('')
 
-  // Initialize selected items & expand all categories once tree loads
+  // Initialize selected items & expand all categories only after fresh fetch completes
   useEffect(() => {
-    if (tree.length === 0 || initialized) return
+    if (isFetching || tree.length === 0 || initialized) return
     const initialSelected = new Set<number>()
     const initialExpanded = new Set<number>()
     for (const cat of tree) {
@@ -44,7 +44,7 @@ export function KitchenStationAssignMenuModal({
     setSelectedIds(initialSelected)
     setExpandedCategoryIds(initialExpanded)
     setInitialized(true)
-  }, [tree, station.id, initialized])
+  }, [tree, station.id, initialized, isFetching])
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -164,7 +164,7 @@ export function KitchenStationAssignMenuModal({
 
       {/* Tree Content */}
       <div className="flex-1 overflow-y-auto p-5 space-y-2.5 min-h-[260px]">
-        {isLoading ? (
+        {isLoading || (isFetching && !initialized) ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="h-12 bg-muted-bg/40 animate-pulse rounded-xl" />

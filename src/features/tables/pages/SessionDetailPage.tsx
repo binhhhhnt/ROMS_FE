@@ -323,9 +323,8 @@ export function SessionDetailPage() {
                     return (
                       <div
                         key={item.id}
-                        className={`px-4 py-3.5 sm:pl-7 sm:pr-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
-                          isCancelled ? 'opacity-60' : ''
-                        }`}
+                        className={`px-4 py-3.5 sm:pl-7 sm:pr-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${isCancelled ? 'opacity-60' : ''
+                          }`}
                       >
                         <div className="min-w-0 flex-1 flex items-start gap-3">
                           <span className="font-mono font-bold text-base text-text shrink-0 w-9 pt-0.5 tabular-nums">
@@ -333,9 +332,8 @@ export function SessionDetailPage() {
                           </span>
                           <div className="min-w-0 flex-1">
                             <div
-                              className={`font-semibold text-sm text-text ${
-                                isCancelled ? 'line-through text-muted' : ''
-                              }`}
+                              className={`font-semibold text-sm text-text ${isCancelled ? 'line-through text-muted' : ''
+                                }`}
                             >
                               {item.menuItemName}
                             </div>
@@ -381,7 +379,7 @@ export function SessionDetailPage() {
         <div className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="px-4 py-3 sm:px-5 border-b border-border">
             <h2 className="text-sm font-semibold text-text">
-              Lịch sử chuyển bàn ({transfers.length})
+              Lịch sử chuyển bàn
             </h2>
           </div>
 

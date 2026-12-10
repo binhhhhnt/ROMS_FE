@@ -202,9 +202,6 @@ export function KitchenCookingPage() {
               {activeCookingOrders.length} ĐƠN CẦN XỬ lÝ ({stats.cookingDishes} SUẤT)
             </span>
           </div>
-          <p className="text-xs text-muted mt-0.5">
-            Quản lý tiến độ xử lý từng món. Khi món xử lý xong, bấm &ldquo;Xong&rdquo; để chuyển ra quầy chờ trả
-          </p>
         </div>
 
         {/* Live Clock */}

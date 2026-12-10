@@ -12,6 +12,7 @@ import {
   Receipt,
   Plus,
   PackageOpen,
+  Layers,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -20,6 +21,11 @@ import { orderApi } from '@/features/ordering/api/orderApi'
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { TransferTableModal } from '@/features/tables/components/TransferTableModal'
+import { MergeTablesModal } from '@/features/tables/components/MergeTablesModal'
+import {
+  TableOrdersSection,
+  type CancelOrderOrItemTarget,
+} from '@/features/tables/components/TableOrdersSection'
 import { StaffOrderModal } from '@/features/ordering/components/StaffOrderModal'
 import { TableItemReturnModal } from '@/features/ordering/components/TableItemReturnModal'
 import { CancelItemModal } from '@/features/ordering/components/CancelItemModal'
@@ -36,6 +42,7 @@ export function TableDetailPage() {
   const queryClient = useQueryClient()
 
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false)
+  const [isMergeModalOpen, setIsMergeModalOpen] = useState(false)
   const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false)
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false)
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false)
@@ -44,11 +51,7 @@ export function TableDetailPage() {
   const [isServingAll, setIsServingAll] = useState(false)
 
   // Target for cancelling an Order or an OrderItem
-  const [cancelTarget, setCancelTarget] = useState<
-    | { type: 'ORDER'; orderId: number }
-    | { type: 'ITEM'; orderId: number; itemId: number; itemName: string; maxQuantity: number }
-    | null
-  >(null)
+  const [cancelTarget, setCancelTarget] = useState<CancelOrderOrItemTarget | null>(null)
   const [isCancelling, setIsCancelling] = useState(false)
 
   // Fetch table detail
@@ -66,11 +69,11 @@ export function TableDetailPage() {
     refetchOnMount: 'always',
   })
 
-  // Fetch all tables to get empty ones for transfer
+  // Fetch all tables to get empty/candidate ones for transfer or merge
   const { data: allTablesData } = useQuery({
     queryKey: ['allTablesList'],
     queryFn: () => tableApi.getTables({ size: 100 }),
-    enabled: isTransferModalOpen,
+    enabled: isTransferModalOpen || isMergeModalOpen,
   })
 
   // Fetch active session detail if present
@@ -419,6 +422,12 @@ export function TableDetailPage() {
                   Tạm ngừng phục vụ
                 </Badge>
               )}
+              {isOccupied && (table.mergedTableCodes?.length ?? 0) > 1 && (
+                <Badge variant="outline" className="text-primary border-primary/30 bg-primary/5">
+                  <Layers className="w-3 h-3 mr-1 shrink-0" />
+                  Nhóm gộp: {table.mergedTableCodes!.join(', ')}
+                </Badge>
+              )}
             </div>
             <p className="text-xs text-muted mt-1">
               {table.area ? `${table.area} • ` : ''}Sức chứa {table.capacity} khách
@@ -502,6 +511,16 @@ export function TableDetailPage() {
               >
                 <ArrowRightLeft className="w-3.5 h-3.5 mr-1" />
                 Chuyển bàn
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsMergeModalOpen(true)}
+                className="h-9 px-3 text-xs"
+              >
+                <Layers className="w-3.5 h-3.5 mr-1" />
+                Gộp bàn
               </Button>
 
               {hasBillableOrders ? (
@@ -611,203 +630,21 @@ export function TableDetailPage() {
           )}
 
           {/* Orders & Dishes Progress Section */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-text">
-                Danh sách đơn gọi món ({sessionOrders.length})
-              </h2>
-            </div>
-
-            {isOrdersLoading ? (
-              <div className="py-8 text-center text-xs text-muted bg-card border border-border rounded-lg">
-                Đang tải danh sách món của bàn...
-              </div>
-            ) : sessionOrders.length === 0 ? (
-              <div className="text-center py-8 bg-card border border-dashed border-border rounded-lg text-xs text-muted">
-                Chưa có đơn gọi món nào trong phiên phục vụ này.
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {sessionOrders.map((order) => {
-                  const isOrderPending = order.status === 'PENDING'
-
-                  return (
-                    <div
-                      key={order.id}
-                      className="border border-border rounded-lg overflow-hidden bg-card"
-                    >
-                      {/* Order Header (Hàng cha: nền bg-surface/60 tách biệt với cả nền trang lẫn OrderItem) */}
-                      <div className="bg-surface/60 px-4 py-3 sm:px-5 border-b border-border flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-                          <span className="font-bold text-sm text-text font-mono">
-                            Đơn #{order.id}
-                          </span>
-
-                          {order.status === 'PENDING' && (
-                            <Badge variant="pending">
-                              <span className="w-2 h-2 rounded-full bg-status-pending shrink-0" />
-                              Chờ tiếp nhận
-                            </Badge>
-                          )}
-                          {order.status === 'COOKING' && (
-                            <Badge variant="cooking">
-                              <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
-                              Đang xử lý
-                            </Badge>
-                          )}
-                          {order.status === 'COMPLETED' && (
-                            <Badge variant="completed">
-                              <span className="w-2 h-2 rounded-full bg-status-completed shrink-0" />
-                              Hoàn thành
-                            </Badge>
-                          )}
-                          {order.status === 'CANCELLED' && (
-                            <Badge variant="cancelled">
-                              <span className="w-2 h-2 rounded-full bg-status-cancelled shrink-0" />
-                              Đã hủy
-                            </Badge>
-                          )}
-
-                          <span className="text-muted">
-                            • {order.createdByName || 'Khách tại bàn'} •{' '}
-                            {new Date(order.createdAt).toLocaleTimeString('vi-VN', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="font-bold font-mono text-sm text-text tabular-nums">
-                            {formatPrice(order.totalAmount)}
-                          </span>
-
-                          {isOrderPending && (
-                            <Button
-                              type="button"
-                              variant="destructiveOutline"
-                              size="sm"
-                              onClick={() =>
-                                setCancelTarget({
-                                  type: 'ORDER',
-                                  orderId: order.id,
-                                })
-                              }
-                              className="h-8 px-2.5 text-xs"
-                            >
-                              Hủy đơn hàng
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Items List (Hàng con: nền trắng bg-card, thụt nhẹ trên desktop) */}
-                      <div className="divide-y divide-border bg-card">
-                        {order.items.map((item) => {
-                          const isCancelled = item.status === 'CANCELLED'
-                          return (
-                            <div
-                              key={item.id}
-                              className={`px-4 py-3.5 sm:pl-7 sm:pr-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isCancelled ? 'opacity-60' : ''
-                                }`}
-                            >
-                              {/* Trái: Số lượng (anchor) + Tên món + Ghi chú */}
-                              <div className="min-w-0 flex-1 flex items-start gap-3">
-                                <span className="font-mono font-bold text-base text-text shrink-0 w-9 pt-0.5 tabular-nums">
-                                  {item.quantity}x
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                  <div
-                                    className={`font-semibold text-sm text-text ${isCancelled ? 'line-through text-muted' : ''
-                                      }`}
-                                  >
-                                    {item.menuItemName}
-                                  </div>
-                                  {item.note && (
-                                    <p className="text-xs text-text mt-1">
-                                      <span className="font-semibold">Ghi chú:</span> {item.note}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Phải: Giá + Trạng thái/Thao tác */}
-                              <div className="shrink-0 flex items-center justify-between sm:justify-end gap-4 pl-12 sm:pl-0">
-                                <span className="font-semibold font-mono text-sm text-text tabular-nums shrink-0">
-                                  {formatPrice(item.subtotal || item.unitPrice * item.quantity)}
-                                </span>
-
-                                <div className="shrink-0 flex items-center gap-2">
-                                  {item.status === 'PENDING' ? (
-                                    <>
-                                      <Badge variant="pending">
-                                        <span className="w-2 h-2 rounded-full bg-status-pending shrink-0" />
-                                        Chờ tiếp nhận
-                                      </Badge>
-                                      <Button
-                                        type="button"
-                                        variant="destructiveOutline"
-                                        size="sm"
-                                        onClick={() =>
-                                          setCancelTarget({
-                                            type: 'ITEM',
-                                            orderId: order.id,
-                                            itemId: item.id,
-                                            itemName: item.menuItemName,
-                                            maxQuantity: item.quantity,
-                                          })
-                                        }
-                                        className="h-9 px-2.5 text-xs"
-                                      >
-                                        Hủy món
-                                      </Button>
-                                    </>
-                                  ) : item.status === 'READY' ? (
-                                    <Button
-                                      type="button"
-                                      variant="primary"
-                                      size="sm"
-                                      onClick={() =>
-                                        handleCompleteItem(
-                                          order.id,
-                                          item.id
-                                        )
-                                      }
-                                      disabled={servingItemId === item.id}
-                                      className="h-9 px-3.5 text-xs font-semibold"
-                                    >
-                                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                                      Trả
-                                    </Button>
-                                  ) : item.status === 'COMPLETED' ? (
-                                    <Badge variant="completed">Hoàn thành</Badge>
-                                  ) : item.status === 'COOKING' ? (
-                                    <Badge variant="cooking">
-                                      <span className="w-2 h-2 rounded-full bg-status-cooking shrink-0" />
-                                      Đang xử lý
-                                    </Badge>
-                                  ) : item.status === 'CANCELLED' ? (
-                                    <Badge variant="cancelled">Đã hủy</Badge>
-                                  ) : null}
-                                </div>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
+          <TableOrdersSection
+            orders={sessionOrders}
+            isLoading={isOrdersLoading}
+            servingItemId={servingItemId}
+            formatPrice={formatPrice}
+            onCompleteItem={handleCompleteItem}
+            onSelectCancelTarget={setCancelTarget}
+          />
 
           {/* Transfer History Table */}
           {transfers.length > 0 && (
             <div className="bg-card border border-border rounded-lg overflow-hidden">
               <div className="px-4 py-3 sm:px-5 border-b border-border">
                 <h3 className="text-sm font-semibold text-text">
-                  Lịch sử chuyển bàn ({transfers.length})
+                  Lịch sử chuyển bàn
                 </h3>
               </div>
 
@@ -911,6 +748,25 @@ export function TableDetailPage() {
             }}
             currentTable={table}
             availableEmptyTables={allTablesData?.content || []}
+          />
+        )
+      }
+
+      {/* Merge Tables Modal */}
+      {
+        table && (
+          <MergeTablesModal
+            isOpen={isMergeModalOpen}
+            onClose={() => setIsMergeModalOpen(false)}
+            onSuccess={() => {
+              refetch()
+              queryClient.invalidateQueries({ queryKey: ['tablesOverview'] })
+              queryClient.invalidateQueries({ queryKey: ['allTablesList'] })
+              queryClient.invalidateQueries({ queryKey: ['sessionOrders', activeSessionId] })
+              queryClient.invalidateQueries({ queryKey: ['sessionTransfers', activeSessionId] })
+            }}
+            currentTable={table}
+            allTables={allTablesData?.content || []}
           />
         )
       }
