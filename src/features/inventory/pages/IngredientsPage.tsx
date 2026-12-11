@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { scrollPageToTop } from '@/shared/utils/pagination'
 import {
@@ -50,6 +50,14 @@ export function IngredientsPage() {
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
   const [stockStatusFilter, setStockStatusFilter] = useState<'ALL' | StockStatus>('ALL')
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim())
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [searchQuery])
 
   // Modals & Excel state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
@@ -71,38 +79,55 @@ export function IngredientsPage() {
     activeFilter === 'ACTIVE' ? true : activeFilter === 'INACTIVE' ? false : undefined
   const typeParam = typeFilter === 'ALL' ? undefined : typeFilter
 
+  const hasStockFilter = stockStatusFilter !== 'ALL'
+
   const {
     data: pageData,
     isLoading,
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ['ingredients', { activeParam, typeParam, page, size: PAGE_SIZE }],
+    queryKey: [
+      'ingredients',
+      {
+        activeParam,
+        typeParam,
+        search: debouncedSearch || undefined,
+        page: hasStockFilter ? 0 : page,
+        size: hasStockFilter ? 500 : PAGE_SIZE,
+      },
+    ],
     queryFn: () =>
       ingredientApi.getIngredients({
         isActive: activeParam,
         ingredientType: typeParam,
-        page,
-        size: PAGE_SIZE,
+        search: debouncedSearch || undefined,
+        page: hasStockFilter ? 0 : page,
+        size: hasStockFilter ? 500 : PAGE_SIZE,
         sort: 'name,asc',
       }),
   })
 
-  // Filter content by search query & stock status locally across the current loaded page
-  const displayedItems = useMemo(() => {
+  // Filter content by stock status locally only when stockStatusFilter is active
+  const filteredItems = useMemo(() => {
     if (!pageData?.content) return []
-    return pageData.content.filter((item) => {
-      const matchSearch =
-        item.name.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
-        item.unit.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
-        String(item.id).includes(searchQuery.trim())
+    if (!hasStockFilter) return pageData.content
+    return pageData.content.filter((item) => item.stockStatus === stockStatusFilter)
+  }, [pageData, hasStockFilter, stockStatusFilter])
 
-      const matchStockStatus =
-        stockStatusFilter === 'ALL' || item.stockStatus === stockStatusFilter
-
-      return matchSearch && matchStockStatus
-    })
-  }, [pageData, searchQuery, stockStatusFilter])
+  const totalPages = hasStockFilter
+    ? Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE))
+    : (pageData?.totalPages ?? 1)
+  const currentPage = hasStockFilter
+    ? Math.min(page, totalPages - 1)
+    : (pageData?.page ?? page)
+  const totalElements = hasStockFilter
+    ? filteredItems.length
+    : (pageData?.totalElements ?? 0)
+  const displayedItems = useMemo(() => {
+    if (!hasStockFilter) return filteredItems
+    return filteredItems.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
+  }, [hasStockFilter, filteredItems, currentPage])
 
   // Aggregate stats across current page content
   const stats = useMemo(() => {
@@ -324,8 +349,11 @@ export function IngredientsPage() {
         <div className="relative flex-1 max-w-md">
           <Input
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tên nguyên vật liệu, đơn vị tính, mã #..."
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setPage(0)
+            }}
+            placeholder="Tìm theo tên nguyên vật liệu, đơn vị tính..."
             leftIcon={<Search className="w-4 h-4 text-muted" />}
           />
         </div>
@@ -366,7 +394,10 @@ export function IngredientsPage() {
           {/* Stock status filter */}
           <select
             value={stockStatusFilter}
-            onChange={(e) => setStockStatusFilter(e.target.value as 'ALL' | StockStatus)}
+            onChange={(e) => {
+              setStockStatusFilter(e.target.value as 'ALL' | StockStatus)
+              setPage(0)
+            }}
             className="text-xs border border-border rounded-lg px-2.5 py-1.5 bg-background text-text focus:outline-none focus:border-accent"
           >
             <option value="ALL">Tất cả mức tồn</option>
@@ -384,14 +415,14 @@ export function IngredientsPage() {
             <thead className="bg-surface/60 border-b border-border text-xs uppercase text-primary font-semibold tracking-wider">
               <tr>
                 <th className="py-3 px-4 w-16">STT</th>
-                <th className="py-3 px-4">Tên nguyên vật liệu</th>
+                <th className="py-3 px-4">Tên</th>
                 <th className="py-3 px-4 w-36">Loại</th>
                 <th className="py-3 px-4 w-28">Đơn vị</th>
                 <th className="py-3 px-4 w-36 text-right">Tồn hiện tại</th>
                 <th className="py-3 px-4 w-36 text-right">Mức tối thiểu</th>
                 <th className="py-3 px-4 w-36 text-center">Tình trạng tồn</th>
                 <th className="py-3 px-4 w-32 text-center">Hoạt động</th>
-                {canModify && <th className="py-3 px-4 w-32 text-right">Thao tác</th>}
+                {canModify && <th className="py-3 px-4 w-32 text-left">Thao tác</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -422,17 +453,12 @@ export function IngredientsPage() {
                     >
                       {/* Row number across pages */}
                       <td className="py-3.5 px-4 font-mono text-xs text-muted">
-                        {page * PAGE_SIZE + index + 1}
+                        {currentPage * PAGE_SIZE + index + 1}
                       </td>
 
                       {/* Name */}
                       <td className="py-3.5 px-4">
                         <div className="font-semibold text-text">{item.name}</div>
-                        {item.ingredientType === 'PREPARATION' && item.expectedYield && (
-                          <div className="text-[11px] text-muted">
-                            Mẻ chuẩn: {formatNumber(item.expectedYield)} {item.unit}
-                          </div>
-                        )}
                       </td>
 
                       {/* Type */}
@@ -456,13 +482,12 @@ export function IngredientsPage() {
                       {/* Current Stock */}
                       <td className="py-3.5 px-4 text-right">
                         <span
-                          className={`font-mono font-bold text-base ${
-                            item.stockStatus === 'OUT_OF_STOCK'
-                              ? 'text-status-cancelled'
-                              : item.stockStatus === 'LOW'
+                          className={`font-mono font-bold text-base ${item.stockStatus === 'OUT_OF_STOCK'
+                            ? 'text-status-cancelled'
+                            : item.stockStatus === 'LOW'
                               ? 'text-status-pending'
                               : 'text-text'
-                          }`}
+                            }`}
                         >
                           {formatNumber(item.currentStock)}
                         </span>
@@ -513,21 +538,8 @@ export function IngredientsPage() {
 
                       {/* Action buttons */}
                       {canModify && (
-                        <td className="py-3.5 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            {isOwner && item.ingredientType === 'PREPARATION' && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setRecipePreparation(item)}
-                                className="text-primary border-primary/30 hover:bg-surface/60 px-2 py-1 h-7 text-xs gap-1"
-                                title="Cấu hình công thức mẻ"
-                              >
-                                <ChefHat className="w-3.5 h-3.5" />
-                                <span>Công thức</span>
-                              </Button>
-                            )}
-
+                        <td className="py-3.5 px-4 text-left">
+                          <div className="flex items-center justify-start gap-1">
                             {(isOwner || item.ingredientType !== 'PREPARATION') && (
                               <Button
                                 variant="ghost"
@@ -550,9 +562,8 @@ export function IngredientsPage() {
                                     ? handleOpenDeactivate(item)
                                     : setActivatingIngredient(item)
                                 }
-                                className={`p-1.5 h-auto hover:bg-surface/50 ${
-                                  item.isActive ? 'text-status-completed' : 'text-muted'
-                                }`}
+                                className={`p-1.5 h-auto hover:bg-surface/50 ${item.isActive ? 'text-status-completed' : 'text-muted'
+                                  }`}
                                 title={
                                   item.isActive
                                     ? 'Ngưng sử dụng nguyên vật liệu'
@@ -560,6 +571,19 @@ export function IngredientsPage() {
                                 }
                               >
                                 <Power className="w-4 h-4" />
+                              </Button>
+                            )}
+
+                            {isOwner && item.ingredientType === 'PREPARATION' && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setRecipePreparation(item)}
+                                className="text-primary hover:bg-surface/50 p-1.5 h-auto"
+                                title="Cấu hình công thức chế biến"
+                                aria-label="Cấu hình công thức chế biến"
+                              >
+                                <ChefHat className="w-4 h-4" />
                               </Button>
                             )}
                           </div>
@@ -574,11 +598,11 @@ export function IngredientsPage() {
         </div>
 
         {/* Pagination bar */}
-        {pageData && pageData.totalPages > 1 && (
+        {pageData && totalPages > 1 && (
           <div className="p-3.5 border-t border-border flex items-center justify-between text-xs text-muted">
             <div>
-              Hiển thị trang {pageData.page + 1} / {pageData.totalPages} (Tổng{' '}
-              {pageData.totalElements} nguyên vật liệu)
+              Hiển thị trang {currentPage + 1} / {totalPages} (Tổng{' '}
+              {totalElements} nguyên vật liệu)
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -588,7 +612,7 @@ export function IngredientsPage() {
                   setPage((prev) => Math.max(0, prev - 1))
                   scrollPageToTop()
                 }}
-                disabled={pageData.page === 0}
+                disabled={currentPage === 0}
                 className="h-8 px-2"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -598,10 +622,10 @@ export function IngredientsPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setPage((prev) => Math.min(pageData.totalPages - 1, prev + 1))
+                  setPage((prev) => Math.min(totalPages - 1, prev + 1))
                   scrollPageToTop()
                 }}
-                disabled={pageData.page >= pageData.totalPages - 1}
+                disabled={currentPage >= totalPages - 1}
                 className="h-8 px-2"
               >
                 <span>Sau</span>

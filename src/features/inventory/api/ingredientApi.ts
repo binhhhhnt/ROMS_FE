@@ -18,6 +18,9 @@ export const ingredientApi = {
     if (params?.ingredientType) {
       searchParams.append('ingredientType', params.ingredientType)
     }
+    if (params?.search?.trim()) {
+      searchParams.append('search', params.search.trim())
+    }
     if (params?.page !== undefined) {
       searchParams.append('page', params.page.toString())
     }

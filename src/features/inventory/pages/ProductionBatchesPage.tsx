@@ -75,7 +75,7 @@ export function ProductionBatchesPage() {
     try {
       setIsCancelling(true)
       await productionBatchApi.cancelBatch(cancellingBatch.id)
-      toast.success(`Đã hủy mẻ chế biến ${cancellingBatch.batchCode}`)
+      toast.success(`Đã hủy phiếu chế biến ${cancellingBatch.batchCode}`)
       setCancellingBatch(null)
       queryClient.invalidateQueries({ queryKey: ['production-batches'] })
     } catch (err) {
@@ -106,7 +106,7 @@ export function ProductionBatchesPage() {
       case 'IN_PROGRESS':
         return (
           <Badge variant="outline" className="border-status-pending text-status-pending bg-status-pending/10">
-            Đang nấu
+            Đang chế biến
           </Badge>
         )
       case 'COMPLETED':
@@ -135,10 +135,10 @@ export function ProductionBatchesPage() {
           </div>
           <div>
             <h1 className="text-xl md:text-2xl font-bold tracking-tight text-primary">
-              Mẻ chế biến bán thành phẩm
+              Phiếu chế biến bán thành phẩm
             </h1>
             <p className="text-xs md:text-sm text-muted">
-              Ghi nhận quá trình sơ chế, nấu theo mẻ lớn và tự động cập nhật tồn kho khi hoàn thành.
+              Ghi nhận quá trình sơ chế, chế biến số lượng lớn và tự động cập nhật tồn kho khi hoàn thành.
             </p>
           </div>
         </div>
@@ -163,7 +163,7 @@ export function ProductionBatchesPage() {
               className="gap-1.5 text-xs font-semibold h-9 shadow-xs"
             >
               <Plus className="h-4 w-4" />
-              Tạo mẻ chế biến
+              Tạo phiếu chế biến
             </Button>
           )}
         </div>
@@ -201,7 +201,7 @@ export function ProductionBatchesPage() {
           className="text-xs border border-border rounded-lg px-2.5 py-1.5 bg-background text-text focus:outline-none focus:border-accent"
         >
           <option value="ALL">Tất cả trạng thái</option>
-          <option value="IN_PROGRESS">Đang nấu</option>
+          <option value="IN_PROGRESS">Đang chế biến</option>
           <option value="COMPLETED">Hoàn thành</option>
           <option value="CANCELLED">Đã hủy</option>
         </select>
@@ -213,7 +213,7 @@ export function ProductionBatchesPage() {
           <table className="w-full min-w-[920px] text-left text-sm">
             <thead className="bg-surface/60 border-b border-border text-xs uppercase text-primary font-semibold tracking-wider">
               <tr>
-                <th className="py-3 px-4">Mã mẻ</th>
+                <th className="py-3 px-4">Mã phiếu</th>
                 <th className="py-3 px-4">Bán thành phẩm</th>
                 <th className="py-3 px-4">Nguyên liệu đầu vào</th>
                 <th className="py-3 px-4 text-right">Dự kiến / Thực tế</th>
@@ -235,7 +235,7 @@ export function ProductionBatchesPage() {
                 <tr>
                   <td colSpan={canExecute ? 7 : 6} className="py-12 text-center text-muted">
                     <Flame className="w-10 h-10 mx-auto text-muted/60 mb-2" />
-                    <p className="font-medium">Chưa có mẻ chế biến nào</p>
+                    <p className="font-medium">Chưa có phiếu chế biến nào</p>
                   </td>
                 </tr>
               ) : (
@@ -296,7 +296,7 @@ export function ProductionBatchesPage() {
                               size="sm"
                               onClick={() => setCancellingBatch(batch)}
                               className="h-8 px-2 text-xs text-status-cancelled hover:bg-status-cancelled/10"
-                              title="Hủy mẻ"
+                              title="Hủy phiếu"
                             >
                               <XCircle className="w-4 h-4" />
                             </Button>
@@ -316,7 +316,7 @@ export function ProductionBatchesPage() {
         {pageData && pageData.totalPages > 1 && (
           <div className="p-3.5 border-t border-border flex items-center justify-between text-xs text-muted">
             <div>
-              Trang {pageData.page + 1} / {pageData.totalPages} (Tổng {pageData.totalElements} mẻ)
+              Trang {pageData.page + 1} / {pageData.totalPages} (Tổng {pageData.totalElements} phiếu)
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -363,10 +363,10 @@ export function ProductionBatchesPage() {
         onClose={() => setCancellingBatch(null)}
         onConfirm={handleConfirmCancel}
         isLoading={isCancelling}
-        title="Hủy mẻ chế biến"
+        title="Hủy phiếu chế biến"
         description={
           cancellingBatch
-            ? `Bạn có chắc muốn hủy mẻ "${cancellingBatch.batchCode}" (${cancellingBatch.preparationName})? Mẻ đang nấu chưa trừ tồn kho.`
+            ? `Bạn có chắc muốn hủy phiếu "${cancellingBatch.batchCode}" (${cancellingBatch.preparationName})? Phiếu đang chế biến chưa trừ tồn kho.`
             : ''
         }
         confirmText="Xác nhận hủy"

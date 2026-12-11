@@ -86,7 +86,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   EXCEL_PARSE_ERROR: 'Không đọc được nội dung file Excel. Vui lòng dùng đúng file mẫu.',
 
   // 5. Order & Bếp
-  ORDER_NOT_FOUND: 'Không tìm thấy đơn hàng yêu cầu.',
+  ORDER_NOT_FOUND: 'Không tìm thấy đơn yêu cầu.',
   ORDER_ITEM_NOT_FOUND: 'Không tìm thấy món trong đơn hàng.',
   EMPTY_ORDER_ITEMS: 'Đơn hàng phải có ít nhất một món.',
   EMPTY_ITEMS: 'Danh sách món không được để trống.',
@@ -155,26 +155,26 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_QUANTITY: 'Số lượng phải lớn hơn 0.',
   INVALID_REQUEST_PARAMETER: 'Tham số truy vấn không đúng định dạng. Vui lòng kiểm tra lại.',
 
-  // 8. Bán thành phẩm (Preparation) & Mẻ chế biến (Production Batch)
-  INVALID_EXPECTED_YIELD: 'Sản lượng dự kiến mỗi mẻ của bán thành phẩm phải lớn hơn 0.',
+  // 8. Bán thành phẩm (Preparation) & Phiếu chế biến
+  INVALID_EXPECTED_YIELD: 'Sản lượng dự kiến mỗi lần chế biến của bán thành phẩm phải lớn hơn 0.',
   PREPARATION_CANNOT_BE_PURCHASED:
-    'Bán thành phẩm không thể nhập mua trực tiếp, vui lòng tạo mẻ chế biến.',
+    'Bán thành phẩm không thể nhập mua trực tiếp, vui lòng tạo phiếu chế biến.',
   NOT_A_PREPARATION: 'Mặt hàng được chọn không phải là bán thành phẩm.',
   INACTIVE_PREPARATION: 'Bán thành phẩm đang tạm ngưng sử dụng.',
   EMPTY_PREPARATION_RECIPE: 'Công thức bán thành phẩm phải có ít nhất một nguyên liệu.',
   CYCLIC_PREPARATION_RECIPE: 'Công thức bán thành phẩm không được tham chiếu vòng lặp.',
   NO_PREPARATION_RECIPE: 'Bán thành phẩm chưa được thiết lập công thức chế biến.',
-  PRODUCTION_BATCH_NOT_FOUND: 'Không tìm thấy mẻ chế biến yêu cầu.',
+  PRODUCTION_BATCH_NOT_FOUND: 'Không tìm thấy phiếu chế biến yêu cầu.',
   INVALID_BATCH_INPUT_QUANTITY: 'Số lượng nguyên liệu đầu vào phải lớn hơn 0.',
-  EMPTY_BATCH_INPUTS: 'Danh sách nguyên liệu đầu vào của mẻ không được để trống.',
-  INGREDIENT_NOT_IN_RECIPE: 'Không được tự ý thêm nguyên liệu ngoài công thức vào mẻ chế biến.',
-  DUPLICATE_BATCH_INPUT: 'Nguyên liệu đầu vào trong mẻ chế biến bị trùng lặp.',
-  MISSING_RECIPE_INPUTS: 'Mẻ chế biến phải bao gồm đầy đủ tất cả nguyên liệu trong công thức.',
-  BATCH_NOT_MODIFIABLE: 'Chỉ có thể chỉnh sửa mẻ chế biến đang ở trạng thái Đang nấu.',
-  BATCH_NOT_CANCELLABLE: 'Chỉ có thể hủy mẻ chế biến đang ở trạng thái Đang nấu.',
-  BATCH_ALREADY_COMPLETED: 'Mẻ chế biến này đã được xác nhận hoàn thành trước đó.',
-  BATCH_CANCELLED: 'Không thể hoàn thành mẻ chế biến đã bị hủy.',
-  ACTUAL_YIELD_REQUIRED: 'Vui lòng nhập sản lượng thực tế (> 0) khi hoàn thành mẻ.',
+  EMPTY_BATCH_INPUTS: 'Danh sách nguyên liệu đầu vào của phiếu không được để trống.',
+  INGREDIENT_NOT_IN_RECIPE: 'Không được tự ý thêm nguyên liệu ngoài công thức vào phiếu chế biến.',
+  DUPLICATE_BATCH_INPUT: 'Nguyên liệu đầu vào trong phiếu chế biến bị trùng lặp.',
+  MISSING_RECIPE_INPUTS: 'Phiếu chế biến phải bao gồm đầy đủ tất cả nguyên liệu trong công thức.',
+  BATCH_NOT_MODIFIABLE: 'Chỉ có thể chỉnh sửa phiếu chế biến đang ở trạng thái Đang chế biến.',
+  BATCH_NOT_CANCELLABLE: 'Chỉ có thể hủy phiếu chế biến đang ở trạng thái Đang chế biến.',
+  BATCH_ALREADY_COMPLETED: 'Phiếu chế biến này đã được xác nhận hoàn thành trước đó.',
+  BATCH_CANCELLED: 'Không thể hoàn thành phiếu chế biến đã bị hủy.',
+  ACTUAL_YIELD_REQUIRED: 'Vui lòng nhập sản lượng thực tế (> 0) khi hoàn thành phiếu.',
 }
 
 const PATTERN_TRANSLATIONS: Array<[RegExp, string]> = [

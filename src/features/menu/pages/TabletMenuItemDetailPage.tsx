@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Minus, Plus, ShoppingCart } from 'lucide-react'
-import { toast } from 'sonner'
 import { useAuthStore } from '@/app/store/authStore'
 import { useCartStore } from '@/features/ordering/store/cartStore'
 import { Button } from '@/shared/components/ui/button'
@@ -77,7 +76,6 @@ function TabletMenuItemDetail({ id }: { id: number | null }) {
         price: latest.price,
         imageUrl: orderedMenuImages(latest.images)[0]?.imageUrl,
       }, quantity)
-      toast.success(`Đã thêm ${quantity} phần ${latest.name} vào giỏ.`)
     } catch (error) {
       setFeedback(getMenuErrorMessage(error))
       void baseQuery.refetch()

@@ -83,6 +83,9 @@ export function StaffOrderCard({ order }: StaffOrderCardProps) {
       <div className="bg-surface/60 px-4 py-3 border-b border-border flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono font-bold text-xs px-2 py-0.5 rounded bg-primary/10 text-primary">
+              Đơn #{order.id}
+            </span>
             <span className="font-bold text-base text-text">
               {order.tableCode ? `Bàn ${order.tableCode}` : `Bàn #${order.tableId}`}
             </span>

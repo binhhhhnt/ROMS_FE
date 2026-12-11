@@ -68,7 +68,7 @@ export function CompleteBatchModal({ isOpen, onClose, batch }: CompleteBatchModa
         note: note.trim() || undefined,
         inputs: payloadInputs,
       })
-      toast.success(`Đã hoàn thành mẻ ${batch.batchCode}! Kho đã được cập nhật.`)
+      toast.success(`Đã hoàn thành phiếu ${batch.batchCode}! Kho đã được cập nhật.`)
       queryClient.invalidateQueries({ queryKey: ['production-batches'] })
       queryClient.invalidateQueries({ queryKey: ['ingredients'] })
       queryClient.invalidateQueries({ queryKey: ['stock-movements'] })
@@ -90,7 +90,7 @@ export function CompleteBatchModal({ isOpen, onClose, batch }: CompleteBatchModa
             </div>
             <div>
               <h3 className="font-bold text-lg text-text">
-                Hoàn thành mẻ {batch.batchCode}
+                Hoàn thành phiếu {batch.batchCode}
               </h3>
               <p className="text-xs text-muted">
                 Bán thành phẩm: <strong className="text-text">{batch.preparationName}</strong>
@@ -170,7 +170,7 @@ export function CompleteBatchModal({ isOpen, onClose, batch }: CompleteBatchModa
           <div className="p-3 rounded-lg bg-status-pending/10 border border-status-pending/30 flex items-start gap-2 text-xs text-text">
             <AlertTriangle className="w-4 h-4 text-status-pending shrink-0 mt-0.5" />
             <span>
-              Sau khi xác nhận hoàn thành, hệ thống sẽ trừ nguyên liệu đầu vào, cộng thành phẩm vào kho và <strong>không thể sửa hoặc hủy mẻ</strong>.
+              Sau khi xác nhận hoàn thành, hệ thống sẽ trừ nguyên liệu đầu vào, cộng thành phẩm vào kho và <strong>không thể sửa hoặc hủy phiếu</strong>.
             </span>
           </div>
 

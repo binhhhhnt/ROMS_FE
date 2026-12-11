@@ -234,7 +234,7 @@ export function IngredientFormModal({
           {selectedType === 'PREPARATION' && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="expectedYield" className="text-xs font-semibold text-text flex items-center justify-between">
-                <span>Sản lượng dự kiến mỗi mẻ</span>
+                <span>Sản lượng dự kiến mỗi lần</span>
                 <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
               </label>
               <Input

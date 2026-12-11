@@ -52,7 +52,6 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
         menuItemId: latest.id, name: latest.name, price: latest.price,
         imageUrl: orderedMenuImages(latest.images)[0]?.imageUrl,
       })
-      toast.success(`Đã thêm 1 phần ${latest.name} vào giỏ.`)
     } catch (error) {
       toast.error(getMenuErrorMessage(error))
       void refreshMenu()
@@ -64,20 +63,18 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
 
   return (
     <article
-      className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border transition-all ${
-        sellable
+      className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border transition-all ${sellable
           ? 'border-border bg-card hover:shadow-md'
           : 'border-border/60 bg-card/60 opacity-60 grayscale-[35%] select-none'
-      }`}
+        }`}
     >
       <Link
         to={sellable ? `/tablet/menu/${item.id}` : '#'}
         onClick={(e) => {
           if (!sellable) e.preventDefault()
         }}
-        className={`relative block focus-visible:outline-2 focus-visible:outline-accent ${
-          !sellable ? 'cursor-not-allowed pointer-events-none' : ''
-        }`}
+        className={`relative block focus-visible:outline-2 focus-visible:outline-accent ${!sellable ? 'cursor-not-allowed pointer-events-none' : ''
+          }`}
         aria-label={sellable ? `Xem chi tiết ${item.name}` : `${item.name} đã hết món`}
         tabIndex={sellable ? 0 : -1}
       >
@@ -103,15 +100,13 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
             onClick={(e) => {
               if (!sellable) e.preventDefault()
             }}
-            className={`rounded focus-visible:outline-2 focus-visible:outline-accent ${
-              !sellable ? 'cursor-not-allowed pointer-events-none text-muted' : ''
-            }`}
+            className={`rounded focus-visible:outline-2 focus-visible:outline-accent ${!sellable ? 'cursor-not-allowed pointer-events-none text-muted' : ''
+              }`}
             tabIndex={sellable ? 0 : -1}
           >
             {item.name}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{item.description || 'Món ngon được chuẩn bị tại bếp nhà hàng.'}</p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <strong className={`text-lg font-bold tracking-tight ${sellable ? 'text-primary' : 'text-muted line-through'}`}>
             {formatMenuPrice(item.price)}

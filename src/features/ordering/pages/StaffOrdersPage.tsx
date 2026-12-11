@@ -123,7 +123,7 @@ export function StaffOrdersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border">
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-text">
-            Danh sách Order phục vụ
+            Danh sách đơn phục vụ
           </h1>
           <p className="text-xs text-muted mt-0.5">
             Theo dõi, tra cứu theo phiên bàn và khoảng ngày cho tất cả đơn món
@@ -174,7 +174,7 @@ export function StaffOrdersPage() {
           </div>
 
           <span className="text-xs text-muted tabular-nums">
-            Tổng <strong className="text-text">{totalElements}</strong> order
+            Tổng <strong className="text-text">{totalElements}</strong> đơn
           </span>
         </div>
 
@@ -188,7 +188,7 @@ export function StaffOrdersPage() {
               <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
                 type="text"
-                placeholder="Tìm theo mã phiên (VD: S-..., 123)..."
+                placeholder="Tìm theo mã đơn (VD: 123, #123)..."
                 value={sessionInput}
                 onChange={(e) => setSessionInput(e.target.value)}
                 className="pl-9 text-xs h-9"
@@ -285,7 +285,7 @@ export function StaffOrdersPage() {
         <div className="bg-card border border-dashed border-border rounded-lg p-12 text-center flex flex-col items-center justify-center">
           <AlertTriangle className="w-8 h-8 text-muted/60 mb-3" />
           <h3 className="text-sm font-semibold text-text mb-1">
-            Không tìm thấy order nào
+            Không tìm thấy đơn nào
           </h3>
           <p className="text-xs text-muted max-w-sm">
             {hasActiveFilters

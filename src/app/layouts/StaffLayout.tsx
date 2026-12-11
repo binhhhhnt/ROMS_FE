@@ -138,19 +138,19 @@ export function StaffLayout() {
       id: 'finance',
       title: 'Tài chính',
       items: [
-        { to: '/owner/bills', label: 'Lịch sử hóa đơn', icon: ReceiptText, visible: isServiceOrOwner },
+        { to: '/owner/bills', label: 'Lịch sử hóa đơn', icon: ReceiptText, visible: isCashierOrOwner },
         { to: '/owner/expenses', label: 'Quản lý Chi phí', icon: Receipt, visible: isCashierOrOwner },
       ],
     },
     {
       id: 'operations',
-      title: 'Vận hành bàn & Order',
+      title: 'Vận hành bàn & Đơn',
       items: [
         { to: '/tables', label: 'Sơ đồ bàn', icon: Layers, visible: isServiceOrOwner },
         { to: '/staff/qr-orders', label: 'Xác nhận đơn QR', icon: QrCode, visible: isServiceOrOwner },
-        { to: '/staff/orders', label: 'Danh sách Order', icon: ClipboardList, visible: isServiceOrOwner },
+        { to: '/staff/orders', label: 'Danh sách đơn', icon: ClipboardList, visible: isServiceOrOwner },
         { to: '/sessions/history', label: 'Lịch sử phiên bàn', icon: History, visible: isServiceOrOwner },
-        { to: '/ai-assistant', label: 'Trợ lý AI Gemini', icon: Sparkles, visible: isServiceOrOwner },
+        { to: '/ai-assistant', label: 'Trợ lý AI', icon: Sparkles, visible: isServiceOrOwner },
       ],
     },
     {
@@ -168,7 +168,7 @@ export function StaffLayout() {
       title: 'Kho & Nhập hàng',
       items: [
         { to: '/inventory/ingredients', label: 'Nguyên vật liệu & Tồn kho', icon: Boxes, visible: isInventoryOrOwner },
-        { to: '/inventory/production-batches', label: 'Mẻ chế biến', icon: Flame, visible: isInventoryOrOwner },
+        { to: '/inventory/production-batches', label: 'Phiếu chế biến BTS', icon: Flame, visible: isInventoryOrOwner },
         { to: '/inventory/purchases', label: 'Phiếu nhập hàng', icon: ShoppingBag, visible: isInventoryOrOwner },
         { to: '/inventory/checks', label: 'Kiểm kê kho', icon: ClipboardCheck, visible: isInventoryOrOwner },
         { to: '/inventory/movements', label: 'Biến động kho', icon: History, visible: isInventoryOrOwner },

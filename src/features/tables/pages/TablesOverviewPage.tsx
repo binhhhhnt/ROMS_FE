@@ -10,9 +10,31 @@ import { TableCard } from '@/features/tables/components/TableCard'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/utils/cn'
 
+const SELECTED_AREA_STORAGE_KEY = 'roms_tables_selected_area'
+
+function readStoredAreaId(): number | 'all' {
+  try {
+    const raw = window.sessionStorage.getItem(SELECTED_AREA_STORAGE_KEY)
+    if (!raw || raw === 'all') return 'all'
+    const parsed = Number(raw)
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : 'all'
+  } catch {
+    return 'all'
+  }
+}
+
 export function TablesOverviewPage() {
   const navigate = useNavigate()
-  const [selectedAreaId, setSelectedAreaId] = useState<number | 'all'>('all')
+  const [selectedAreaId, setSelectedAreaId] = useState<number | 'all'>(readStoredAreaId)
+
+  const handleSelectArea = (areaId: number | 'all') => {
+    setSelectedAreaId(areaId)
+    try {
+      window.sessionStorage.setItem(SELECTED_AREA_STORAGE_KEY, String(areaId))
+    } catch {
+      // ignore storage errors in restricted contexts
+    }
+  }
 
   const {
     data: tablesData,
@@ -61,6 +83,16 @@ export function TablesOverviewPage() {
   const tables = tablesData?.content || []
   const activeAreas = useMemo(() => areas.filter((a) => a.isActive), [areas])
 
+  useEffect(() => {
+    if (
+      selectedAreaId !== 'all' &&
+      areas.length > 0 &&
+      !activeAreas.some((a) => a.id === selectedAreaId)
+    ) {
+      handleSelectArea('all')
+    }
+  }, [selectedAreaId, areas.length, activeAreas])
+
   const readyCountByTableId = useMemo(() => {
     const map: Record<number, number> = {}
     readyKitchenOrders.forEach((order) => {
@@ -108,6 +140,28 @@ export function TablesOverviewPage() {
     return map
   }, [tables, activeAreas])
 
+  const mergeGroupIndexBySessionId = useMemo(() => {
+    const sessionIds = Array.from(
+      new Set(
+        tables
+          .filter(
+            (t) =>
+              t.isActive &&
+              t.realtimeStatus === 'OCCUPIED' &&
+              (t.mergedTableCodes?.length ?? 0) > 1 &&
+              t.activeSessionId != null
+          )
+          .map((t) => t.activeSessionId!)
+      )
+    ).sort((a, b) => a - b)
+
+    const map: Record<number, number> = {}
+    sessionIds.forEach((id, idx) => {
+      map[id] = idx
+    })
+    return map
+  }, [tables])
+
   const renderAutoGrid = (list: typeof tables) => (
     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
       {list.map((table) => (
@@ -115,6 +169,11 @@ export function TablesOverviewPage() {
           key={table.id}
           table={table}
           readyItemsCount={readyCountByTableId[table.id] || 0}
+          mergeGroupIndex={
+            table.activeSessionId != null
+              ? mergeGroupIndexBySessionId[table.activeSessionId]
+              : undefined
+          }
           onSelect={(t) => navigate(`/tables/${t.id}`)}
         />
       ))}
@@ -166,7 +225,7 @@ export function TablesOverviewPage() {
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <button
           type="button"
-          onClick={() => setSelectedAreaId('all')}
+          onClick={() => handleSelectArea('all')}
           className={cn(
             'px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border shrink-0 cursor-pointer',
             selectedAreaId === 'all'
@@ -180,7 +239,7 @@ export function TablesOverviewPage() {
           <button
             key={area.id}
             type="button"
-            onClick={() => setSelectedAreaId(area.id)}
+            onClick={() => handleSelectArea(area.id)}
             className={cn(
               'px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors border shrink-0 cursor-pointer',
               selectedAreaId === area.id
@@ -245,6 +304,11 @@ export function TablesOverviewPage() {
                   <TableCard
                     table={table}
                     readyItemsCount={readyCountByTableId[table.id] || 0}
+                    mergeGroupIndex={
+                      table.activeSessionId != null
+                        ? mergeGroupIndexBySessionId[table.activeSessionId]
+                        : undefined
+                    }
                     onSelect={(t) => navigate(`/tables/${t.id}`)}
                   />
                 </div>

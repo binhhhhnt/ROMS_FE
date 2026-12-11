@@ -122,7 +122,7 @@ export function PreparationRecipeModal({
             </div>
             <div>
               <h3 className="font-bold text-lg text-text">
-                Công thức mẻ: {preparation.name}
+                Công thức chế biến: {preparation.name}
               </h3>
               <p className="text-xs text-muted">
                 Sản lượng dự kiến mặc định:{' '}
@@ -148,7 +148,7 @@ export function PreparationRecipeModal({
             <>
               <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-muted px-1">
                 <span className="col-span-7">Nguyên liệu đầu vào</span>
-                <span className="col-span-4">Định lượng / mẻ</span>
+                <span className="col-span-4">Định lượng / lần</span>
                 <span className="col-span-1 text-right"></span>
               </div>
 
