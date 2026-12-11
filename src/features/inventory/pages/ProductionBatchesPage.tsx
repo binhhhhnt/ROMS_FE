@@ -75,9 +75,11 @@ export function ProductionBatchesPage() {
     try {
       setIsCancelling(true)
       await productionBatchApi.cancelBatch(cancellingBatch.id)
-      toast.success(`Đã hủy phiếu chế biến ${cancellingBatch.batchCode}`)
+      toast.success(`Đã hủy phiếu chế biến ${cancellingBatch.batchCode} và hoàn trả nguyên liệu`)
       setCancellingBatch(null)
       queryClient.invalidateQueries({ queryKey: ['production-batches'] })
+      queryClient.invalidateQueries({ queryKey: ['ingredients'] })
+      queryClient.invalidateQueries({ queryKey: ['stock-movements'] })
     } catch (err) {
       toast.error(getApiErrorMessage(err))
     } finally {
@@ -216,7 +218,7 @@ export function ProductionBatchesPage() {
                 <th className="py-3 px-4">Mã phiếu</th>
                 <th className="py-3 px-4">Bán thành phẩm</th>
                 <th className="py-3 px-4">Nguyên liệu đầu vào</th>
-                <th className="py-3 px-4 text-right">Dự kiến / Thực tế</th>
+                <th className="py-3 px-4 text-right">Sản lượng</th>
                 <th className="py-3 px-4 text-center">Trạng thái</th>
                 <th className="py-3 px-4">Thời gian</th>
                 {canExecute && <th className="py-3 px-4 text-right">Thao tác</th>}
@@ -265,12 +267,8 @@ export function ProductionBatchesPage() {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-right font-mono text-xs">
-                      <div className="text-muted">
-                        Dự kiến: {formatNumber(batch.expectedYield)} {batch.preparationUnit}
-                      </div>
                       <div className="font-bold text-text text-sm">
-                        Thực tế: {formatNumber(batch.actualYield)}{' '}
-                        {batch.actualYield !== null ? batch.preparationUnit : ''}
+                        {formatNumber(batch.expectedYield)} {batch.preparationUnit}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-center">{renderStatusBadge(batch.status)}</td>
@@ -366,7 +364,7 @@ export function ProductionBatchesPage() {
         title="Hủy phiếu chế biến"
         description={
           cancellingBatch
-            ? `Bạn có chắc muốn hủy phiếu "${cancellingBatch.batchCode}" (${cancellingBatch.preparationName})? Phiếu đang chế biến chưa trừ tồn kho.`
+            ? `Bạn có chắc muốn hủy phiếu "${cancellingBatch.batchCode}" (${cancellingBatch.preparationName})? Hệ thống sẽ hoàn trả lại nguyên liệu đầu vào về kho.`
             : ''
         }
         confirmText="Xác nhận hủy"

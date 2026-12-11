@@ -16,7 +16,6 @@ export interface ProductionBatchResponse {
   preparationUnit: string
   status: ProductionBatchStatus
   expectedYield: number
-  actualYield: number | null
   note: string | null
   createdById: number | null
   createdByName: string | null
@@ -28,23 +27,14 @@ export interface ProductionBatchResponse {
   inputs: BatchInputDto[]
 }
 
-export interface BatchInputRequest {
-  ingredientId: number
-  actualQuantity: number
-}
-
 export interface CreateProductionBatchRequest {
   preparationId: number
-  scaleFactor?: number
-  expectedYield?: number
+  targetYield: number
   note?: string
-  inputs?: BatchInputRequest[]
 }
 
 export interface CompleteProductionBatchRequest {
-  actualYield: number
   note?: string
-  inputs?: BatchInputRequest[]
 }
 
 export interface ProductionBatchFilterParams {

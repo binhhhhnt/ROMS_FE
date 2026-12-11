@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { X, Flame, AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
@@ -14,12 +14,11 @@ interface CreateProductionBatchModalProps {
   onClose: () => void
 }
 
-interface InputDraft {
-  ingredientId: number
-  ingredientName: string
-  unit: string
-  baseQuantity: number
-  actualQuantity: string
+const MEASURABLE_UNITS = new Set(['kg', 'g', 'gr', 'gram', 'l', 'lít', 'lit', 'ml'])
+
+function isMeasurableUnit(unit?: string | null): boolean {
+  if (!unit) return false
+  return MEASURABLE_UNITS.has(unit.trim().toLowerCase())
 }
 
 export function CreateProductionBatchModal({
@@ -28,10 +27,8 @@ export function CreateProductionBatchModal({
 }: CreateProductionBatchModalProps) {
   const queryClient = useQueryClient()
   const [selectedPrepId, setSelectedPrepId] = useState<string>('')
-  const [scaleFactor, setScaleFactor] = useState<string>('1')
-  const [expectedYield, setExpectedYield] = useState<string>('')
+  const [targetYield, setTargetYield] = useState<string>('')
   const [note, setNote] = useState<string>('')
-  const [inputs, setInputs] = useState<InputDraft[]>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const { data: prepsData } = useQuery({
@@ -58,83 +55,88 @@ export function CreateProductionBatchModal({
     enabled: isOpen,
   })
 
-  const stockByIngredientId = new Map(
-    (allIngredientsData?.content ?? []).map((ing) => [ing.id, ing.currentStock])
+  const stockByIngredientId = useMemo(
+    () => new Map((allIngredientsData?.content ?? []).map((ing) => [ing.id, ing.currentStock])),
+    [allIngredientsData]
   )
 
   useEffect(() => {
     if (!isOpen) {
       setSelectedPrepId('')
-      setScaleFactor('1')
-      setExpectedYield('')
+      setTargetYield('')
       setNote('')
-      setInputs([])
     }
   }, [isOpen])
 
   useEffect(() => {
-    if (!recipeData) {
-      setInputs([])
-      setExpectedYield('')
+    if (!recipeData?.expectedYield) {
+      setTargetYield('')
       return
     }
-    const scale = Number(scaleFactor) > 0 ? Number(scaleFactor) : 1
-    if (recipeData.expectedYield) {
-      setExpectedYield(String(Number((recipeData.expectedYield * scale).toFixed(3))))
-    }
-    setInputs(
-      recipeData.items.map((item) => ({
-        ingredientId: item.inputIngredientId,
-        ingredientName: item.inputIngredientName,
-        unit: item.inputIngredientUnit,
-        baseQuantity: item.quantityRequired,
-        actualQuantity: String(Number((item.quantityRequired * scale).toFixed(3))),
-      }))
-    )
-  }, [recipeData, scaleFactor])
-
-  if (!isOpen) return null
+    setTargetYield(String(recipeData.expectedYield))
+  }, [recipeData])
 
   const preparations = prepsData?.content ?? []
   const selectedPrep = preparations.find((p) => String(p.id) === selectedPrepId)
+  const measurable = isMeasurableUnit(selectedPrep?.unit)
+
+  const computedInputs = useMemo(() => {
+    if (!recipeData?.items?.length || !recipeData.expectedYield) return []
+    const parsedTarget = Number(targetYield)
+    if (!targetYield || isNaN(parsedTarget) || parsedTarget <= 0) return []
+    const baseYield = recipeData.expectedYield
+    return recipeData.items.map((item) => {
+      const qty = Math.round(((item.quantityRequired * parsedTarget) / baseYield) * 1000) / 1000
+      return {
+        ingredientId: item.inputIngredientId,
+        ingredientName: item.inputIngredientName,
+        unit: item.inputIngredientUnit,
+        computedQuantity: qty,
+      }
+    })
+  }, [recipeData, targetYield])
+
+  if (!isOpen) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!selectedPrepId) {
-      toast.error('Vui lòng chọn bán thành phẩm cần nấu')
+      toast.error('Vui lòng chọn bán thành phẩm cần chế biến')
       return
     }
-    if (inputs.length === 0) {
+    if (!recipeData?.items?.length) {
       toast.error('Bán thành phẩm này chưa có công thức chế biến')
       return
     }
 
-    const parsedYield = Number(expectedYield)
-    if (!expectedYield || isNaN(parsedYield) || parsedYield <= 0) {
-      toast.error('Sản lượng dự kiến phải > 0')
+    const parsedTarget = Number(targetYield)
+    if (!targetYield || isNaN(parsedTarget) || parsedTarget <= 0) {
+      toast.error('Số lượng bán thành phẩm muốn chế biến phải > 0')
       return
     }
 
-    const parsedInputs: Array<{ ingredientId: number; actualQuantity: number }> = []
-    for (const row of inputs) {
-      const qty = Number(row.actualQuantity)
-      if (!row.actualQuantity || isNaN(qty) || qty <= 0) {
-        toast.error(`Số lượng thực tế của "${row.ingredientName}" phải > 0`)
-        return
-      }
-      parsedInputs.push({ ingredientId: row.ingredientId, actualQuantity: qty })
+    if (!measurable && !Number.isInteger(parsedTarget)) {
+      toast.error(`Đơn vị "${selectedPrep?.unit ?? ''}" bắt buộc nhập số nguyên`)
+      return
+    }
+
+    if (computedInputs.some((i) => i.computedQuantity <= 0)) {
+      toast.error('Số lượng thành phẩm quá nhỏ khiến lượng nguyên liệu tính được bị về 0')
+      return
     }
 
     try {
       setIsSubmitting(true)
       await productionBatchApi.createBatch({
         preparationId: Number(selectedPrepId),
-        expectedYield: parsedYield,
+        targetYield: parsedTarget,
         note: note.trim() || undefined,
-        inputs: parsedInputs,
       })
       toast.success(`Đã tạo phiếu chế biến "${selectedPrep?.name ?? ''}"`)
       queryClient.invalidateQueries({ queryKey: ['production-batches'] })
+      queryClient.invalidateQueries({ queryKey: ['ingredients'] })
+      queryClient.invalidateQueries({ queryKey: ['ingredients-active-stock'] })
+      queryClient.invalidateQueries({ queryKey: ['stock-movements'] })
       onClose()
     } catch (err) {
       toast.error(getApiErrorMessage(err))
@@ -154,7 +156,7 @@ export function CreateProductionBatchModal({
             <div>
               <h3 className="font-bold text-lg text-text">Tạo phiếu chế biến mới</h3>
               <p className="text-xs text-muted">
-                Phiếu mới ở trạng thái Đang chế biến — tồn kho chỉ thay đổi khi xác nhận Hoàn thành.
+                Nhập số lượng thành phẩm — tạo phiếu sẽ trừ ngay nguyên liệu đầu vào trong kho.
               </p>
             </div>
           </div>
@@ -186,83 +188,69 @@ export function CreateProductionBatchModal({
 
           {selectedPrepId && (
             <>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-text">Số lần</label>
-                  <Input
-                    type="number"
-                    step="any"
-                    min="0.001"
-                    value={scaleFactor}
-                    onChange={(e) => setScaleFactor(e.target.value)}
-                    placeholder="1"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-text">
-                    Sản lượng dự kiến ({selectedPrep?.unit})
-                  </label>
-                  <Input
-                    type="number"
-                    step="any"
-                    min="0.001"
-                    value={expectedYield}
-                    onChange={(e) => setExpectedYield(e.target.value)}
-                  />
-                </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-semibold text-text">
+                  Số lượng {selectedPrep?.name} muốn chế biến ({selectedPrep?.unit})
+                </label>
+                <Input
+                  type="number"
+                  step={measurable ? '0.001' : '1'}
+                  min={measurable ? '0.001' : '1'}
+                  value={targetYield}
+                  onChange={(e) => setTargetYield(e.target.value)}
+                  placeholder={measurable ? 'Ví dụ: 5 hoặc 3.5' : 'Nhập số nguyên, ví dụ: 18'}
+                />
+                <span className="text-[11px] text-muted">
+                  Định mức công thức: {recipeData?.expectedYield ?? '—'} {selectedPrep?.unit}
+                  {!measurable && ' • Đơn vị đếm chỉ cho phép nhập số nguyên'}
+                </span>
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-xs font-semibold text-text">
-                  Nguyên liệu đầu vào (theo công thức)
+                  Nguyên liệu cần sử dụng (tự tính theo công thức)
                 </label>
                 {isLoadingRecipe ? (
                   <div className="text-xs text-muted py-3">Đang nạp công thức...</div>
-                ) : inputs.length === 0 ? (
+                ) : !recipeData?.items?.length ? (
                   <div className="p-3 rounded-lg bg-status-cancelled/10 border border-status-cancelled/30 text-xs text-status-cancelled flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>Bán thành phẩm này chưa được thiết lập công thức.</span>
                   </div>
+                ) : computedInputs.length === 0 ? (
+                  <div className="text-xs text-muted py-2">
+                    Nhập số lượng thành phẩm hợp lệ để xem định lượng nguyên liệu.
+                  </div>
                 ) : (
                   <div className="flex flex-col gap-2 bg-surface/30 border border-border rounded-xl p-3">
-                    {inputs.map((row, idx) => {
+                    {computedInputs.map((row) => {
                       const currentStock = stockByIngredientId.get(row.ingredientId)
                       const isInsufficient =
-                        currentStock !== undefined &&
-                        Number(row.actualQuantity) > currentStock
+                        currentStock !== undefined && row.computedQuantity > currentStock
                       return (
-                        <div key={row.ingredientId} className="grid grid-cols-12 gap-2 items-center">
-                          <div className="col-span-7 min-w-0">
-                            <div className="text-xs font-medium text-text truncate">
+                        <div
+                          key={row.ingredientId}
+                          className="flex items-center justify-between gap-2 text-xs py-1 border-b last:border-b-0 border-border/50"
+                        >
+                          <div className="min-w-0">
+                            <div className="font-medium text-text truncate">
                               {row.ingredientName}
                             </div>
                             {currentStock !== undefined && (
                               <div
-                                className={`text-[11px] ${isInsufficient ? 'text-status-cancelled font-medium' : 'text-muted'
-                                  }`}
+                                className={`text-[11px] ${
+                                  isInsufficient ? 'text-status-cancelled font-medium' : 'text-muted'
+                                }`}
                               >
                                 Tồn kho: {currentStock} {row.unit}
                               </div>
                             )}
                           </div>
-                          <div className="col-span-5 flex items-center gap-1.5">
-                            <Input
-                              type="number"
-                              step="any"
-                              min="0.001"
-                              value={row.actualQuantity}
-                              onChange={(e) => {
-                                const val = e.target.value
-                                setInputs((prev) =>
-                                  prev.map((item, i) =>
-                                    i === idx ? { ...item, actualQuantity: val } : item
-                                  )
-                                )
-                              }}
-                            />
-                            <span className="text-xs text-muted w-12 truncate shrink-0">
-                              {row.unit}
-                            </span>
+                          <div className="font-mono font-bold text-primary shrink-0">
+                            {row.computedQuantity.toLocaleString('vi-VN', {
+                              maximumFractionDigits: 3,
+                            })}{' '}
+                            {row.unit}
                           </div>
                         </div>
                       )
@@ -291,7 +279,7 @@ export function CreateProductionBatchModal({
               type="submit"
               variant="primary"
               isLoading={isSubmitting}
-              disabled={!selectedPrepId || inputs.length === 0}
+              disabled={!selectedPrepId || computedInputs.length === 0}
             >
               Tạo phiếu chế biến
             </Button>
