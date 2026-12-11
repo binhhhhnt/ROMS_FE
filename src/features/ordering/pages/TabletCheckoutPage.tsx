@@ -108,7 +108,6 @@ export function TabletCheckoutPage() {
 
       const createdOrder = await orderApi.createOrder(orderPayload)
 
-      toast.success(`Đã gửi đơn #${createdOrder.id} vào bếp thành công!`)
       clearCart()
 
       // Navigate to order-success screen (FE-004)
@@ -241,11 +240,6 @@ export function TabletCheckoutPage() {
               variant="outline"
               onClick={() => {
                 removeItem(unavailableItem.menuItemId!)
-                toast.success(
-                  unavailableItem.name
-                    ? `Đã bỏ món "${unavailableItem.name}" khỏi giỏ hàng.`
-                    : 'Đã bỏ món khỏi giỏ hàng.'
-                )
                 setUnavailableItem(null)
                 setErrorMessage(null)
               }}

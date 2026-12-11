@@ -242,6 +242,13 @@ export function QrOrderTrackingPage() {
                       </span>
                     </div>
 
+                    {isOrderCancelled && order.terminationReason && (
+                      <div className="rounded-lg bg-red-50 border border-red-200 px-2.5 py-1.5 text-xs text-red-700">
+                        <span className="font-semibold">Lý do hủy đơn: </span>
+                        {order.terminationReason}
+                      </div>
+                    )}
+
                     <div className="space-y-2.5 border-t border-border/60 pt-2.5">
                       {order.items.map((item) => {
                         const statusMeta = ITEM_STATUS_LABEL[item.status] || {
@@ -268,6 +275,11 @@ export function QrOrderTrackingPage() {
                               </p>
                               {item.note && (
                                 <p className="text-xs text-muted">Ghi chú: {item.note}</p>
+                              )}
+                              {isItemCancelled && item.terminationReason && (
+                                <p className="text-xs text-red-600 mt-0.5">
+                                  Lý do hủy: {item.terminationReason}
+                                </p>
                               )}
                             </div>
 

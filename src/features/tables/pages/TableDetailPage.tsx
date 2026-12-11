@@ -29,6 +29,8 @@ import {
 import { StaffOrderModal } from '@/features/ordering/components/StaffOrderModal'
 import { TableItemReturnModal } from '@/features/ordering/components/TableItemReturnModal'
 import { CancelItemModal } from '@/features/ordering/components/CancelItemModal'
+import { BillPreviewModal } from '@/features/billing/components/BillPreviewModal'
+import { useAuthStore } from '@/app/store/authStore'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { useReadyDishesStore } from '@/features/tables/store/readyDishesStore'
 import { ConfirmDialog } from '@/shared/components/ui/confirm-dialog'
@@ -46,6 +48,10 @@ export function TableDetailPage() {
   const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false)
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false)
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false)
+  const [isBillPreviewOpen, setIsBillPreviewOpen] = useState(false)
+
+  const currentUser = useAuthStore((state) => state.user)
+  const canCheckout = currentUser?.role === 'OWNER' || currentUser?.role === 'CASHIER_STAFF'
 
   const [servingItemId, setServingItemId] = useState<number | null>(null)
   const [isServingAll, setIsServingAll] = useState(false)
@@ -539,15 +545,27 @@ export function TableDetailPage() {
               </Button>
 
               {hasBillableOrders ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleOpenCheckout}
-                  className="h-9 px-3 text-xs font-semibold text-primary border-primary/40 hover:bg-muted-bg"
-                >
-                  <Receipt className="w-3.5 h-3.5 mr-1" />
-                  Thanh toán
-                </Button>
+                canCheckout ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleOpenCheckout}
+                    className="h-9 px-3 text-xs font-semibold text-primary border-primary/40 hover:bg-muted-bg"
+                  >
+                    <Receipt className="w-3.5 h-3.5 mr-1" />
+                    Thanh toán
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsBillPreviewOpen(true)}
+                    className="h-9 px-3 text-xs font-semibold text-primary border-primary/40 hover:bg-muted-bg"
+                  >
+                    <Receipt className="w-3.5 h-3.5 mr-1" />
+                    Xem tạm tính
+                  </Button>
+                )
               ) : (
                 <Button
                   variant="destructiveOutline"
@@ -837,6 +855,13 @@ export function TableDetailPage() {
         confirmText="Đóng phiên"
         cancelText="Hủy bỏ"
         variant="warning"
+      />
+
+      <BillPreviewModal
+        isOpen={isBillPreviewOpen}
+        onClose={() => setIsBillPreviewOpen(false)}
+        sessionId={activeSessionId ?? null}
+        tableCode={table?.tableCode}
       />
     </div>
   )

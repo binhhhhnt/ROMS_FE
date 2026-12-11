@@ -116,15 +116,13 @@ export function AppRoutes() {
             <Route element={<RoleGuard allowedRoles={['CASHIER_STAFF', 'OWNER']} />}>
               <Route path="/owner/dashboard" element={<OwnerDashboardPage />} />
               <Route path="/owner/expenses" element={<ExpensesPage />} />
+              <Route path="/owner/bills" element={<BillsPage />} />
+              <Route path="/sessions/:sessionId/checkout" element={<SessionCheckoutPage />} />
+              <Route path="/staff/sessions/:sessionId/checkout" element={<SessionCheckoutPage />} />
               <Route path="/owner/reports/revenue" element={<RevenueReportPage />} />
               <Route path="/owner/reports/popular-items" element={<PopularItemsReportPage />} />
               <Route path="/owner/reports/profit" element={<ProfitReportPage />} />
               <Route path="/owner/reports/operations" element={<OperationsReportPage />} />
-            </Route>
-
-            {/* Bill History Routes (Service Staff, Cashier & Owner) */}
-            <Route element={<RoleGuard allowedRoles={['SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
-              <Route path="/owner/bills" element={<BillsPage />} />
             </Route>
 
             {/* Inventory Staff & Owner Routes */}
@@ -146,8 +144,6 @@ export function AppRoutes() {
               <Route path="/staff/tables/:tableId" element={<TableDetailPage />} />
               <Route path="/sessions/:sessionId" element={<SessionDetailPage />} />
               <Route path="/staff/sessions/:sessionId" element={<SessionDetailPage />} />
-              <Route path="/sessions/:sessionId/checkout" element={<SessionCheckoutPage />} />
-              <Route path="/staff/sessions/:sessionId/checkout" element={<SessionCheckoutPage />} />
               <Route path="/sessions/history" element={<SessionHistoryPage />} />
               <Route path="/staff/sessions/history" element={<SessionHistoryPage />} />
               <Route path="/sessions/:sessionId/history" element={<SessionHistoryPage />} />

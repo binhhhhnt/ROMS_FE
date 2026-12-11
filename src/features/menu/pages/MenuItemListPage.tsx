@@ -153,22 +153,6 @@ export function MenuItemListPage() {
           {data?.content.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center">
               <h2 className="font-semibold text-primary">Không có món phù hợp</h2>
-              <p className="mt-2 text-sm text-muted">
-                Thử đổi bộ lọc hoặc nhập dữ liệu từ file Excel / tạo món mới.
-              </p>
-              <div className="mt-4 flex items-center justify-center gap-3">
-                <Button variant="outline" onClick={filters.reset}>
-                  Về danh sách đầu tiên
-                </Button>
-                <Button
-                  variant="primary"
-                  onClick={() => setIsImportModalOpen(true)}
-                  className="gap-1.5"
-                >
-                  <Upload className="h-4 w-4" />
-                  Nhập file Excel
-                </Button>
-              </div>
             </div>
           ) : (
             <div

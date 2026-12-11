@@ -31,11 +31,6 @@ export function PartialReadyModal({
 
   if (!isOpen) return null
 
-  const quickOptions = Array.from(
-    { length: Math.min(maxQuantity, 6) },
-    (_, idx) => idx + 1
-  )
-
   const handleSubmit = async () => {
     await onConfirm(readyQty)
     onClose()

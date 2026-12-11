@@ -133,7 +133,7 @@ export function CreateProductionBatchModal({
         note: note.trim() || undefined,
         inputs: parsedInputs,
       })
-      toast.success(`Đã tạo mẻ chế biến "${selectedPrep?.name ?? ''}"`)
+      toast.success(`Đã tạo phiếu chế biến "${selectedPrep?.name ?? ''}"`)
       queryClient.invalidateQueries({ queryKey: ['production-batches'] })
       onClose()
     } catch (err) {
@@ -152,9 +152,9 @@ export function CreateProductionBatchModal({
               <Flame className="w-5 h-5 text-accent" />
             </div>
             <div>
-              <h3 className="font-bold text-lg text-text">Tạo mẻ chế biến mới</h3>
+              <h3 className="font-bold text-lg text-text">Tạo phiếu chế biến mới</h3>
               <p className="text-xs text-muted">
-                Mẻ mới ở trạng thái Đang nấu — tồn kho chỉ thay đổi khi xác nhận Hoàn thành.
+                Phiếu mới ở trạng thái Đang chế biến — tồn kho chỉ thay đổi khi xác nhận Hoàn thành.
               </p>
             </div>
           </div>
@@ -188,7 +188,7 @@ export function CreateProductionBatchModal({
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-text">Hệ số mẻ (tùy chọn)</label>
+                  <label className="text-xs font-semibold text-text">Số lần</label>
                   <Input
                     type="number"
                     step="any"
@@ -238,9 +238,8 @@ export function CreateProductionBatchModal({
                             </div>
                             {currentStock !== undefined && (
                               <div
-                                className={`text-[11px] ${
-                                  isInsufficient ? 'text-status-cancelled font-medium' : 'text-muted'
-                                }`}
+                                className={`text-[11px] ${isInsufficient ? 'text-status-cancelled font-medium' : 'text-muted'
+                                  }`}
                               >
                                 Tồn kho: {currentStock} {row.unit}
                               </div>
@@ -294,7 +293,7 @@ export function CreateProductionBatchModal({
               isLoading={isSubmitting}
               disabled={!selectedPrepId || inputs.length === 0}
             >
-              Tạo mẻ chế biến
+              Tạo phiếu chế biến
             </Button>
           </div>
         </form>

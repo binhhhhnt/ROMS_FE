@@ -149,7 +149,7 @@ export function StockMovementsPage() {
             <option value="ORDER_CONSUMPTION">Xuất chế biến</option>
             <option value="INVENTORY_ADJUSTMENT">Điều chỉnh kiểm kê</option>
             <option value="ORDER_RETURN">Hoàn trả kiểm đồ</option>
-            <option value="PRODUCTION_CONSUMPTION">Xuất nấu mẻ</option>
+            <option value="PRODUCTION_CONSUMPTION">Xuất chế biến BTP</option>
             <option value="PRODUCTION_OUTPUT">Nhập thành phẩm</option>
           </select>
 

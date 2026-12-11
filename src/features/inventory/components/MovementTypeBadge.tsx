@@ -55,7 +55,7 @@ export function MovementTypeBadge({ type }: MovementTypeBadgeProps) {
           className="border-status-cooking text-status-cooking bg-status-cooking/10 flex items-center gap-1 font-medium"
         >
           <Flame className="w-3.5 h-3.5" />
-          <span>Xuất nấu mẻ</span>
+          <span>Xuất chế biến BTP</span>
         </Badge>
       )
     case 'PRODUCTION_OUTPUT':

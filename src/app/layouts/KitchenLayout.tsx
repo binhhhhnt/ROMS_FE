@@ -11,6 +11,7 @@ import { useKdsSettingsStore, type KdsBellMode } from '@/features/kitchen/store/
 import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
 import { KdsLeftSidebar, type KdsNavItem } from '@/features/kitchen/components/KdsLeftSidebar'
 import { KdsStationPickerModal } from '@/features/kitchen/components/KdsStationPickerModal'
+import { KdsNotificationsButton } from '@/features/kitchen/components/KdsNotificationsButton'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { Button } from '@/shared/components/ui/button'
 import { ChefHat, LogOut, Flame, Layers, CheckCircle2, UtensilsCrossed, BookOpen, LayoutDashboard, Menu, BellRing, Monitor, Ban } from 'lucide-react'
@@ -185,7 +186,7 @@ export function KitchenLayout() {
             if (audioRef.current && (audioRef.current.paused || !audioRef.current.loop)) {
               audioRef.current.loop = true
               audioRef.current.currentTime = 0
-              audioRef.current.play().catch(() => {})
+              audioRef.current.play().catch(() => { })
             }
             return
           }
@@ -322,7 +323,7 @@ export function KitchenLayout() {
 
   const extraNavItems: KdsNavItem[] = [
     { label: 'Trạng thái món', path: '/kitchen/menu-availability', icon: UtensilsCrossed },
-    { label: 'Mẻ chế biến', path: '/kitchen/production-batches', icon: Flame },
+    { label: 'Phiếu chế biến BTS', path: '/kitchen/production-batches', icon: Flame },
     { label: 'Công thức (BOM)', path: '/kitchen/recipes', icon: BookOpen },
   ]
 
@@ -386,6 +387,8 @@ export function KitchenLayout() {
               <span className="max-w-[140px] truncate">{currentStationLabel}</span>
             </span>
           )}
+
+          <KdsNotificationsButton />
 
           <span className="text-xs text-white/80 hidden sm:inline">
             {user?.role === 'OWNER' ? 'Quản lý: ' : 'Đầu bếp: '}<strong>{user?.fullName || user?.username}</strong>

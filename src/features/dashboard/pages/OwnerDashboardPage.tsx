@@ -239,7 +239,7 @@ export function OwnerDashboardPage() {
                   <div className="w-7 h-7 rounded-md bg-accent/15 text-accent flex items-center justify-center">
                     <ClipboardList className="w-3.5 h-3.5" />
                   </div>
-                  <span>Theo dõi Danh sách Order</span>
+                  <span>Theo dõi Danh sách đơn</span>
                 </div>
                 <ArrowRight className="w-4 h-4 text-muted" />
               </Link>

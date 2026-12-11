@@ -33,6 +33,7 @@ export interface UpdateIngredientRequest {
 export interface IngredientFilterParams {
   isActive?: boolean
   ingredientType?: IngredientType
+  search?: string
   page?: number
   size?: number
   sort?: string

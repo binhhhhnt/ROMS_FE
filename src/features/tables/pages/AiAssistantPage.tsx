@@ -228,14 +228,6 @@ export function AiAssistantPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-bold tracking-tight">Trợ lý Ẩm thực ROMS AI</h1>
-              <Badge variant="cooking" className="bg-white/20 text-white text-[11px] hover:bg-white/30">
-                Gemini AI
-              </Badge>
-              {table?.activeSessionId && (
-                <Badge variant="secondary" className="bg-white/15 text-white/90 text-[10px]">
-                  Phiên #{table.activeSessionId}
-                </Badge>
-              )}
             </div>
             <p className="text-xs text-white/80">
               Gợi ý món chuẩn vị • Kiểm tra nguyên vật liệu tồn kho theo thời gian thực

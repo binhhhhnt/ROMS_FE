@@ -22,7 +22,7 @@ export function CartSummary() {
         <div className="flex flex-col gap-3 text-sm">
           <div className="flex items-center justify-between text-muted">
             <span>Tổng số lượng món</span>
-            <span className="font-semibold text-text">{itemCount} phần</span>
+            <span className="font-semibold text-text">{itemCount}</span>
           </div>
           <div className="my-1 h-px bg-border" />
           <div className="flex flex-wrap items-baseline justify-between gap-2">

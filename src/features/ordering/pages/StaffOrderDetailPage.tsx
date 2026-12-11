@@ -221,7 +221,7 @@ export function StaffOrderDetailPage() {
         <Link to="/staff/orders">
           <Button variant="primary" size="md">
             <ArrowLeft className="w-4 h-4 mr-1.5" />
-            Về danh sách Order
+            Về danh sách đơn
           </Button>
         </Link>
       </div>
@@ -237,7 +237,7 @@ export function StaffOrderDetailPage() {
         <Link to="/staff/orders" className="inline-block">
           <Button type="button" variant="outline" size="sm" className="h-9 px-3 text-xs font-medium gap-1.5">
             <ArrowLeft className="w-4 h-4 shrink-0" />
-            Quay lại danh sách Order
+            Quay lại danh sách đơn
           </Button>
         </Link>
 
@@ -314,7 +314,7 @@ export function StaffOrderDetailPage() {
               <h1 className="text-xl font-bold text-text">
                 {order.tableCode ? `Bàn ${order.tableCode}` : `Bàn #${order.tableId}`}
               </h1>
-              <span className="text-xs font-mono text-muted">
+              <span className="text-base sm:text-lg font-mono font-bold px-2.5 py-0.5 rounded-md bg-primary/10 text-primary">
                 Đơn #{order.id}
               </span>
               {getOrderStatusIndicator(order.status)}
