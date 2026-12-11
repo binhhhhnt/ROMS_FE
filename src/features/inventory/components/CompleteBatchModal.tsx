@@ -17,56 +17,28 @@ interface CompleteBatchModalProps {
 
 export function CompleteBatchModal({ isOpen, onClose, batch }: CompleteBatchModalProps) {
   const queryClient = useQueryClient()
-  const [actualYield, setActualYield] = useState('')
   const [note, setNote] = useState('')
-  const [inputValues, setInputValues] = useState<Array<{ ingredientId: number; name: string; unit: string; actualQuantity: string }>>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
     if (batch) {
-      setActualYield(
-        batch.actualYield !== null && batch.actualYield !== undefined
-          ? String(batch.actualYield)
-          : String(batch.expectedYield)
-      )
       setNote(batch.note ?? '')
-      setInputValues(
-        batch.inputs.map((i) => ({
-          ingredientId: i.ingredientId,
-          name: i.ingredientName,
-          unit: i.unit,
-          actualQuantity: String(i.actualQuantity),
-        }))
-      )
     }
   }, [batch, isOpen])
 
   if (!isOpen || !batch) return null
 
+  const formatNumber = (num: number | null | undefined) => {
+    if (num === null || num === undefined) return '—'
+    return Number(num).toLocaleString('vi-VN', { maximumFractionDigits: 3 })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const parsedYield = Number(actualYield)
-    if (!actualYield || isNaN(parsedYield) || parsedYield <= 0) {
-      toast.error('Sản lượng thực tế phải > 0')
-      return
-    }
-
-    const payloadInputs: Array<{ ingredientId: number; actualQuantity: number }> = []
-    for (const row of inputValues) {
-      const qty = Number(row.actualQuantity)
-      if (!row.actualQuantity || isNaN(qty) || qty <= 0) {
-        toast.error(`Lượng thực tế của "${row.name}" phải > 0`)
-        return
-      }
-      payloadInputs.push({ ingredientId: row.ingredientId, actualQuantity: qty })
-    }
-
     try {
       setIsSubmitting(true)
       await productionBatchApi.completeBatch(batch.id, {
-        actualYield: parsedYield,
         note: note.trim() || undefined,
-        inputs: payloadInputs,
       })
       toast.success(`Đã hoàn thành phiếu ${batch.batchCode}! Kho đã được cập nhật.`)
       queryClient.invalidateQueries({ queryKey: ['production-batches'] })
@@ -107,51 +79,27 @@ export function CompleteBatchModal({ isOpen, onClose, batch }: CompleteBatchModa
         </div>
 
         <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 flex flex-col gap-4 pr-1">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-text">
-              Sản lượng thực tế thu được ({batch.preparationUnit})
-            </label>
-            <Input
-              type="number"
-              step="any"
-              min="0.001"
-              value={actualYield}
-              onChange={(e) => setActualYield(e.target.value)}
-            />
-            <span className="text-[11px] text-muted">
-              Sản lượng dự kiến: {batch.expectedYield} {batch.preparationUnit}
+          <div className="p-3 rounded-xl bg-surface/40 border border-border flex items-center justify-between">
+            <span className="text-xs font-semibold text-text">Sản lượng nhập kho bán thành phẩm</span>
+            <span className="font-mono font-bold text-base text-status-ready">
+              +{formatNumber(batch.expectedYield)} {batch.preparationUnit}
             </span>
           </div>
 
           <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-text">
-              Nguyên liệu thực tế đã dùng
+              Nguyên liệu đã xuất cho phiếu
             </label>
             <div className="flex flex-col gap-2 bg-surface/30 border border-border rounded-xl p-3">
-              {inputValues.map((row, idx) => (
-                <div key={row.ingredientId} className="grid grid-cols-12 gap-2 items-center">
-                  <div className="col-span-7 text-xs font-medium text-text truncate">
-                    {row.name}
-                  </div>
-                  <div className="col-span-5 flex items-center gap-1.5">
-                    <Input
-                      type="number"
-                      step="any"
-                      min="0.001"
-                      value={row.actualQuantity}
-                      onChange={(e) => {
-                        const val = e.target.value
-                        setInputValues((prev) =>
-                          prev.map((item, i) =>
-                            i === idx ? { ...item, actualQuantity: val } : item
-                          )
-                        )
-                      }}
-                    />
-                    <span className="text-xs text-muted w-12 truncate shrink-0">
-                      {row.unit}
-                    </span>
-                  </div>
+              {batch.inputs.map((row) => (
+                <div
+                  key={row.ingredientId}
+                  className="flex items-center justify-between gap-2 text-xs py-1 border-b last:border-b-0 border-border/50"
+                >
+                  <span className="font-medium text-text truncate">{row.ingredientName}</span>
+                  <span className="font-mono font-semibold text-muted shrink-0">
+                    -{formatNumber(row.actualQuantity)} {row.unit}
+                  </span>
                 </div>
               ))}
             </div>

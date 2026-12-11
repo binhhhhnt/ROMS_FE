@@ -174,7 +174,10 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   BATCH_NOT_CANCELLABLE: 'Chỉ có thể hủy phiếu chế biến đang ở trạng thái Đang chế biến.',
   BATCH_ALREADY_COMPLETED: 'Phiếu chế biến này đã được xác nhận hoàn thành trước đó.',
   BATCH_CANCELLED: 'Không thể hoàn thành phiếu chế biến đã bị hủy.',
-  ACTUAL_YIELD_REQUIRED: 'Vui lòng nhập sản lượng thực tế (> 0) khi hoàn thành phiếu.',
+  INVALID_TARGET_YIELD: 'Số lượng bán thành phẩm muốn chế biến phải lớn hơn 0.',
+  INTEGER_YIELD_REQUIRED: 'Đơn vị đếm của bán thành phẩm bắt buộc phải nhập số nguyên (>= 1).',
+  INPUT_QUANTITY_TOO_SMALL:
+    'Số lượng thành phẩm quá nhỏ khiến lượng nguyên liệu tính được bị làm tròn về 0.',
 }
 
 const PATTERN_TRANSLATIONS: Array<[RegExp, string]> = [
