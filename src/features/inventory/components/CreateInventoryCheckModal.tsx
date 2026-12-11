@@ -89,6 +89,10 @@ export function CreateInventoryCheckModal({
     setItems((prev) => prev.filter((_, idx) => idx !== index))
   }
 
+  const handleClearAll = () => {
+    setItems([])
+  }
+
   const handleQuantityChange = (index: number, val: string) => {
     setItems((prev) =>
       prev.map((item, idx) => (idx === index ? { ...item, actualQuantity: val } : item))
@@ -153,7 +157,7 @@ export function CreateInventoryCheckModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-card border border-border rounded-2xl p-4 sm:p-6 max-w-4xl w-full max-h-[90vh] shadow-2xl flex flex-col gap-4 text-left overflow-hidden">
+      <div className="bg-card border border-border rounded-2xl p-4 sm:p-6 max-w-6xl w-[95vw] max-h-[92vh] shadow-2xl flex flex-col gap-4 text-left overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-border shrink-0">
           <div className="flex items-center gap-2.5">
@@ -254,7 +258,17 @@ export function CreateInventoryCheckModal({
                   <th className="py-2.5 px-3 w-36 text-right">Thực tế đếm</th>
                   <th className="py-2.5 px-3 w-28 text-right">Chênh lệch</th>
                   <th className="py-2.5 px-3">Lý do điều chỉnh</th>
-                  <th className="py-2.5 px-3 w-12 text-center">Xóa</th>
+                  <th className="py-2.5 px-3 w-24 text-center">
+                    <button
+                      type="button"
+                      onClick={handleClearAll}
+                      disabled={items.length === 0}
+                      title="Xóa toàn bộ nguyên vật liệu khỏi danh sách kiểm kê"
+                      className="px-2 py-1 rounded-md border border-border bg-background text-[11px] font-semibold normal-case text-status-cancelled hover:bg-status-cancelled/10 hover:border-status-cancelled/40 disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
+                    >
+                      Xóa hết
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
