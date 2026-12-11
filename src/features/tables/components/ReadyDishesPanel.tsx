@@ -392,7 +392,7 @@ export function KitchenNotificationsPanel({
                 {alerts.length === 0 ? (
                   <div className="p-6 text-center text-muted text-sm">
                     <AlertTriangle className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                    Chưa có thông báo thay đổi món từ bếp
+                    Chưa có thông báo từ bếp
                   </div>
                 ) : (
                   alerts.map((alert) => {

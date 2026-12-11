@@ -59,7 +59,7 @@ export function OrderProgressCard({
       case 'COOKING':
         return <Badge variant="cooking" className="text-[11px]">Đang xử lý</Badge>
       case 'READY':
-        return <Badge variant="ready" className="text-[11px] animate-pulse">Sẵn sàng phục vụ</Badge>
+        return <Badge variant="ready" className="text-[11px]">Sẵn sàng phục vụ</Badge>
       case 'COMPLETED':
         return <Badge variant="completed" className="text-[11px]">Hoàn thành</Badge>
       case 'CANCELLED':

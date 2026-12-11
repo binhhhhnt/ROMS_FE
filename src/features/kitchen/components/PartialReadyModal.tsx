@@ -67,25 +67,6 @@ export function PartialReadyModal({
           </div>
         </div>
 
-        {/* Quick pick buttons for touch screens */}
-        <div className="flex flex-wrap gap-2">
-          {quickOptions.map((n) => (
-            <button
-              key={n}
-              type="button"
-              disabled={isLoading}
-              onClick={() => setReadyQty(n)}
-              className={`h-10 min-w-[2.75rem] px-3 rounded-lg font-mono font-bold text-sm border transition-colors cursor-pointer ${
-                readyQty === n
-                  ? 'bg-status-ready text-white border-status-ready'
-                  : 'bg-surface/40 text-text border-border hover:border-status-ready'
-              }`}
-            >
-              {n}x
-            </button>
-          ))}
-        </div>
-
         {/* Fine-tune stepper */}
         <div className="flex items-center justify-between p-3 rounded-lg bg-surface/40 border border-border">
           <div className="flex items-center gap-2">
