@@ -249,7 +249,7 @@ export function ProductionBatchesPage() {
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-text">{batch.preparationName}</div>
                       {batch.note && (
-                        <div className="text-[11px] text-muted truncate max-w-[200px]">
+                        <div className="text-[11px] text-muted max-w-[260px] break-words whitespace-normal mt-0.5">
                           {batch.note}
                         </div>
                       )}
