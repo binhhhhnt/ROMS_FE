@@ -87,6 +87,17 @@ export function TableCard({
         <Users className="w-3.5 h-3.5 shrink-0" />
         <span>{table.capacity}</span>
       </span>
+
+      {isMerged && (
+        <span
+          className={cn(
+            'text-[10px] font-semibold truncate max-w-full leading-tight',
+            isOccupied ? 'text-white/90' : 'text-muted'
+          )}
+        >
+          Gộp: {table.mergedTableCodes!.join(', ')}
+        </span>
+      )}
     </button>
   )
 }
