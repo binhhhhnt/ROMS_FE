@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { X } from 'lucide-react'
@@ -23,7 +23,6 @@ const stationSchema = z.object({
     .min(1, 'Vui lòng nhập mã trạm')
     .max(50, 'Mã trạm tối đa 50 ký tự')
     .regex(/^[A-Za-z0-9_-]+$/, 'Mã trạm chỉ gồm chữ, số, dấu gạch ngang hoặc gạch dưới'),
-  isActive: z.boolean(),
 })
 
 type StationFormValues = z.infer<typeof stationSchema>
@@ -45,19 +44,14 @@ export function KitchenStationFormModal({
   const {
     register,
     handleSubmit,
-    control,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<StationFormValues>({
     resolver: zodResolver(stationSchema),
     defaultValues: {
       name: station?.name ?? '',
       code: station?.code ?? '',
-      isActive: station?.isActive ?? true,
     },
   })
-
-  const isActive = useWatch({ control, name: 'isActive' })
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -77,7 +71,7 @@ export function KitchenStationFormModal({
       await onSave({
         name: values.name.trim(),
         code: values.code.trim().toUpperCase(),
-        isActive: values.isActive,
+        isActive: station?.isActive ?? true,
         version: station?.version,
       })
     } catch (error) {
@@ -149,32 +143,6 @@ export function KitchenStationFormModal({
             />
             {errors.code && (
               <p className="mt-1 text-xs text-status-cancelled">{errors.code.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="station-active" className="mb-1.5 block text-sm font-semibold">
-              Trạng thái hoạt động
-            </label>
-            <select
-              id="station-active"
-              disabled={Boolean(station?.isDefault)}
-              value={isActive ? 'active' : 'inactive'}
-              onChange={(e) =>
-                setValue('isActive', e.target.value === 'active', {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-              className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60"
-            >
-              <option value="active">Đang hoạt động</option>
-              <option value="inactive">Ngừng hoạt động</option>
-            </select>
-            {station?.isDefault && (
-              <p className="mt-1 text-xs text-muted">
-                Trạm mặc định luôn hoạt động và không thể vô hiệu hóa.
-              </p>
             )}
           </div>
 

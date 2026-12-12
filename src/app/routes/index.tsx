@@ -137,13 +137,8 @@ export function AppRoutes() {
               <Route path="/inventory/purchases/:purchaseId" element={<PurchaseDetailPage />} />
             </Route>
 
-            {/* Order & Session Trace Routes (Read-only for Inventory Staff) */}
+            {/* Order Trace Routes (Read-only for Inventory Staff) */}
             <Route element={<RoleGuard allowedRoles={['INVENTORY_STAFF', 'SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
-              <Route path="/sessions/:sessionId" element={<SessionDetailPage />} />
-              <Route path="/staff/sessions/:sessionId" element={<SessionDetailPage />} />
-              <Route path="/sessions/history" element={<SessionHistoryPage />} />
-              <Route path="/staff/sessions/history" element={<SessionHistoryPage />} />
-              <Route path="/sessions/:sessionId/history" element={<SessionHistoryPage />} />
               <Route path="/staff/orders" element={<StaffOrdersPage />} />
               <Route path="/staff/orders/:orderId" element={<StaffOrderDetailPage />} />
               <Route path="/orders" element={<StaffOrdersPage />} />
@@ -156,6 +151,11 @@ export function AppRoutes() {
               <Route path="/staff/tables" element={<TablesOverviewPage />} />
               <Route path="/tables/:tableId" element={<TableDetailPage />} />
               <Route path="/staff/tables/:tableId" element={<TableDetailPage />} />
+              <Route path="/sessions/:sessionId" element={<SessionDetailPage />} />
+              <Route path="/staff/sessions/:sessionId" element={<SessionDetailPage />} />
+              <Route path="/sessions/history" element={<SessionHistoryPage />} />
+              <Route path="/staff/sessions/history" element={<SessionHistoryPage />} />
+              <Route path="/sessions/:sessionId/history" element={<SessionHistoryPage />} />
               <Route path="/staff/qr-orders" element={<StaffQrOrdersPage />} />
               <Route path="/ai-assistant" element={<AiAssistantPage />} />
               <Route path="/settings/printers" element={<PrinterSettingsPage />} />

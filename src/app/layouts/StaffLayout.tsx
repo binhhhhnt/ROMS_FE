@@ -118,7 +118,7 @@ export function StaffLayout() {
   const isCashierOrOwner = isOwner || user?.role === 'CASHIER_STAFF'
   const isServiceOrOwner = isOwner || user?.role === 'SERVICE_STAFF' || user?.role === 'CASHIER_STAFF'
   const isInventoryOrOwner = isOwner || user?.role === 'INVENTORY_STAFF'
-  const canViewOrdersAndSessions = isServiceOrOwner || isInventoryOrOwner
+  const canViewOrders = isServiceOrOwner || isInventoryOrOwner
 
   const navGroups: SidebarNavGroup[] = [
     {
@@ -149,8 +149,8 @@ export function StaffLayout() {
       items: [
         { to: '/tables', label: 'Sơ đồ bàn', icon: Layers, visible: isServiceOrOwner },
         { to: '/staff/qr-orders', label: 'Xác nhận đơn QR', icon: QrCode, visible: isServiceOrOwner },
-        { to: '/staff/orders', label: 'Danh sách đơn', icon: ClipboardList, visible: canViewOrdersAndSessions },
-        { to: '/sessions/history', label: 'Lịch sử phiên bàn', icon: History, visible: canViewOrdersAndSessions },
+        { to: '/staff/orders', label: 'Danh sách đơn', icon: ClipboardList, visible: canViewOrders },
+        { to: '/sessions/history', label: 'Lịch sử phiên bàn', icon: History, visible: isServiceOrOwner },
         { to: '/ai-assistant', label: 'Trợ lý AI', icon: Sparkles, visible: isServiceOrOwner },
       ],
     },
