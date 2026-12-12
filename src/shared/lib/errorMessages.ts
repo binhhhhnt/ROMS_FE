@@ -46,7 +46,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   SESSION_NOT_ACTIVE: 'Phiên phục vụ hiện không còn hoạt động.',
   SESSION_ALREADY_ACTIVE: 'Bàn này đang có phiên phục vụ hoạt động.',
   SESSION_ALREADY_CLOSED: 'Phiên phục vụ đã được đóng trước đó.',
-  SESSION_HAS_UNFINISHED_ITEMS: 'Không thể đóng phiên khi vẫn còn món chưa hoàn tất.',
+  SESSION_HAS_UNFINISHED_ITEMS: 'Bàn vẫn còn món chưa hoàn thành (đang chờ, đang xử lý hoặc chưa trả ra bàn).',
   SESSION_CANNOT_CLOSE_WITHOUT_BILL: 'Vui lòng tạo và thanh toán hóa đơn trước khi đóng phiên.',
   TRANSFER_SAME_TABLE: 'Vui lòng chọn một bàn đích khác với bàn hiện tại.',
   TARGET_TABLE_OCCUPIED: 'Bàn đích hiện đang có khách. Vui lòng chọn bàn trống.',

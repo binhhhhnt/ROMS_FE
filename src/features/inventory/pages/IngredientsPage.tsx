@@ -17,7 +17,6 @@ import {
   FileCheck,
   FileSpreadsheet,
   Upload,
-  ChefHat,
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -28,7 +27,6 @@ import type {
   StockStatus,
 } from '@/features/inventory/types/ingredient.types'
 import { IngredientFormModal } from '@/features/inventory/components/IngredientFormModal'
-import { PreparationRecipeModal } from '@/features/inventory/components/PreparationRecipeModal'
 import { ImportIngredientsModal } from '@/features/inventory/components/ImportIngredientsModal'
 import { DeactivateIngredientModal } from '@/features/inventory/components/DeactivateIngredientModal'
 import { useAuthStore } from '@/app/store/authStore'
@@ -62,7 +60,6 @@ export function IngredientsPage() {
   // Modals & Excel state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
-  const [recipePreparation, setRecipePreparation] = useState<IngredientResponse | null>(null)
   const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false)
   const [isExportingExcel, setIsExportingExcel] = useState(false)
   const [editingIngredient, setEditingIngredient] = useState<IngredientResponse | null>(null)
@@ -104,7 +101,7 @@ export function IngredientsPage() {
         search: debouncedSearch || undefined,
         page: hasStockFilter ? 0 : page,
         size: hasStockFilter ? 500 : PAGE_SIZE,
-        sort: 'name,asc',
+        sort: 'createdAt,desc',
       }),
   })
 
@@ -573,19 +570,6 @@ export function IngredientsPage() {
                                 <Power className="w-4 h-4" />
                               </Button>
                             )}
-
-                            {isOwner && item.ingredientType === 'PREPARATION' && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setRecipePreparation(item)}
-                                className="text-primary hover:bg-surface/50 p-1.5 h-auto"
-                                title="Cấu hình công thức chế biến"
-                                aria-label="Cấu hình công thức chế biến"
-                              >
-                                <ChefHat className="w-4 h-4" />
-                              </Button>
-                            )}
                           </div>
                         </td>
                       )}
@@ -649,12 +633,6 @@ export function IngredientsPage() {
         onClose={() => setIsFormModalOpen(false)}
         initialData={editingIngredient}
         onSuccess={handleMutationSuccess}
-      />
-
-      <PreparationRecipeModal
-        isOpen={Boolean(recipePreparation)}
-        onClose={() => setRecipePreparation(null)}
-        preparation={recipePreparation}
       />
 
       <DeactivateIngredientModal

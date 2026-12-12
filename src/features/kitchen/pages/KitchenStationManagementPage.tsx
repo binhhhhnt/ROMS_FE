@@ -24,6 +24,7 @@ export function KitchenStationManagementPage() {
   const [editor, setEditor] = useState<KitchenStationResponse | 'create' | null>(null)
   const [assigningStation, setAssigningStation] = useState<KitchenStationResponse | null>(null)
   const [confirmDeactivate, setConfirmDeactivate] = useState<KitchenStationResponse | null>(null)
+  const [confirmActivate, setConfirmActivate] = useState<KitchenStationResponse | null>(null)
 
   const activeCount = stations.filter((s) => s.isActive).length
 
@@ -41,6 +42,24 @@ export function KitchenStationManagementPage() {
         `Đã ngừng hoạt động trạm "${station.name}". Các danh mục/món thuộc trạm này đã chuyển về trạm mặc định.`
       )
       setConfirmDeactivate(null)
+    } catch (err) {
+      toast.error(getApiErrorMessage(err))
+    }
+  }
+
+  const handleActivate = async (station: KitchenStationResponse) => {
+    try {
+      await saveStation.mutateAsync({
+        id: station.id,
+        data: {
+          name: station.name,
+          code: station.code,
+          isActive: true,
+          version: station.version,
+        },
+      })
+      toast.success(`Đã kích hoạt lại trạm "${station.name}".`)
+      setConfirmActivate(null)
     } catch (err) {
       toast.error(getApiErrorMessage(err))
     }
@@ -177,17 +196,25 @@ export function KitchenStationManagementPage() {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          disabled={station.isDefault || !station.isActive}
+                          disabled={station.isDefault}
                           title={
                             station.isDefault
-                              ? 'Không thể xóa trạm mặc định'
-                              : !station.isActive
-                                ? 'Trạm đã ngừng hoạt động'
-                                : 'Ngừng hoạt động trạm'
+                              ? 'Không thể ngừng hoạt động trạm mặc định'
+                              : station.isActive
+                                ? 'Ngừng hoạt động trạm'
+                                : 'Kích hoạt lại trạm'
                           }
-                          onClick={() => setConfirmDeactivate(station)}
+                          onClick={() =>
+                            station.isActive
+                              ? setConfirmDeactivate(station)
+                              : setConfirmActivate(station)
+                          }
                         >
-                          <Power className="w-4 h-4 text-status-cancelled" />
+                          <Power
+                            className={`w-4 h-4 ${
+                              station.isActive ? 'text-status-completed' : 'text-muted'
+                            }`}
+                          />
                         </Button>
                       </div>
                     </td>
@@ -242,6 +269,37 @@ export function KitchenStationManagementPage() {
                 disabled={deleteStation.isPending}
               >
                 {deleteStation.isPending ? 'Đang xử lý...' : 'Xác nhận ngừng'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Activate Confirmation */}
+      {confirmActivate && (
+        <div className="fixed inset-0 z-50 bg-primary/40 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 className="text-lg font-bold text-primary">
+              Kích hoạt lại trạm "{confirmActivate.name}"?
+            </h3>
+            <p className="text-sm text-muted leading-relaxed">
+              Trạm bếp sẽ hoạt động trở lại và có thể gán danh mục hoặc món ăn.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setConfirmActivate(null)}
+                disabled={saveStation.isPending}
+              >
+                Hủy
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void handleActivate(confirmActivate)}
+                disabled={saveStation.isPending}
+              >
+                {saveStation.isPending ? 'Đang xử lý...' : 'Kích hoạt lại'}
               </Button>
             </div>
           </div>
