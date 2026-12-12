@@ -1,5 +1,5 @@
 import { apiClient } from '@/shared/lib/axios'
-import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
+import { getPairedAgentId } from '@/shared/utils/localPrintSettings'
 import type { ApiResponse, PageResponse } from '@/shared/types/api.types'
 import type {
   BillPreviewResponse,
@@ -53,10 +53,9 @@ export const billApi = {
   },
 
   async printBill(id: number): Promise<void> {
-    const { printerName, paperSize } = resolveLocalPrintConfig('BILL')
+    const agentId = getPairedAgentId()
     await apiClient.post(`/api/bills/${id}/print`, {
-      printerName: printerName || null,
-      paperSize,
+      agentId: agentId || null,
     })
   },
 
@@ -67,11 +66,10 @@ export const billApi = {
       discountAmount?: number
     }
   ): Promise<void> {
-    const { printerName, paperSize } = resolveLocalPrintConfig('PROFORMA')
+    const agentId = getPairedAgentId()
     await apiClient.post(`/api/bills/sessions/${sessionId}/print-proforma`, {
       ...(options ?? {}),
-      printerName: printerName || null,
-      paperSize,
+      agentId: agentId || null,
     })
   },
 }

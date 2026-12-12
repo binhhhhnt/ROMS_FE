@@ -14,7 +14,7 @@ import { KdsStationPickerModal } from '@/features/kitchen/components/KdsStationP
 import { KdsNotificationsButton } from '@/features/kitchen/components/KdsNotificationsButton'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { Button } from '@/shared/components/ui/button'
-import { ChefHat, LogOut, Flame, Layers, CheckCircle2, UtensilsCrossed, BookOpen, LayoutDashboard, Menu, BellRing, Monitor, Ban } from 'lucide-react'
+import { ChefHat, LogOut, Flame, Layers, CheckCircle2, UtensilsCrossed, BookOpen, LayoutDashboard, Menu, BellRing, Monitor, Ban, Printer } from 'lucide-react'
 import { cn } from '@/shared/utils/cn'
 
 const BELL_COOLDOWN_MS = 1000
@@ -325,6 +325,7 @@ export function KitchenLayout() {
     { label: 'Trạng thái món', path: '/kitchen/menu-availability', icon: UtensilsCrossed },
     { label: 'Phiếu chế biến BTS', path: '/kitchen/production-batches', icon: Flame },
     { label: 'Công thức (BOM)', path: '/kitchen/recipes', icon: BookOpen },
+    { label: 'Cài đặt máy in', path: '/kitchen/printer-settings', icon: Printer },
   ]
 
   return (

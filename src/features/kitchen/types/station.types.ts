@@ -2,7 +2,6 @@ export interface KitchenStationResponse {
   id: number
   name: string
   code: string
-  printerName: string | null
   isDefault: boolean
   isActive: boolean
   version: number
@@ -13,7 +12,6 @@ export interface KitchenStationResponse {
 export interface KitchenStationRequest {
   name: string
   code: string
-  printerName?: string | null
   isActive?: boolean
   version?: number
 }

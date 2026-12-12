@@ -1,5 +1,5 @@
 import { apiClient } from '@/shared/lib/axios'
-import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
+import { getPairedAgentId } from '@/shared/utils/localPrintSettings'
 import type { ApiResponse, PageResponse } from '@/shared/types/api.types'
 import type {
   KitchenOrderResponse,
@@ -61,19 +61,17 @@ export const kitchenApi = {
 
   async printReadyTicket(id: number, stationIds?: number[]): Promise<void> {
     const q = buildStationQuery(stationIds)
-    const { printerName, paperSize } = resolveLocalPrintConfig('KITCHEN_READY')
+    const agentId = getPairedAgentId()
     await apiClient.post(`/api/kitchen/orders/${id}/print-ready${q ? `?${q}` : ''}`, {
-      printerName: printerName || null,
-      paperSize,
+      agentId: agentId || null,
     })
   },
 
   async printOrderTicket(id: number, stationIds?: number[]): Promise<void> {
     const q = buildStationQuery(stationIds)
-    const { printerName, paperSize } = resolveLocalPrintConfig('KITCHEN_ORDER')
+    const agentId = getPairedAgentId()
     await apiClient.post(`/api/kitchen/orders/${id}/print-order${q ? `?${q}` : ''}`, {
-      printerName: printerName || null,
-      paperSize,
+      agentId: agentId || null,
     })
   },
 

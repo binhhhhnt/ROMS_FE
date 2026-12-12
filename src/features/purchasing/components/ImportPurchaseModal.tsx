@@ -71,7 +71,7 @@ export function ImportPurchaseModal({ isImporting, isDownloading, error, onFileC
         </div>
         <div className="flex flex-col gap-4 overflow-y-auto p-5" aria-busy={busy}>
           <div className="rounded-lg border border-surface bg-surface/40 p-3 text-sm text-text">
-            <p>Dòng đầu gồm <strong>Tên nguyên vật liệu</strong>, <strong>Đơn vị tính</strong>, <strong>Số lượng nhập</strong> và <strong>Đơn giá</strong>.</p>
+            <p>Dòng đầu gồm <strong>Tên nguyên vật liệu</strong>, <strong>Đơn vị tính</strong>, <strong>Số lượng nhập</strong> và <strong>Tổng tiền</strong>.</p>
             <p className="mt-1 text-xs text-muted">Đọc trang tính đầu tiên, tối đa 500 dòng và 5 MB. Thay các dòng ví dụ trong file mẫu bằng dữ liệu của bạn.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

@@ -56,8 +56,10 @@ export function LoginForm() {
         navigate('/tablet/welcome', { replace: true })
       } else if (userProfile.role === 'KITCHEN_STAFF') {
         navigate('/kitchen/cooking', { replace: true })
-      } else if (userProfile.role === 'OWNER' || userProfile.role === 'CASHIER_STAFF') {
+      } else if (userProfile.role === 'OWNER') {
         navigate('/owner/dashboard', { replace: true })
+      } else if (userProfile.role === 'CASHIER_STAFF') {
+        navigate('/tables', { replace: true })
       } else if (userProfile.role === 'SERVICE_STAFF') {
         navigate('/tables', { replace: true })
       } else if (userProfile.role === 'INVENTORY_STAFF') {

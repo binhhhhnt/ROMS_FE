@@ -3,7 +3,7 @@ import { z } from 'zod'
 export const purchaseItemSchema = z.object({
   ingredientId: z.number().min(1, 'Vui lòng chọn nguyên vật liệu'),
   quantity: z.number().min(0.001, 'Số lượng nhập phải lớn hơn 0'),
-  unitPrice: z.number().min(0, 'Đơn giá không được âm'),
+  subtotal: z.number().min(0, 'Tổng tiền không được âm'),
 })
 
 export const createPurchaseSchema = z.object({

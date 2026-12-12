@@ -61,6 +61,7 @@ import { TabletWelcomePage } from '@/features/tables/pages/TabletWelcomePage'
 import { AiAssistantPage } from '@/features/tables/pages/AiAssistantPage'
 import { SessionCheckoutPage } from '@/features/billing/pages/SessionCheckoutPage'
 import { RestaurantSettingsPage } from '@/features/settings/pages/RestaurantSettingsPage'
+import { PrinterSettingsPage } from '@/features/settings/pages/PrinterSettingsPage'
 import { PrintTemplatesPage } from '@/features/settings/pages/PrintTemplatesPage'
 
 export function AppRoutes() {
@@ -97,6 +98,11 @@ export function AppRoutes() {
           <Route element={<StaffLayout />}>
             {/* Owner Only Routes */}
             <Route element={<RoleGuard allowedRoles={['OWNER']} />}>
+              <Route path="/owner/dashboard" element={<OwnerDashboardPage />} />
+              <Route path="/owner/reports/revenue" element={<RevenueReportPage />} />
+              <Route path="/owner/reports/popular-items" element={<PopularItemsReportPage />} />
+              <Route path="/owner/reports/profit" element={<ProfitReportPage />} />
+              <Route path="/owner/reports/operations" element={<OperationsReportPage />} />
               <Route path="/owner/users" element={<UserManagementPage />} />
               <Route path="/owner/users/:userId" element={<UserManagementPage />} />
               <Route path="/owner/categories" element={<CategoryManagementPage />} />
@@ -114,15 +120,10 @@ export function AppRoutes() {
 
             {/* Cashier & Owner Routes */}
             <Route element={<RoleGuard allowedRoles={['CASHIER_STAFF', 'OWNER']} />}>
-              <Route path="/owner/dashboard" element={<OwnerDashboardPage />} />
-              <Route path="/owner/expenses" element={<ExpensesPage />} />
-              <Route path="/owner/bills" element={<BillsPage />} />
+              <Route path="/expenses" element={<ExpensesPage />} />
+              <Route path="/bills" element={<BillsPage />} />
               <Route path="/sessions/:sessionId/checkout" element={<SessionCheckoutPage />} />
               <Route path="/staff/sessions/:sessionId/checkout" element={<SessionCheckoutPage />} />
-              <Route path="/owner/reports/revenue" element={<RevenueReportPage />} />
-              <Route path="/owner/reports/popular-items" element={<PopularItemsReportPage />} />
-              <Route path="/owner/reports/profit" element={<ProfitReportPage />} />
-              <Route path="/owner/reports/operations" element={<OperationsReportPage />} />
             </Route>
 
             {/* Inventory Staff & Owner Routes */}
@@ -136,23 +137,28 @@ export function AppRoutes() {
               <Route path="/inventory/purchases/:purchaseId" element={<PurchaseDetailPage />} />
             </Route>
 
-            {/* Service Staff, Cashier & Owner Routes */}
-            <Route element={<RoleGuard allowedRoles={['SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
-              <Route path="/tables" element={<TablesOverviewPage />} />
-              <Route path="/staff/tables" element={<TablesOverviewPage />} />
-              <Route path="/tables/:tableId" element={<TableDetailPage />} />
-              <Route path="/staff/tables/:tableId" element={<TableDetailPage />} />
+            {/* Order & Session Trace Routes (Read-only for Inventory Staff) */}
+            <Route element={<RoleGuard allowedRoles={['INVENTORY_STAFF', 'SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
               <Route path="/sessions/:sessionId" element={<SessionDetailPage />} />
               <Route path="/staff/sessions/:sessionId" element={<SessionDetailPage />} />
               <Route path="/sessions/history" element={<SessionHistoryPage />} />
               <Route path="/staff/sessions/history" element={<SessionHistoryPage />} />
               <Route path="/sessions/:sessionId/history" element={<SessionHistoryPage />} />
               <Route path="/staff/orders" element={<StaffOrdersPage />} />
-              <Route path="/staff/qr-orders" element={<StaffQrOrdersPage />} />
               <Route path="/staff/orders/:orderId" element={<StaffOrderDetailPage />} />
               <Route path="/orders" element={<StaffOrdersPage />} />
               <Route path="/orders/:orderId" element={<StaffOrderDetailPage />} />
+            </Route>
+
+            {/* Service Staff, Cashier & Owner Routes */}
+            <Route element={<RoleGuard allowedRoles={['SERVICE_STAFF', 'CASHIER_STAFF', 'OWNER']} />}>
+              <Route path="/tables" element={<TablesOverviewPage />} />
+              <Route path="/staff/tables" element={<TablesOverviewPage />} />
+              <Route path="/tables/:tableId" element={<TableDetailPage />} />
+              <Route path="/staff/tables/:tableId" element={<TableDetailPage />} />
+              <Route path="/staff/qr-orders" element={<StaffQrOrdersPage />} />
               <Route path="/ai-assistant" element={<AiAssistantPage />} />
+              <Route path="/settings/printers" element={<PrinterSettingsPage />} />
             </Route>
 
             {/* Common Authenticated Routes */}
@@ -177,6 +183,7 @@ export function AppRoutes() {
             <Route path="/kitchen/menu-availability" element={<KitchenMenuAvailabilityPage />} />
             <Route path="/kitchen/production-batches" element={<ProductionBatchesPage />} />
             <Route path="/kitchen/recipes" element={<RecipesPage />} />
+            <Route path="/kitchen/printer-settings" element={<PrinterSettingsPage />} />
             <Route path="/kitchen/profile" element={<ProfilePage defaultTab="profile" />} />
             <Route path="/kitchen/profile/change-password" element={<ProfilePage defaultTab="password" />} />
           </Route>

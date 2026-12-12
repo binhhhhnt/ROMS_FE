@@ -9,21 +9,21 @@ export interface PurchaseExcelRow {
   name: string
   unit: string
   quantity: string
-  unitPrice: string
+  subtotal: string
   ingredientIssue?: string
   quantityIssue?: string
-  unitPriceIssue?: string
+  subtotalIssue?: string
 }
 
 export interface PurchaseFormRow {
   tempId: string
   ingredientId: number | ''
   quantity: string
-  unitPrice: string
+  subtotal: string
   imported?: { rowNumber: number; name: string; unit: string }
   ingredientIssue?: string
   quantityIssue?: string
-  unitPriceIssue?: string
+  subtotalIssue?: string
 }
 
 const normalizeName = (value: string) => value.trim().normalize('NFC').toLocaleLowerCase('vi')
@@ -52,12 +52,12 @@ export async function readPurchaseExcel(data: ArrayBuffer): Promise<PurchaseExce
   const sheet = workbook.worksheets[0]
   if (!sheet) throw new Error('File không có trang tính.')
   if (sheet.rowCount > MAX_PURCHASE_IMPORT_ROWS + 1) throw new Error(`Tối đa ${MAX_PURCHASE_IMPORT_ROWS} dòng mỗi file.`)
-  const columns: Partial<Record<'name' | 'unit' | 'quantity' | 'unitPrice', number>> = {}
+  const columns: Partial<Record<'name' | 'unit' | 'quantity' | 'subtotal', number>> = {}
   const aliases: Record<string, keyof typeof columns> = {
     tennguyenvatlieu: 'name', nguyenvatlieu: 'name', tennguyenlieu: 'name', nguyenlieu: 'name', name: 'name', ingredientname: 'name',
     donvi: 'unit', donvitinh: 'unit', dvt: 'unit', unit: 'unit',
     soluongnhap: 'quantity', soluong: 'quantity', quantity: 'quantity',
-    dongia: 'unitPrice', dongiavnd: 'unitPrice', dongiavndong: 'unitPrice', unitprice: 'unitPrice',
+    tongtien: 'subtotal', thanhtien: 'subtotal', tongtienvnd: 'subtotal', thanhtienvnd: 'subtotal', subtotal: 'subtotal',
   }
   sheet.getRow(1).eachCell((cell, index) => {
     const field = aliases[normalizeHeader(cellText(cell.value))]
@@ -65,14 +65,14 @@ export async function readPurchaseExcel(data: ArrayBuffer): Promise<PurchaseExce
     if (columns[field]) throw new Error(`Cột "${cell.text}" xuất hiện nhiều lần.`)
     columns[field] = index
   })
-  if (!columns.name || !columns.quantity || !columns.unitPrice) {
-    throw new Error('Dòng đầu cần có cột Tên nguyên vật liệu, Số lượng nhập, Đơn giá. Vui lòng dùng file mẫu.')
+  if (!columns.name || !columns.quantity || !columns.subtotal) {
+    throw new Error('Dòng đầu cần có cột Tên nguyên vật liệu, Số lượng nhập, Tổng tiền. Vui lòng dùng file mẫu.')
   }
   const rows: PurchaseExcelRow[] = []
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return
-    const parsed: PurchaseExcelRow = { rowNumber, name: '', unit: '', quantity: '', unitPrice: '' }
-    for (const field of ['name', 'unit', 'quantity', 'unitPrice'] as const) {
+    const parsed: PurchaseExcelRow = { rowNumber, name: '', unit: '', quantity: '', subtotal: '' }
+    for (const field of ['name', 'unit', 'quantity', 'subtotal'] as const) {
       const index = columns[field]
       if (!index) continue
       try {
@@ -82,9 +82,9 @@ export async function readPurchaseExcel(data: ArrayBuffer): Promise<PurchaseExce
         parsed[issue] = (error as Error).message
       }
     }
-    if (!parsed.name && !parsed.unit && !parsed.quantity && !parsed.unitPrice
-        && !parsed.ingredientIssue && !parsed.quantityIssue && !parsed.unitPriceIssue) return
-    for (const field of ['quantity', 'unitPrice'] as const) {
+    if (!parsed.name && !parsed.unit && !parsed.quantity && !parsed.subtotal
+        && !parsed.ingredientIssue && !parsed.quantityIssue && !parsed.subtotalIssue) return
+    for (const field of ['quantity', 'subtotal'] as const) {
       const original = parsed[field]
       const normalized = normalizeNumber(original)
       if (original && !normalized && !parsed[`${field}Issue`]) {
@@ -114,9 +114,9 @@ export function matchPurchaseRows(rows: PurchaseExcelRow[], ingredients: Ingredi
       } else ingredientId = active[0].id
     }
     return {
-      tempId: crypto.randomUUID(), ingredientId, quantity: row.quantity, unitPrice: row.unitPrice,
+      tempId: crypto.randomUUID(), ingredientId, quantity: row.quantity, subtotal: row.subtotal,
       imported: { rowNumber: row.rowNumber, name: row.name, unit: row.unit },
-      ingredientIssue, quantityIssue: row.quantityIssue, unitPriceIssue: row.unitPriceIssue,
+      ingredientIssue, quantityIssue: row.quantityIssue, subtotalIssue: row.subtotalIssue,
     }
   })
 }
@@ -131,9 +131,9 @@ export function getPurchaseRowIssues(row: PurchaseFormRow, ingredients: Ingredie
   else if (!/^\d+(?:\.\d{1,3})?$/.test(row.quantity) || Number(row.quantity) <= 0 || Number(row.quantity) > 999999999.999) {
     issues.push('Số lượng phải lớn hơn 0 (tối đa 3 chữ số thập phân).')
   }
-  if (row.unitPriceIssue) issues.push(`Đơn giá: ${row.unitPriceIssue}`)
-  else if (!/^\d+$/.test(row.unitPrice) || Number(row.unitPrice) > 9999999999) {
-    issues.push('Đơn giá phải là số nguyên lớn hơn hoặc bằng 0.')
+  if (row.subtotalIssue) issues.push(`Tổng tiền: ${row.subtotalIssue}`)
+  else if (!/^\d+$/.test(row.subtotal) || Number(row.subtotal) > 999999999999) {
+    issues.push('Tổng tiền phải là số nguyên lớn hơn hoặc bằng 0.')
   }
   return issues
 }
@@ -143,8 +143,8 @@ export async function downloadPurchaseTemplate() {
   const workbook = new ExcelJS.Workbook()
   const sheet = workbook.addWorksheet('Nhập hàng')
   sheet.addRows([
-    ['Tên nguyên vật liệu', 'Đơn vị tính', 'Số lượng nhập', 'Đơn giá (VNĐ)'],
-    ['Gạo ST25', 'kg', 10, 25000], ['Dầu ăn', 'lít', 2.5, 40000],
+    ['Tên nguyên vật liệu', 'Đơn vị tính', 'Số lượng nhập', 'Tổng tiền (VNĐ)'],
+    ['Gạo ST25', 'kg', 10, 250000], ['Dầu ăn', 'lít', 2.5, 100000],
   ])
   sheet.getRow(1).font = { bold: true }
   sheet.columns.forEach((column) => { column.width = 26 })

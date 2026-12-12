@@ -4,11 +4,13 @@ export interface PurchaseItemResponse {
   ingredientName: string
   unit: string
   quantity: number
-  unitPrice: number
   subtotal: number
+  adjustmentReason?: string | null
   createdAt: string
   updatedAt: string
 }
+
+export type PurchaseStatus = 'ACTIVE' | 'CANCELLED'
 
 export interface PurchaseResponse {
   id: number
@@ -17,6 +19,11 @@ export interface PurchaseResponse {
   createdById?: number | null
   createdByName?: string | null
   note?: string | null
+  status: PurchaseStatus
+  cancelledAt?: string | null
+  cancelledById?: number | null
+  cancelledByName?: string | null
+  cancelReason?: string | null
   createdAt: string
   updatedAt: string
 }
@@ -28,6 +35,11 @@ export interface PurchaseDetailResponse {
   createdById?: number | null
   createdByName?: string | null
   note?: string | null
+  status: PurchaseStatus
+  cancelledAt?: string | null
+  cancelledById?: number | null
+  cancelledByName?: string | null
+  cancelReason?: string | null
   items: PurchaseItemResponse[]
   createdAt: string
   updatedAt: string
@@ -36,7 +48,7 @@ export interface PurchaseDetailResponse {
 export interface PurchaseItemRequest {
   ingredientId: number
   quantity: number
-  unitPrice: number
+  subtotal: number
 }
 
 export interface CreatePurchaseRequest {
@@ -47,8 +59,12 @@ export interface CreatePurchaseRequest {
 
 export interface UpdatePurchaseItemRequest {
   quantity: number
-  unitPrice: number
+  subtotal: number
   reason?: string
+}
+
+export interface CancelPurchaseRequest {
+  cancelReason: string
 }
 
 export interface PurchaseFilterParams {

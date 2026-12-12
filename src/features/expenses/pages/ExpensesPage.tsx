@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Banknote, CheckCircle2, XCircle, TrendingDown } from 'lucide-react'
 import { Badge } from '@/shared/components/ui/badge'
+import { useAuthStore } from '@/app/store/authStore'
 import { expenseApi } from '@/features/expenses/api/expenseApi'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { ExpenseFilterBar } from '@/features/expenses/components/ExpenseFilterBar'
@@ -14,6 +15,8 @@ import type { ExpenseFormValues } from '@/features/expenses/schemas/expenseSchem
 
 export function ExpensesPage() {
   const queryClient = useQueryClient()
+  const { user } = useAuthStore()
+  const isOwner = user?.role === 'OWNER'
 
   // Filters state
   const [startDate, setStartDate] = useState('')
@@ -234,7 +237,7 @@ export function ExpensesPage() {
         totalElements={pageData?.totalElements || 0}
         onPageChange={(newPage) => setPage(newPage)}
         onEdit={handleOpenEditModal}
-        onCancel={handleOpenCancelModal}
+        onCancel={isOwner ? handleOpenCancelModal : undefined}
       />
 
       {/* Create / Edit Modal */}
@@ -250,13 +253,15 @@ export function ExpensesPage() {
       />
 
       {/* Cancel Modal */}
-      <CancelExpenseModal
-        isOpen={Boolean(cancellingExpense)}
-        onClose={() => setCancellingExpense(null)}
-        onConfirm={handleConfirmCancel}
-        expense={cancellingExpense}
-        isLoading={cancelMutation.isPending}
-      />
+      {isOwner && (
+        <CancelExpenseModal
+          isOpen={Boolean(cancellingExpense)}
+          onClose={() => setCancellingExpense(null)}
+          onConfirm={handleConfirmCancel}
+          expense={cancellingExpense}
+          isLoading={cancelMutation.isPending}
+        />
+      )}
     </div>
   )
 }

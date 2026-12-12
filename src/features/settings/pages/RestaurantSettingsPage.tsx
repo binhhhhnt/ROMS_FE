@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Receipt,
@@ -12,36 +13,19 @@ import {
   Store,
   Save,
   RotateCcw,
-  ChefHat,
   Phone,
   MapPin,
   FileText,
-  Trash2,
+  ArrowRight,
 } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/shared/components/ui/card'
 import { Badge } from '@/shared/components/ui/badge'
 import { toast } from 'sonner'
 import { settingsApi } from '@/features/settings/api/settingsApi'
-import { stationApi } from '@/features/kitchen/api/stationApi'
 import { TaxCategoryModal } from '@/features/settings/components/TaxCategoryModal'
 import { getApiErrorMessage } from '@/shared/lib/axios'
-import {
-  getLocalPrinterConfigs,
-  saveLocalPrinterConfigs,
-  type LocalPrinterConfig,
-  type PaperSize,
-  type PrintJobType,
-} from '@/shared/utils/localPrintSettings'
 import type { UpdateSettingRequest } from '@/features/settings/types/settings.types'
-import type { KitchenStationResponse } from '@/features/kitchen/types/station.types'
-
-const JOB_TYPE_OPTIONS: { value: PrintJobType; label: string }[] = [
-  { value: 'BILL', label: 'Hóa đơn' },
-  { value: 'PROFORMA', label: 'Tạm tính' },
-  { value: 'KITCHEN_ORDER', label: 'Order bếp' },
-  { value: 'KITCHEN_READY', label: 'Ra món' },
-]
 
 export function RestaurantSettingsPage() {
   const queryClient = useQueryClient()
@@ -55,10 +39,6 @@ export function RestaurantSettingsPage() {
   const [receiptFooter, setReceiptFooter] = useState<string>('')
   const [printReadyTicket, setPrintReadyTicket] = useState<boolean>(true)
   const [printKitchenOrderTicket, setPrintKitchenOrderTicket] = useState<boolean>(false)
-  const [localPrinters, setLocalPrinters] = useState<LocalPrinterConfig[]>(() =>
-    getLocalPrinterConfigs()
-  )
-  const [updatingStationId, setUpdatingStationId] = useState<number | null>(null)
 
   const [isDirty, setIsDirty] = useState(false)
 
@@ -87,11 +67,6 @@ export function RestaurantSettingsPage() {
     queryKey: ['print-agent-status'],
     queryFn: () => settingsApi.getPrintAgentStatus(),
     refetchInterval: 15000,
-  })
-
-  const { data: kitchenStations = [] } = useQuery({
-    queryKey: ['owner-kitchen-stations'],
-    queryFn: () => stationApi.getAllStationsForOwner(),
   })
 
   // 3. Fetch tax categories
@@ -145,72 +120,6 @@ export function RestaurantSettingsPage() {
     printKitchenOrderTicket,
     settings,
   ])
-
-  const updateLocalPrinters = (next: LocalPrinterConfig[]) => {
-    setLocalPrinters(next)
-    saveLocalPrinterConfigs(next)
-  }
-
-  const handleAddLocalPrinter = () => {
-    const newItem: LocalPrinterConfig = {
-      id: `printer-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      printerName: '',
-      paperSize: 'K80',
-      jobTypes: [],
-      enabled: true,
-    }
-    updateLocalPrinters([...localPrinters, newItem])
-  }
-
-  const handleUpdateLocalPrinter = (
-    id: string,
-    patch: Partial<LocalPrinterConfig>
-  ) => {
-    updateLocalPrinters(
-      localPrinters.map((item) => (item.id === id ? { ...item, ...patch } : item))
-    )
-  }
-
-  const handleToggleJobType = (id: string, jobType: PrintJobType) => {
-    updateLocalPrinters(
-      localPrinters.map((item) => {
-        if (item.id !== id) return item
-        const exists = item.jobTypes.includes(jobType)
-        return {
-          ...item,
-          jobTypes: exists
-            ? item.jobTypes.filter((t) => t !== jobType)
-            : [...item.jobTypes, jobType],
-        }
-      })
-    )
-  }
-
-  const handleRemoveLocalPrinter = (id: string) => {
-    updateLocalPrinters(localPrinters.filter((item) => item.id !== id))
-  }
-
-  const handleStationPrinterChange = async (
-    station: KitchenStationResponse,
-    printerName: string
-  ) => {
-    setUpdatingStationId(station.id)
-    try {
-      await stationApi.updateStation(station.id, {
-        name: station.name,
-        code: station.code,
-        isActive: station.isActive,
-        version: station.version,
-        printerName: printerName.trim() || null,
-      })
-      await queryClient.invalidateQueries({ queryKey: ['owner-kitchen-stations'] })
-      toast.success(`Đã cập nhật máy in cho trạm "${station.name}"`)
-    } catch (err) {
-      toast.error('Không thể cập nhật máy in trạm bếp: ' + getApiErrorMessage(err))
-    } finally {
-      setUpdatingStationId(null)
-    }
-  }
 
   // 4. Mutation to update all restaurant settings
   const updateMutation = useMutation({
@@ -606,156 +515,23 @@ export function RestaurantSettingsPage() {
             </div>
           </div>
 
-          {/* Local printer list (stored in localStorage) */}
-          <div className="p-5 rounded-xl border border-border bg-surface/10 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-semibold text-text text-sm flex items-center gap-2">
-                  <Receipt className="w-4 h-4 text-primary" />
-                  Danh sách máy in trên máy này (lưu LocalStorage)
-                </h3>
-                <p className="text-xs text-text-secondary mt-0.5">
-                  Tự động lưu ngay trên trình duyệt của máy này. Mỗi loại phiếu sẽ dùng máy in đang bật đầu tiên khớp loại phiếu.
-                </p>
-              </div>
-              <Button type="button" size="sm" variant="outline" onClick={handleAddLocalPrinter}>
-                <Plus className="w-4 h-4 mr-1.5" />
-                Thêm máy in
-              </Button>
-            </div>
-
-            {localPrinters.length === 0 ? (
-              <div className="p-4 rounded-lg border border-dashed border-border text-center text-xs text-text-secondary">
-                Chưa có máy in nào được cấu hình trên trình duyệt này. Hệ thống sẽ dùng khổ K80 mặc định hoặc cấu hình Local trên ROMS Print Agent.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {localPrinters.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-3.5 rounded-lg border border-border bg-surface space-y-3"
-                  >
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label className="flex items-center gap-1.5 text-xs font-medium text-text cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={item.enabled}
-                          onChange={(e) =>
-                            handleUpdateLocalPrinter(item.id, { enabled: e.target.checked })
-                          }
-                          className="rounded border-border text-primary focus:ring-primary"
-                        />
-                        Bật
-                      </label>
-
-                      <select
-                        value={item.printerName}
-                        onChange={(e) =>
-                          handleUpdateLocalPrinter(item.id, { printerName: e.target.value })
-                        }
-                        className="flex-1 min-w-[200px] px-3 py-1.5 text-sm bg-surface border border-border rounded-lg text-text focus:outline-none focus:ring-2 focus:ring-primary"
-                      >
-                        <option value="">-- Mặc định / In qua trình duyệt --</option>
-                        {availablePrinters.map((p) => (
-                          <option key={p} value={p}>
-                            {p}
-                          </option>
-                        ))}
-                      </select>
-
-                      <select
-                        value={item.paperSize}
-                        onChange={(e) =>
-                          handleUpdateLocalPrinter(item.id, {
-                            paperSize: e.target.value as PaperSize,
-                          })
-                        }
-                        className="w-44 px-3 py-1.5 text-sm bg-surface border border-border rounded-lg text-text focus:outline-none focus:ring-2 focus:ring-primary"
-                      >
-                        <option value="K80">Khổ K80 (80mm)</option>
-                        <option value="K58">Khổ K58 (58mm)</option>
-                        <option value="A5">Khổ A5</option>
-                      </select>
-
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRemoveLocalPrinter(item.id)}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50 px-2"
-                        title="Xóa máy in này"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs text-text-secondary mr-1">Áp dụng cho:</span>
-                      {JOB_TYPE_OPTIONS.map((opt) => {
-                        const checked = item.jobTypes.includes(opt.value)
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => handleToggleJobType(item.id, opt.value)}
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${checked
-                              ? 'bg-primary text-white border-primary'
-                              : 'bg-surface text-text-secondary border-border hover:border-primary/50'
-                              }`}
-                          >
-                            {opt.label}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Per-station printers (stored in DB KitchenStation.printerName) */}
-          {kitchenStations.length > 0 && (
-            <div className="p-5 rounded-xl border border-border bg-surface/10 space-y-3">
-              <div className="flex items-center gap-2">
-                <ChefHat className="w-4 h-4 text-accent" />
-                <h3 className="font-semibold text-text text-sm">
-                  Máy in riêng theo từng Trạm bếp (tùy chọn)
-                </h3>
-              </div>
-              <p className="text-xs text-text-secondary">
-                Dùng khi quán có nhiều khu bếp/bar tách máy in riêng. Nếu để trống, trạm sẽ dùng máy in chung hoặc cấu hình trên ROMS Print Agent.
+          {/* Link to Print Agent status & pairing page */}
+          <div className="p-4 rounded-xl border border-border bg-surface/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-text text-sm">
+                Trạng thái Print Agent &amp; Máy in
+              </h3>
+              <p className="text-xs text-text-secondary mt-0.5">
+                Việc thêm máy in, chọn khổ giấy và gán Trạm bếp được cấu hình trong app ROMS Print Agent trên Windows. Xem trạng thái hoặc chọn Agent ưu tiên tại trang Cài đặt máy in.
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                {kitchenStations.map((station) => (
-                  <div
-                    key={station.id}
-                    className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border bg-surface"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-text truncate">{station.name}</p>
-                      <p className="text-[11px] text-text-secondary">
-                        {station.isActive ? 'Đang hoạt động' : 'Đang tắt'}
-                      </p>
-                    </div>
-                    <select
-                      value={station.printerName || ''}
-                      disabled={updatingStationId === station.id}
-                      onChange={(e) => handleStationPrinterChange(station, e.target.value)}
-                      className="w-52 px-2.5 py-1.5 text-xs bg-surface border border-border rounded-lg text-text focus:outline-none focus:ring-2 focus:ring-primary"
-                    >
-                      <option value="">-- Theo máy in chung --</option>
-                      {availablePrinters.map((p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
-              </div>
             </div>
-          )}
+            <Link to="/settings/printers" className="shrink-0">
+              <Button type="button" variant="outline" size="sm">
+                Xem trạng thái máy in
+                <ArrowRight className="w-4 h-4 ml-1.5" />
+              </Button>
+            </Link>
+          </div>
         </CardContent>
       </Card>
 
