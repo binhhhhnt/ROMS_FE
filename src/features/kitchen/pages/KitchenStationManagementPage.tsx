@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Monitor, Pencil, Plus, Printer, RefreshCw, ShieldCheck, Trash2, UtensilsCrossed } from 'lucide-react'
+import { Monitor, Pencil, Plus, RefreshCw, ShieldCheck, Power, UtensilsCrossed } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
@@ -112,7 +112,6 @@ export function KitchenStationManagementPage() {
                   <th className="py-3.5 px-4 w-20 text-center">STT</th>
                   <th className="py-3.5 px-4">Tên trạm</th>
                   <th className="py-3.5 px-4">Mã trạm</th>
-                  <th className="py-3.5 px-4">Máy in riêng</th>
                   <th className="py-3.5 px-4 w-36 text-center">Trạng thái</th>
                   <th className="py-3.5 px-4 w-44 text-right">Thao tác</th>
                 </tr>
@@ -137,21 +136,11 @@ export function KitchenStationManagementPage() {
                       </div>
                     </td>
                     <td className="py-3 px-4 font-mono text-muted">{station.code}</td>
-                    <td className="py-3 px-4">
-                      {station.printerName ? (
-                        <span className="inline-flex items-center gap-1.5 text-text font-medium">
-                          <Printer className="w-3.5 h-3.5 text-accent" />
-                          {station.printerName}
-                        </span>
-                      ) : (
-                        <span className="italic text-muted">Dùng máy in chung</span>
-                      )}
-                    </td>
                     <td className="py-3 px-4 text-center">
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${station.isActive
-                            ? 'bg-status-ready/15 text-status-ready'
-                            : 'bg-muted-bg text-muted'
+                          ? 'bg-status-ready/15 text-status-ready'
+                          : 'bg-muted-bg text-muted'
                           }`}
                       >
                         <span
@@ -198,7 +187,7 @@ export function KitchenStationManagementPage() {
                           }
                           onClick={() => setConfirmDeactivate(station)}
                         >
-                          <Trash2 className="w-4 h-4 text-status-cancelled" />
+                          <Power className="w-4 h-4 text-status-cancelled" />
                         </Button>
                       </div>
                     </td>

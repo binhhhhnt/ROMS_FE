@@ -24,6 +24,7 @@ interface MenuStompEvent {
 }
 
 const STORAGE_KEY = 'roms_kds_menu_alerts'
+const ACK_LOW_STOCK_KEY = 'roms_kds_ack_low_stock'
 const MAX_ALERTS = 30
 
 function loadStoredAlerts(): KdsMenuAlert[] {
@@ -63,6 +64,13 @@ export function KdsNotificationsButton() {
   const [activeTab, setActiveTab] = useState<'auto_paused' | 'low_stock'>('auto_paused')
   const [alerts, setAlerts] = useState<KdsMenuAlert[]>(loadStoredAlerts)
   const [unreadAlerts, setUnreadAlerts] = useState(0)
+  const [ackLowStockSig, setAckLowStockSig] = useState<string>(() => {
+    try {
+      return sessionStorage.getItem(ACK_LOW_STOCK_KEY) || ''
+    } catch {
+      return ''
+    }
+  })
 
   const { data: ingredientsPage, refetch: refetchIngredients } = useQuery({
     queryKey: ['kds-low-stock-ingredients'],
@@ -146,13 +154,29 @@ export function KdsNotificationsButton() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [isOpen])
 
-  const badgeCount = unreadAlerts + lowStockIngredients.length
+  const lowStockSig = useMemo(
+    () => lowStockIngredients.map((i) => `${i.id}:${i.stockStatus}`).join(','),
+    [lowStockIngredients]
+  )
+
+  const unreadLowStockCount =
+    lowStockIngredients.length > 0 && lowStockSig !== ackLowStockSig
+      ? lowStockIngredients.length
+      : 0
+
+  const badgeCount = unreadAlerts + unreadLowStockCount
 
   const handleToggle = () => {
     const nextOpen = !isOpen
     setIsOpen(nextOpen)
     if (nextOpen) {
       setUnreadAlerts(0)
+      setAckLowStockSig(lowStockSig)
+      try {
+        sessionStorage.setItem(ACK_LOW_STOCK_KEY, lowStockSig)
+      } catch {
+        // Ignore storage quota errors
+      }
       void refetchIngredients()
     }
   }

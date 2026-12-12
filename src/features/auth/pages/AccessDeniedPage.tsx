@@ -19,8 +19,10 @@ export function AccessDeniedPage() {
       navigate('/tablet/cart', { replace: true })
     } else if (user.role === 'KITCHEN_STAFF') {
       navigate('/kitchen/cooking', { replace: true })
-    } else if (user.role === 'OWNER' || user.role === 'CASHIER_STAFF') {
+    } else if (user.role === 'OWNER') {
       navigate('/owner/dashboard', { replace: true })
+    } else if (user.role === 'CASHIER_STAFF') {
+      navigate('/tables', { replace: true })
     } else if (user.role === 'SERVICE_STAFF') {
       navigate('/tables', { replace: true })
     } else if (user.role === 'INVENTORY_STAFF') {

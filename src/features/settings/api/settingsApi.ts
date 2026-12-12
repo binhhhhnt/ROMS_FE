@@ -93,11 +93,27 @@ export const settingsApi = {
     return res.data.data
   },
 
-  async getPrintAgentStatus(): Promise<{ online: boolean; printerCount: number; printers: string[] }> {
-    const res = await apiClient.get<
-      ApiResponse<{ online: boolean; printerCount: number; printers: string[] }>
-    >('/api/print-agent/status')
-    return res.data.data ?? { online: false, printerCount: 0, printers: [] }
+  async getPrintAgentStatus(): Promise<{
+    online: boolean
+    printerCount?: number
+    printers: string[]
+    agents?: Array<{
+      agentId: string
+      online: boolean
+      lastSeenAt?: string | null
+      printers: Array<{
+        printerId: string
+        name: string
+        paperSize: string
+        role: string
+        stationCode?: string
+        stationName?: string
+        online: boolean
+      }>
+    }>
+  }> {
+    const res = await apiClient.get<ApiResponse<any>>('/api/print-agent/status')
+    return res.data.data ?? { online: false, printerCount: 0, printers: [], agents: [] }
   },
 
   async isPrintAgentOnline(): Promise<boolean> {

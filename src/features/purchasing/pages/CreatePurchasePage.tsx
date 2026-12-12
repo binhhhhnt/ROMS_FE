@@ -49,24 +49,24 @@ export function CreatePurchasePage() {
       tempId: 'row-1',
       ingredientId: '',
       quantity: '',
-      unitPrice: '',
+      subtotal: '',
     },
   ])
 
   // Load every page, including inactive ingredients so imports can explain invalid matches.
   const { data: ingredientsData, isLoading: isLoadingIngredients, isError: ingredientLoadError,
     refetch: refetchIngredients } = useQuery({
-    queryKey: ['ingredients', 'purchase-catalog'],
-    queryFn: async () => {
-      const first = await ingredientApi.getIngredients({ page: 0, size: 200, sort: 'id,asc' })
-      const all = [...first.content]
-      for (let page = 1; page < first.totalPages; page++) {
-        const next = await ingredientApi.getIngredients({ page, size: 200, sort: 'id,asc' })
-        all.push(...next.content)
-      }
-      return all
-    },
-  })
+      queryKey: ['ingredients', 'purchase-catalog'],
+      queryFn: async () => {
+        const first = await ingredientApi.getIngredients({ page: 0, size: 200, sort: 'id,asc' })
+        const all = [...first.content]
+        for (let page = 1; page < first.totalPages; page++) {
+          const next = await ingredientApi.getIngredients({ page, size: 200, sort: 'id,asc' })
+          all.push(...next.content)
+        }
+        return all
+      },
+    })
 
   const allIngredients = ingredientsData ?? EMPTY_INGREDIENTS
   const ingredients = useMemo(() => allIngredients.filter((item) => item.isActive), [allIngredients])
@@ -88,7 +88,7 @@ export function CreatePurchasePage() {
       const catalog = await refetchIngredients()
       if (catalog.error || !catalog.data) throw new Error('Không tải được danh mục kho để đối chiếu. Vui lòng thử lại.')
       const added = matchPurchaseRows(imported, catalog.data)
-      const kept = rows.filter((row) => row.ingredientId !== '' || row.quantity || row.unitPrice || row.imported)
+      const kept = rows.filter((row) => row.ingredientId !== '' || row.quantity || row.subtotal || row.imported)
       if (kept.length + added.length > MAX_PURCHASE_IMPORT_ROWS) {
         throw new Error(`Phiếu nhập tối đa ${MAX_PURCHASE_IMPORT_ROWS} dòng. Hãy chia nhỏ file hoặc xóa bớt dòng hiện tại.`)
       }
@@ -121,17 +121,12 @@ export function CreatePurchasePage() {
     return map
   }, [ingredients])
 
-  // Calculate row subtotal and grand total
-  const totals = useMemo(() => {
-    const rowSubtotals = rows.map((row) => {
-      const q = Number(row.quantity)
-      const p = Number(row.unitPrice)
-      if (Number.isFinite(q) && q > 0 && Number.isFinite(p) && p >= 0) {
-        return q * p
-      }
-      return 0
-    })
-    return { rowSubtotals, grandTotal: rowSubtotals.reduce((total, subtotal) => total + subtotal, 0) }
+  // Calculate grand total from row subtotals
+  const grandTotal = useMemo(() => {
+    return rows.reduce((total, row) => {
+      const s = Number(row.subtotal)
+      return total + (Number.isFinite(s) && s >= 0 ? s : 0)
+    }, 0)
   }, [rows])
 
   // Add row
@@ -142,7 +137,7 @@ export function CreatePurchasePage() {
         tempId: `row-${Date.now()}-${Math.random()}`,
         ingredientId: '',
         quantity: '',
-        unitPrice: '',
+        subtotal: '',
       },
     ])
   }
@@ -159,7 +154,7 @@ export function CreatePurchasePage() {
   // Update row field
   const handleUpdateRow = (
     tempId: string,
-    field: 'ingredientId' | 'quantity' | 'unitPrice',
+    field: 'ingredientId' | 'quantity' | 'subtotal',
     value: string | number
   ) => {
     setRows((prev) =>
@@ -206,7 +201,7 @@ export function CreatePurchasePage() {
     }
 
     // Validate rows
-    const itemsPayload: { ingredientId: number; quantity: number; unitPrice: number }[] = []
+    const itemsPayload: { ingredientId: number; quantity: number; subtotal: number }[] = []
     const seenIngredientIds = new Set<number>()
 
     for (let i = 0; i < rows.length; i++) {
@@ -226,9 +221,9 @@ export function CreatePurchasePage() {
         return
       }
 
-      const p = Number(row.unitPrice)
-      if (isNaN(p) || p < 0) {
-        toast.error(`Dòng ${i + 1}: Đơn giá không được âm`)
+      const s = Number(row.subtotal)
+      if (isNaN(s) || s < 0) {
+        toast.error(`Dòng ${i + 1}: Tổng tiền không được âm`)
         return
       }
 
@@ -243,7 +238,7 @@ export function CreatePurchasePage() {
       itemsPayload.push({
         ingredientId: row.ingredientId,
         quantity: q,
-        unitPrice: p,
+        subtotal: s,
       })
     }
 
@@ -294,265 +289,255 @@ export function CreatePurchasePage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <fieldset disabled={isImporting || createMutation.isPending} className="space-y-6 min-w-0">
-        {/* Card 1: General Info */}
-        <div className="bg-card border border-border rounded-lg p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-text">
-            Thông tin chung phiếu nhập
-          </h2>
+          {/* Card 1: General Info */}
+          <div className="bg-card border border-border rounded-lg p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-text">
+              Thông tin chung phiếu nhập
+            </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-            {/* Purchase Date */}
-            <div className="sm:col-span-4 space-y-1.5">
-              <label className="text-xs font-medium text-text flex items-center gap-1">
-                <span>Ngày nhập kho</span>
-                <span className="text-destructive">*</span>
-              </label>
-              <Input
-                type="date"
-                value={purchaseDate}
-                onChange={(e) => setPurchaseDate(e.target.value)}
-                required
-                className="h-9 text-xs"
-              />
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              {/* Purchase Date */}
+              <div className="sm:col-span-4 space-y-1.5">
+                <label className="text-xs font-medium text-text flex items-center gap-1">
+                  <span>Ngày nhập</span>
+                  <span className="text-destructive">*</span>
+                </label>
+                <Input
+                  type="date"
+                  value={purchaseDate}
+                  onChange={(e) => setPurchaseDate(e.target.value)}
+                  required
+                  className="h-9 text-xs"
+                />
+              </div>
 
-            {/* Note */}
-            <div className="sm:col-span-8 space-y-1.5">
-              <label className="text-xs font-medium text-text flex items-center gap-1">
-                <FileText className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>Ghi chú / Nguồn nhập (Tối đa 255 ký tự)</span>
-              </label>
-              <Input
-                type="text"
-                placeholder="VD: Nhập thịt bò tươi sáng sớm từ chợ đầu mối..."
-                maxLength={255}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="h-9 text-xs"
-              />
+              {/* Note */}
+              <div className="sm:col-span-8 space-y-1.5">
+                <label className="text-xs font-medium text-text flex items-center gap-1">
+                  <FileText className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span>Ghi chú / Nguồn nhập (Tối đa 255 ký tự)</span>
+                </label>
+                <Input
+                  type="text"
+                  placeholder="VD: Nhập thịt bò tươi sáng sớm từ chợ đầu mối..."
+                  maxLength={255}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="h-9 text-xs"
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Card 2: Items List */}
-        <div className="bg-card border border-border rounded-lg p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-text">
-                Danh sách nguyên vật liệu nhập
-              </h2>
-              <p className="text-xs text-muted mt-0.5">
-                Mỗi dòng nguyên vật liệu sẽ được tự động cộng dồn vào tồn kho ngay khi lưu phiếu.
-              </p>
+          {/* Card 2: Items List */}
+          <div className="bg-card border border-border rounded-lg p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-semibold text-text">
+                  Danh sách nguyên vật liệu nhập
+                </h2>
+                <p className="text-xs text-muted mt-0.5">
+                  Mỗi dòng nguyên vật liệu sẽ được tự động cộng dồn vào tồn kho ngay khi lưu phiếu.
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleAddRow}
+                disabled={rows.length >= MAX_PURCHASE_IMPORT_ROWS}
+                className="h-9 px-3 text-xs flex items-center gap-1"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Thêm dòng
+              </Button>
             </div>
 
+            {importFileName && <p role="status" className="rounded-lg bg-surface/40 p-3 text-xs text-text">
+              File gần nhất: <strong>{importFileName}</strong>. Các dòng có sẵn được giữ lại; dòng trống ban đầu được thay bằng dữ liệu Excel.
+              {invalidRowCount > 0 ? ` Có ${invalidRowCount} dòng chưa hợp lệ. Hãy sửa, chọn lại nguyên vật liệu hoặc xóa dòng.` : ' Tất cả dòng đã đủ thông tin để nhập kho.'}
+            </p>}
+
+            {/* Table */}
+            <div className="border border-border rounded-lg overflow-x-auto bg-card">
+              <table className="w-full text-xs">
+                <thead className="bg-surface/60 border-b border-border text-muted font-medium">
+                  <tr>
+                    <th className="px-3 py-2.5 text-center w-10">STT</th>
+                    <th className="px-3 py-2.5 text-left min-w-[200px]">Nguyên vật liệu</th>
+                    <th className="px-3 py-2.5 text-center w-20">ĐVT</th>
+                    <th className="px-3 py-2.5 text-right w-24">Tồn hiện tại</th>
+                    <th className="px-3 py-2.5 text-right min-w-[110px]">Số lượng nhập</th>
+                    <th className="px-3 py-2.5 text-right min-w-[150px]">Tổng tiền (VNĐ)</th>
+                    <th className="px-2 py-2.5 text-center w-10"></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {rows.map((row, idx) => {
+                    const selectedIng =
+                      row.ingredientId !== '' ? ingredientMap.get(row.ingredientId) : null
+
+                    return (
+                      <tr key={row.tempId} className={`hover:bg-surface/30 transition-colors ${row.imported && rowIssues[idx].length ? 'bg-status-cancelled/5' : ''}`}>
+                        {/* STT */}
+                        <td className="px-3 py-2.5 text-center text-muted-foreground font-mono">
+                          {idx + 1}
+                        </td>
+
+                        {/* Ingredient Selector */}
+                        <td className="px-3 py-2.5">
+                          <select
+                            aria-label={`Nguyên vật liệu dòng ${idx + 1}`}
+                            value={row.ingredientId}
+                            onChange={(e) => {
+                              const val = e.target.value === '' ? '' : Number(e.target.value)
+                              handleUpdateRow(row.tempId, 'ingredientId', val)
+                            }}
+                            disabled={isLoadingIngredients}
+                            className="w-full h-8 px-2.5 rounded border border-input bg-card text-xs text-text focus:outline-none focus:ring-1 focus:ring-accent"
+                          >
+                            <option value="">-- Chọn nguyên vật liệu kho --</option>
+                            {ingredients.map((ing) => (
+                              <option key={ing.id} value={ing.id}>
+                                {ing.name} ({ing.unit})
+                              </option>
+                            ))}
+                          </select>
+                          {row.imported && <p className="mt-1 break-words text-[11px] text-muted">Excel dòng {row.imported.rowNumber}: {row.imported.name || '(trống tên)'}{row.imported.unit ? ` (${row.imported.unit})` : ''}</p>}
+                          {!isLoadingIngredients && (row.imported || row.ingredientId !== '') && (
+                            <div className="mt-1 text-[11px]" aria-live="polite">
+                              {rowIssues[idx].length > 0 ? <ul className="space-y-0.5 text-status-cancelled">
+                                {rowIssues[idx].map((issue) => <li key={issue}>{issue}</li>)}
+                              </ul> : <span className="inline-flex items-center gap-1 text-status-ready"><CheckCircle2 className="h-3 w-3" />Hợp lệ</span>}
+                            </div>
+                          )}
+                        </td>
+
+                        {/* Unit */}
+                        <td className="px-3 py-2.5 text-center">
+                          {selectedIng ? (
+                            <Badge variant="outline" className="text-[11px] bg-card">
+                              {selectedIng.unit}
+                            </Badge>
+                          ) : (
+                            <span className="text-muted-foreground italic">—</span>
+                          )}
+                        </td>
+
+                        {/* Current Stock */}
+                        <td className="px-3 py-2.5 text-right text-muted-foreground font-mono">
+                          {selectedIng ? (
+                            <span>{selectedIng.currentStock}</span>
+                          ) : (
+                            <span className="italic">—</span>
+                          )}
+                        </td>
+
+                        {/* Quantity */}
+                        <td className="px-3 py-2.5 text-right">
+                          <Input
+                            aria-label={`Số lượng nhập dòng ${idx + 1}`}
+                            type="number"
+                            step="0.001"
+                            min="0.001"
+                            placeholder="0.0"
+                            value={row.quantity}
+                            onChange={(e) =>
+                              handleUpdateRow(row.tempId, 'quantity', e.target.value)
+                            }
+                            className="h-8 text-xs text-right py-0"
+                            required
+                          />
+                        </td>
+
+                        {/* Subtotal */}
+                        <td className="px-3 py-2.5 text-right">
+                          <Input
+                            aria-label={`Tổng tiền dòng ${idx + 1}`}
+                            type="number"
+                            step="1"
+                            inputMode="numeric"
+                            numericMode="integer"
+                            min="0"
+                            placeholder="0"
+                            value={row.subtotal}
+                            onChange={(e) =>
+                              handleUpdateRow(row.tempId, 'subtotal', e.target.value)
+                            }
+                            className="h-8 text-xs text-right py-0"
+                            required
+                          />
+                        </td>
+
+                        {/* Delete */}
+                        <td className="px-2 py-2.5 text-center">
+                          <Button
+                            type="button"
+                            variant="destructiveOutline"
+                            size="sm"
+                            onClick={() => handleRemoveRow(row.tempId)}
+                            disabled={rows.length === 1}
+                            className="h-8 w-8 p-0"
+                            title="Xóa dòng"
+                            aria-label={`Xóa dòng ${idx + 1}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Table Summary Footer */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border">
+              <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 text-accent" />
+                <span>
+                  Tổng cộng: <strong>{rows.length}</strong> dòng nguyên vật liệu
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                  Tổng tiền phiếu nhập:
+                </span>
+                <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                  {new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND',
+                  }).format(grandTotal)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center justify-end gap-3 pt-2">
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              onClick={handleAddRow}
-              disabled={rows.length >= MAX_PURCHASE_IMPORT_ROWS}
-              className="h-9 px-3 text-xs flex items-center gap-1"
+              onClick={() => navigate('/inventory/purchases')}
+              disabled={createMutation.isPending || isImporting}
+              className="text-xs"
             >
-              <Plus className="w-3.5 h-3.5" />
-              Thêm dòng
+              Hủy bỏ
+            </Button>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={createMutation.isPending || isImporting || isLoadingIngredients || ingredientLoadError || invalidRowCount > 0}
+              className="h-10 px-4 text-xs font-semibold gap-1.5"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Xác nhận Nhập kho</span>
             </Button>
           </div>
-
-          {importFileName && <p role="status" className="rounded-lg bg-surface/40 p-3 text-xs text-text">
-            File gần nhất: <strong>{importFileName}</strong>. Các dòng có sẵn được giữ lại; dòng trống ban đầu được thay bằng dữ liệu Excel.
-            {invalidRowCount > 0 ? ` Có ${invalidRowCount} dòng chưa hợp lệ. Hãy sửa, chọn lại nguyên vật liệu hoặc xóa dòng.` : ' Tất cả dòng đã đủ thông tin để nhập kho.'}
-          </p>}
-
-          {/* Table */}
-          <div className="border border-border rounded-lg overflow-x-auto bg-card">
-            <table className="w-full text-xs">
-              <thead className="bg-surface/60 border-b border-border text-muted font-medium">
-                <tr>
-                  <th className="px-3 py-2.5 text-center w-10">STT</th>
-                  <th className="px-3 py-2.5 text-left min-w-[200px]">Nguyên vật liệu</th>
-                  <th className="px-3 py-2.5 text-center w-20">ĐVT</th>
-                  <th className="px-3 py-2.5 text-right w-24">Tồn hiện tại</th>
-                  <th className="px-3 py-2.5 text-right min-w-[110px]">Số lượng nhập</th>
-                  <th className="px-3 py-2.5 text-right min-w-[130px]">Đơn giá (VNĐ)</th>
-                  <th className="px-3 py-2.5 text-right min-w-[130px]">Thành tiền (VNĐ)</th>
-                  <th className="px-2 py-2.5 text-center w-10"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {rows.map((row, idx) => {
-                  const selectedIng =
-                    row.ingredientId !== '' ? ingredientMap.get(row.ingredientId) : null
-                  const rowSubtotal = totals.rowSubtotals[idx] || 0
-
-                  return (
-                    <tr key={row.tempId} className={`hover:bg-surface/30 transition-colors ${row.imported && rowIssues[idx].length ? 'bg-status-cancelled/5' : ''}`}>
-                      {/* STT */}
-                      <td className="px-3 py-2.5 text-center text-muted-foreground font-mono">
-                        {idx + 1}
-                      </td>
-
-                      {/* Ingredient Selector */}
-                      <td className="px-3 py-2.5">
-                        <select
-                          aria-label={`Nguyên vật liệu dòng ${idx + 1}`}
-                          value={row.ingredientId}
-                          onChange={(e) => {
-                            const val = e.target.value === '' ? '' : Number(e.target.value)
-                            handleUpdateRow(row.tempId, 'ingredientId', val)
-                          }}
-                          disabled={isLoadingIngredients}
-                          className="w-full h-8 px-2.5 rounded border border-input bg-card text-xs text-text focus:outline-none focus:ring-1 focus:ring-accent"
-                        >
-                          <option value="">-- Chọn nguyên vật liệu kho --</option>
-                          {ingredients.map((ing) => (
-                            <option key={ing.id} value={ing.id}>
-                              {ing.name} ({ing.unit})
-                            </option>
-                          ))}
-                        </select>
-                        {row.imported && <p className="mt-1 break-words text-[11px] text-muted">Excel dòng {row.imported.rowNumber}: {row.imported.name || '(trống tên)'}{row.imported.unit ? ` (${row.imported.unit})` : ''}</p>}
-                        {!isLoadingIngredients && (row.imported || row.ingredientId !== '') && (
-                          <div className="mt-1 text-[11px]" aria-live="polite">
-                            {rowIssues[idx].length > 0 ? <ul className="space-y-0.5 text-status-cancelled">
-                              {rowIssues[idx].map((issue) => <li key={issue}>{issue}</li>)}
-                            </ul> : <span className="inline-flex items-center gap-1 text-status-ready"><CheckCircle2 className="h-3 w-3" />Hợp lệ</span>}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Unit */}
-                      <td className="px-3 py-2.5 text-center">
-                        {selectedIng ? (
-                          <Badge variant="outline" className="text-[11px] bg-card">
-                            {selectedIng.unit}
-                          </Badge>
-                        ) : (
-                          <span className="text-muted-foreground italic">—</span>
-                        )}
-                      </td>
-
-                      {/* Current Stock */}
-                      <td className="px-3 py-2.5 text-right text-muted-foreground font-mono">
-                        {selectedIng ? (
-                          <span>{selectedIng.currentStock}</span>
-                        ) : (
-                          <span className="italic">—</span>
-                        )}
-                      </td>
-
-                      {/* Quantity */}
-                      <td className="px-3 py-2.5 text-right">
-                        <Input
-                          aria-label={`Số lượng nhập dòng ${idx + 1}`}
-                          type="number"
-                          step="0.001"
-                          min="0.001"
-                          placeholder="0.0"
-                          value={row.quantity}
-                          onChange={(e) =>
-                            handleUpdateRow(row.tempId, 'quantity', e.target.value)
-                          }
-                          className="h-8 text-xs text-right py-0"
-                          required
-                        />
-                      </td>
-
-                      {/* Unit Price */}
-                      <td className="px-3 py-2.5 text-right">
-                        <Input
-                          aria-label={`Đơn giá dòng ${idx + 1}`}
-                          type="number"
-                          step="1"
-                          inputMode="numeric"
-                          numericMode="integer"
-                          min="0"
-                          placeholder="0"
-                          value={row.unitPrice}
-                          onChange={(e) =>
-                            handleUpdateRow(row.tempId, 'unitPrice', e.target.value)
-                          }
-                          className="h-8 text-xs text-right py-0"
-                          required
-                        />
-                      </td>
-
-                      {/* Subtotal */}
-                      <td className="px-3 py-2.5 text-right font-semibold text-text">
-                        {new Intl.NumberFormat('vi-VN', {
-                          style: 'currency',
-                          currency: 'VND',
-                        }).format(rowSubtotal)}
-                      </td>
-
-                      {/* Delete */}
-                      <td className="px-2 py-2.5 text-center">
-                        <Button
-                          type="button"
-                          variant="destructiveOutline"
-                          size="sm"
-                          onClick={() => handleRemoveRow(row.tempId)}
-                          disabled={rows.length === 1}
-                          className="h-8 w-8 p-0"
-                          title="Xóa dòng"
-                          aria-label={`Xóa dòng ${idx + 1}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Table Summary Footer */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border">
-            <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <AlertCircle className="w-3.5 h-3.5 text-accent" />
-              <span>
-                Tổng cộng: <strong>{rows.length}</strong> dòng nguyên vật liệu
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                Tổng tiền phiếu nhập:
-              </span>
-              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                {new Intl.NumberFormat('vi-VN', {
-                  style: 'currency',
-                  currency: 'VND',
-                }).format(totals.grandTotal)}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => navigate('/inventory/purchases')}
-            disabled={createMutation.isPending || isImporting}
-            className="text-xs"
-          >
-            Hủy bỏ
-          </Button>
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            disabled={createMutation.isPending || isImporting || isLoadingIngredients || ingredientLoadError || invalidRowCount > 0}
-            className="h-10 px-4 text-xs font-semibold gap-1.5"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Xác nhận Nhập kho</span>
-          </Button>
-        </div>
         </fieldset>
       </form>
     </div>

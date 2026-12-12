@@ -36,14 +36,14 @@ export function CorrectPurchaseItemModal({
   const queryClient = useQueryClient()
 
   const [quantity, setQuantity] = useState<string>('')
-  const [unitPrice, setUnitPrice] = useState<string>('')
+  const [subtotal, setSubtotal] = useState<string>('')
   const [reason, setReason] = useState<string>('')
 
   // Sync state when item changes
   useEffect(() => {
     if (item) {
       setQuantity(item.quantity.toString())
-      setUnitPrice(item.unitPrice.toString())
+      setSubtotal(item.subtotal.toString())
       setReason('')
     }
   }, [item])
@@ -53,30 +53,29 @@ export function CorrectPurchaseItemModal({
     if (!item) return { deltaQty: 0, newSubtotal: 0, deltaSubtotal: 0, isValid: false }
 
     const q = parseFloat(quantity)
-    const p = parseFloat(unitPrice)
+    const s = parseFloat(subtotal)
 
-    if (isNaN(q) || q <= 0 || isNaN(p) || p < 0) {
+    if (isNaN(q) || q < 0 || isNaN(s) || s < 0) {
       return { deltaQty: 0, newSubtotal: 0, deltaSubtotal: 0, isValid: false }
     }
 
-    const newSubtotal = q * p
     const deltaQty = q - item.quantity
-    const deltaSubtotal = newSubtotal - item.subtotal
+    const deltaSubtotal = s - item.subtotal
 
     return {
       deltaQty,
-      newSubtotal,
+      newSubtotal: s,
       deltaSubtotal,
       isValid: true,
     }
-  }, [item, quantity, unitPrice])
+  }, [item, quantity, subtotal])
 
   // Mutation
   const correctMutation = useMutation({
     mutationFn: () =>
       purchaseApi.correctPurchaseItem(purchaseId, item!.id, {
         quantity: parseFloat(quantity),
-        unitPrice: parseFloat(unitPrice),
+        subtotal: parseFloat(subtotal),
         reason: reason.trim() || undefined,
       }),
     onSuccess: () => {
@@ -99,14 +98,14 @@ export function CorrectPurchaseItemModal({
     e.preventDefault()
 
     const q = parseFloat(quantity)
-    if (isNaN(q) || q <= 0) {
-      toast.error('Số lượng điều chỉnh phải lớn hơn 0')
+    if (isNaN(q) || q < 0) {
+      toast.error('Số lượng điều chỉnh không được âm')
       return
     }
 
-    const p = parseFloat(unitPrice)
-    if (isNaN(p) || p < 0) {
-      toast.error('Đơn giá không được âm')
+    const s = parseFloat(subtotal)
+    if (isNaN(s) || s < 0) {
+      toast.error('Tổng tiền không được âm')
       return
     }
 
@@ -124,7 +123,7 @@ export function CorrectPurchaseItemModal({
             </div>
             <div>
               <h2 className="text-base font-bold text-text">Điều chỉnh dòng phiếu nhập</h2>
-              <p className="text-xs text-muted-foreground">Phiếu #{purchaseId} • Dòng #{item.id}</p>
+              <p className="text-xs text-muted-foreground">Phiếu #{purchaseId}</p>
             </div>
           </div>
           <button
@@ -148,7 +147,7 @@ export function CorrectPurchaseItemModal({
             <div className="text-xs text-muted-foreground pt-1 flex items-center justify-between border-t border-border/40 mt-1">
               <span>Giá trị ban đầu:</span>
               <span>
-                {item.quantity} {item.unit} × {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.unitPrice)} ={' '}
+                {item.quantity} {item.unit} —{' '}
                 <strong className="text-text">
                   {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.subtotal)}
                 </strong>
@@ -156,7 +155,7 @@ export function CorrectPurchaseItemModal({
             </div>
           </div>
 
-          {/* Quantity & Unit Price inputs */}
+          {/* Quantity & Subtotal inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-text flex items-center justify-between">
@@ -166,22 +165,30 @@ export function CorrectPurchaseItemModal({
               <Input
                 type="number"
                 step="0.001"
-                min="0.001"
+                min="0"
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                onChange={(e) => {
+                  const nextQty = e.target.value
+                  setQuantity(nextQty)
+                  if (nextQty.trim() !== '' && parseFloat(nextQty) === 0) {
+                    setSubtotal('0')
+                  }
+                }}
                 required
                 className="h-9 text-xs"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-text">Đơn giá mới (VNĐ)</label>
+              <label className="text-xs font-medium text-text">Tổng tiền mới (VNĐ)</label>
               <Input
                 type="number"
-                step="1000"
+                step="1"
+                inputMode="numeric"
+                numericMode="integer"
                 min="0"
-                value={unitPrice}
-                onChange={(e) => setUnitPrice(e.target.value)}
+                value={subtotal}
+                onChange={(e) => setSubtotal(e.target.value)}
                 required
                 className="h-9 text-xs"
               />
@@ -196,8 +203,8 @@ export function CorrectPurchaseItemModal({
             </label>
             <Input
               type="text"
-              placeholder="VD: Cân lại thực tế bị hụt 0.5kg, sửa sai sót đơn giá..."
-              maxLength={255}
+              placeholder="VD: Cân lại thực tế bị hụt 0.5kg, sửa sai sót tổng tiền..."
+              maxLength={1000}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className="h-9 text-xs"
@@ -218,11 +225,11 @@ export function CorrectPurchaseItemModal({
                   <div className="font-bold mt-0.5">
                     {deltas.deltaQty > 0 ? (
                       <span className="text-emerald-600 dark:text-emerald-400">
-                        +{deltas.deltaQty.toFixed(3)} {item.unit} (Cộng thêm)
+                        +{Number(deltas.deltaQty.toFixed(3))} {item.unit} (Cộng thêm)
                       </span>
                     ) : deltas.deltaQty < 0 ? (
                       <span className="text-amber-600 dark:text-amber-400">
-                        {deltas.deltaQty.toFixed(3)} {item.unit} (Khấu trừ)
+                        {Number(deltas.deltaQty.toFixed(3))} {item.unit} (Khấu trừ)
                       </span>
                     ) : (
                       <span className="text-muted-foreground">Không đổi</span>
@@ -231,10 +238,11 @@ export function CorrectPurchaseItemModal({
                 </div>
 
                 <div>
-                  <span className="text-muted-foreground">Thành tiền mới:</span>
+                  <span className="text-muted-foreground">Chênh lệch thành tiền:</span>
                   <div className="font-bold mt-0.5 text-text">
+                    {deltas.deltaSubtotal > 0 ? '+' : ''}
                     {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(
-                      deltas.newSubtotal
+                      deltas.deltaSubtotal
                     )}
                   </div>
                 </div>

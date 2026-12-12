@@ -118,18 +118,19 @@ export function StaffLayout() {
   const isCashierOrOwner = isOwner || user?.role === 'CASHIER_STAFF'
   const isServiceOrOwner = isOwner || user?.role === 'SERVICE_STAFF' || user?.role === 'CASHIER_STAFF'
   const isInventoryOrOwner = isOwner || user?.role === 'INVENTORY_STAFF'
+  const canViewOrdersAndSessions = isServiceOrOwner || isInventoryOrOwner
 
   const navGroups: SidebarNavGroup[] = [
     {
       id: 'overview',
       title: 'Tổng quan & Báo cáo',
       items: [
-        { to: '/owner/dashboard', label: 'Tổng quan', icon: LayoutDashboard, visible: isCashierOrOwner },
+        { to: '/owner/dashboard', label: 'Tổng quan', icon: LayoutDashboard, visible: isOwner },
         {
           to: '/owner/reports/revenue',
           label: 'Báo cáo & Thống kê',
           icon: BarChart3,
-          visible: isCashierOrOwner,
+          visible: isOwner,
           isActiveOverride: isReportsPage,
         },
       ],
@@ -138,8 +139,8 @@ export function StaffLayout() {
       id: 'finance',
       title: 'Tài chính',
       items: [
-        { to: '/owner/bills', label: 'Lịch sử hóa đơn', icon: ReceiptText, visible: isCashierOrOwner },
-        { to: '/owner/expenses', label: 'Quản lý Chi phí', icon: Receipt, visible: isCashierOrOwner },
+        { to: '/bills', label: 'Lịch sử hóa đơn', icon: ReceiptText, visible: isCashierOrOwner },
+        { to: '/expenses', label: 'Quản lý chi phí', icon: Receipt, visible: isCashierOrOwner },
       ],
     },
     {
@@ -148,8 +149,8 @@ export function StaffLayout() {
       items: [
         { to: '/tables', label: 'Sơ đồ bàn', icon: Layers, visible: isServiceOrOwner },
         { to: '/staff/qr-orders', label: 'Xác nhận đơn QR', icon: QrCode, visible: isServiceOrOwner },
-        { to: '/staff/orders', label: 'Danh sách đơn', icon: ClipboardList, visible: isServiceOrOwner },
-        { to: '/sessions/history', label: 'Lịch sử phiên bàn', icon: History, visible: isServiceOrOwner },
+        { to: '/staff/orders', label: 'Danh sách đơn', icon: ClipboardList, visible: canViewOrdersAndSessions },
+        { to: '/sessions/history', label: 'Lịch sử phiên bàn', icon: History, visible: canViewOrdersAndSessions },
         { to: '/ai-assistant', label: 'Trợ lý AI', icon: Sparkles, visible: isServiceOrOwner },
       ],
     },
@@ -184,6 +185,7 @@ export function StaffLayout() {
         { to: '/owner/tables', label: 'Quản lý bàn & khu vực', icon: LayoutGrid, visible: isOwner },
         { to: '/owner/qr-tables', label: 'Quản lý QR bàn', icon: QrCode, visible: isOwner },
         { to: '/owner/print-templates', label: 'Quản lý phiếu in', icon: Printer, visible: isOwner },
+        { to: '/settings/printers', label: 'Cài đặt máy in', icon: Printer, visible: isServiceOrOwner },
         { to: '/owner/settings', label: 'Cài đặt & Thuế', icon: Sliders, visible: isOwner },
       ],
     },

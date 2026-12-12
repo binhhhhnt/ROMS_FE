@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { useAuthStore } from '@/app/store/authStore'
 import { orderApi } from '@/features/ordering/api/orderApi'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import type {
@@ -24,6 +25,8 @@ import { CancelItemModal } from '@/features/ordering/components/CancelItemModal'
 export function StaffOrderDetailPage() {
   const { orderId } = useParams<{ orderId: string }>()
   const parsedOrderId = Number(orderId)
+  const { user } = useAuthStore()
+  const isReadOnly = user?.role === 'INVENTORY_STAFF'
 
   // Query order details
   const {
@@ -271,7 +274,7 @@ export function StaffOrderDetailPage() {
               .
             </p>
           </div>
-          {readyItemsCount > 1 && (
+          {!isReadOnly && readyItemsCount > 1 && (
             <Button
               variant="primary"
               onClick={handleCompleteAllReady}
@@ -325,7 +328,7 @@ export function StaffOrderDetailPage() {
             </div>
           </div>
 
-          {order.status === 'PENDING' && (
+          {!isReadOnly && order.status === 'PENDING' && (
             <Button
               type="button"
               variant="destructiveOutline"
@@ -431,7 +434,7 @@ export function StaffOrderDetailPage() {
                   </div>
 
                   <div className="shrink-0 flex items-center gap-2">
-                    {item.status === 'READY' ? (
+                    {!isReadOnly && item.status === 'READY' ? (
                       <Button
                         type="button"
                         variant="primary"
@@ -446,7 +449,7 @@ export function StaffOrderDetailPage() {
                     ) : (
                       <>
                         {getItemStatusIndicator(item.status)}
-                        {item.status === 'PENDING' && (
+                        {!isReadOnly && item.status === 'PENDING' && (
                           <Button
                             type="button"
                             variant="destructiveOutline"
@@ -470,7 +473,7 @@ export function StaffOrderDetailPage() {
                             <Badge variant="pending">
                               Chờ bếp duyệt hủy ({item.cancelRequestQuantity ?? item.quantity}x)
                             </Badge>
-                          ) : (
+                          ) : !isReadOnly ? (
                             <Button
                               type="button"
                               variant="destructiveOutline"
@@ -488,7 +491,7 @@ export function StaffOrderDetailPage() {
                             >
                               Yêu cầu hủy
                             </Button>
-                          ))}
+                          ) : null)}
                       </>
                     )}
                   </div>
@@ -510,22 +513,24 @@ export function StaffOrderDetailPage() {
       </div>
 
       {/* Cancel Order / Item Modal */}
-      <CancelItemModal
-        isOpen={cancelTarget !== null}
-        onClose={() => setCancelTarget(null)}
-        onConfirm={handleCancelConfirm}
-        title={
-          cancelTarget?.type === 'ORDER'
-            ? 'Xác nhận hủy toàn bộ đơn hàng'
-            : cancelTarget?.itemStatus === 'COOKING'
-              ? 'Gửi yêu cầu hủy món xuống Bếp'
-              : 'Xác nhận hủy món'
-        }
-        itemName={cancelTarget?.type === 'ITEM' ? cancelTarget.itemName : undefined}
-        maxQuantity={cancelTarget?.type === 'ITEM' ? cancelTarget.maxQuantity : undefined}
-        isCookingItem={cancelTarget?.type === 'ITEM' && cancelTarget.itemStatus === 'COOKING'}
-        isLoading={isCancelling}
-      />
+      {!isReadOnly && (
+        <CancelItemModal
+          isOpen={cancelTarget !== null}
+          onClose={() => setCancelTarget(null)}
+          onConfirm={handleCancelConfirm}
+          title={
+            cancelTarget?.type === 'ORDER'
+              ? 'Xác nhận hủy toàn bộ đơn hàng'
+              : cancelTarget?.itemStatus === 'COOKING'
+                ? 'Gửi yêu cầu hủy món xuống Bếp'
+                : 'Xác nhận hủy món'
+          }
+          itemName={cancelTarget?.type === 'ITEM' ? cancelTarget.itemName : undefined}
+          maxQuantity={cancelTarget?.type === 'ITEM' ? cancelTarget.maxQuantity : undefined}
+          isCookingItem={cancelTarget?.type === 'ITEM' && cancelTarget.itemStatus === 'COOKING'}
+          isLoading={isCancelling}
+        />
+      )}
     </div>
   )
 }

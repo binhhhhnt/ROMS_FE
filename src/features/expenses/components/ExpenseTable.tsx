@@ -14,7 +14,7 @@ interface ExpenseTableProps {
   totalElements: number
   onPageChange: (newPage: number) => void
   onEdit: (expense: ExpenseResponse) => void
-  onCancel: (expense: ExpenseResponse) => void
+  onCancel?: (expense: ExpenseResponse) => void
 }
 
 export function ExpenseTable({
@@ -166,16 +166,18 @@ export function ExpenseTable({
                           >
                             <Edit2 className="w-4 h-4" />
                           </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onCancel(item)}
-                            className="h-8 w-8 p-0 text-status-cancelled hover:text-status-cancelled/80 hover:bg-status-cancelled/10"
-                            title="Hủy khoản chi"
-                          >
-                            <Ban className="w-4 h-4" />
-                          </Button>
+                          {onCancel && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => onCancel(item)}
+                              className="h-8 w-8 p-0 text-status-cancelled hover:text-status-cancelled/80 hover:bg-status-cancelled/10"
+                              title="Hủy khoản chi"
+                            >
+                              <Ban className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       ) : (
                         <Button

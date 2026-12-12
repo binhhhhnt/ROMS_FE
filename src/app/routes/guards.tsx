@@ -45,8 +45,11 @@ export function PublicOnlyGuard() {
     if (user.role === 'KITCHEN_STAFF') {
       return <Navigate to="/kitchen/cooking" replace />
     }
-    if (user.role === 'OWNER' || user.role === 'CASHIER_STAFF') {
+    if (user.role === 'OWNER') {
       return <Navigate to="/owner/dashboard" replace />
+    }
+    if (user.role === 'CASHIER_STAFF') {
+      return <Navigate to="/tables" replace />
     }
     if (user.role === 'SERVICE_STAFF') {
       return <Navigate to="/tables" replace />

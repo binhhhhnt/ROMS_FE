@@ -112,7 +112,7 @@ export function KdsStationPickerModal({
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-accent shrink-0" />
                 <span className="font-bold text-sm text-text">
-                  Tất cả trạm (Expo / Dồn trạm)
+                  Tất cả trạm
                 </span>
               </div>
               <p className="text-[11px] text-muted mt-0.5">

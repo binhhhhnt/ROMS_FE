@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { getApiErrorMessage } from '@/shared/lib/axios'
-import { settingsApi } from '@/features/settings/api/settingsApi'
 import type {
   KitchenStationRequest,
   KitchenStationResponse,
@@ -25,7 +23,6 @@ const stationSchema = z.object({
     .min(1, 'Vui lòng nhập mã trạm')
     .max(50, 'Mã trạm tối đa 50 ký tự')
     .regex(/^[A-Za-z0-9_-]+$/, 'Mã trạm chỉ gồm chữ, số, dấu gạch ngang hoặc gạch dưới'),
-  printerName: z.string().max(255, 'Tên máy in tối đa 255 ký tự'),
   isActive: z.boolean(),
 })
 
@@ -45,22 +42,6 @@ export function KitchenStationFormModal({
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const { data: systemPrinters = [] } = useQuery({
-    queryKey: ['settings', 'printers'],
-    queryFn: () => settingsApi.getAvailablePrinters(),
-    staleTime: 60_000,
-  })
-
-  const { data: agentStatus } = useQuery({
-    queryKey: ['settings', 'print-agent-status'],
-    queryFn: () => settingsApi.getPrintAgentStatus(),
-    staleTime: 30_000,
-  })
-
-  const printerOptions = Array.from(
-    new Set([...(agentStatus?.printers ?? []), ...systemPrinters])
-  ).filter(Boolean)
-
   const {
     register,
     handleSubmit,
@@ -72,7 +53,6 @@ export function KitchenStationFormModal({
     defaultValues: {
       name: station?.name ?? '',
       code: station?.code ?? '',
-      printerName: station?.printerName ?? '',
       isActive: station?.isActive ?? true,
     },
   })
@@ -97,7 +77,6 @@ export function KitchenStationFormModal({
       await onSave({
         name: values.name.trim(),
         code: values.code.trim().toUpperCase(),
-        printerName: values.printerName.trim() || null,
         isActive: values.isActive,
         version: station?.version,
       })
@@ -170,33 +149,6 @@ export function KitchenStationFormModal({
             />
             {errors.code && (
               <p className="mt-1 text-xs text-status-cancelled">{errors.code.message}</p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="station-printer" className="mb-1.5 block text-sm font-semibold">
-              Máy in riêng của trạm (tùy chọn)
-            </label>
-            <Input
-              id="station-printer"
-              list="station-printer-options"
-              maxLength={255}
-              placeholder="Để trống để dùng máy in phiếu bếp chung"
-              error={!!errors.printerName}
-              {...register('printerName')}
-            />
-            <datalist id="station-printer-options">
-              {printerOptions.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
-            <p className="mt-1 text-xs text-muted">
-              Nếu bỏ trống, phiếu của trạm này sẽ tự động in qua máy in phiếu ra món chung trong Cài đặt.
-            </p>
-            {errors.printerName && (
-              <p className="mt-1 text-xs text-status-cancelled">
-                {errors.printerName.message}
-              </p>
             )}
           </div>
 

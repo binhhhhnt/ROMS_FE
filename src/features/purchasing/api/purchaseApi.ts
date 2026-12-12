@@ -5,6 +5,7 @@ import type {
   PurchaseDetailResponse,
   CreatePurchaseRequest,
   UpdatePurchaseItemRequest,
+  CancelPurchaseRequest,
   PurchaseFilterParams,
 } from '@/features/purchasing/types/purchase.types'
 
@@ -56,6 +57,17 @@ export const purchaseApi = {
   ): Promise<PurchaseDetailResponse> {
     const res = await apiClient.patch<ApiResponse<PurchaseDetailResponse>>(
       `/api/purchases/${purchaseId}/items/${itemId}`,
+      request
+    )
+    return res.data.data
+  },
+
+  async cancelPurchase(
+    id: number,
+    request: CancelPurchaseRequest
+  ): Promise<PurchaseDetailResponse> {
+    const res = await apiClient.post<ApiResponse<PurchaseDetailResponse>>(
+      `/api/purchases/${id}/cancel`,
       request
     )
     return res.data.data

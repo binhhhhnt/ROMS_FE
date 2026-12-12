@@ -1,8 +1,13 @@
 import { useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { scrollPageToTop } from '@/shared/utils/pagination'
+import { useAuthStore } from '@/app/store/authStore'
 import { purchaseApi } from '@/features/purchasing/api/purchaseApi'
+import type { PurchaseResponse } from '@/features/purchasing/types/purchase.types'
+import { CancelPurchaseModal } from '@/features/purchasing/components/CancelPurchaseModal'
+import { getApiErrorMessage } from '@/shared/lib/axios'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Badge } from '@/shared/components/ui/badge'
@@ -19,13 +24,21 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
+  Ban,
+  Info,
+  AlertCircle,
 } from 'lucide-react'
 
 export function PurchasesPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { user } = useAuthStore()
+  const isOwner = user?.role === 'OWNER'
   const [fromDate, setFromDate] = useState<string>('')
   const [toDate, setToDate] = useState<string>('')
   const [page, setPage] = useState<number>(0)
+  const [cancellingPurchase, setCancellingPurchase] = useState<PurchaseResponse | null>(null)
+  const [viewingCancelReason, setViewingCancelReason] = useState<PurchaseResponse | null>(null)
   const pageSize = 15
 
   // Fetch Purchases
@@ -50,10 +63,34 @@ export function PurchasesPage() {
   const totalElements = purchasesData?.totalElements || 0
   const totalPages = purchasesData?.totalPages || 0
 
-  // Calculate sum of total amount on current page
+  // Calculate sum of active total amount on current page
   const pageTotalAmount = useMemo(() => {
-    return purchases.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0)
+    return purchases
+      .filter((item) => item.status !== 'CANCELLED')
+      .reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0)
   }, [purchases])
+
+  const cancelMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      purchaseApi.cancelPurchase(id, { cancelReason: reason }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['purchases'] })
+      queryClient.invalidateQueries({ queryKey: ['ingredients'] })
+      queryClient.invalidateQueries({ queryKey: ['stock-movements'] })
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+      toast.success('Đã hủy phiếu nhập hàng thành công!')
+      setCancellingPurchase(null)
+    },
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err))
+    },
+  })
+
+  const handleConfirmCancel = async (reason: string) => {
+    if (cancellingPurchase) {
+      await cancelMutation.mutateAsync({ id: cancellingPurchase.id, reason })
+    }
+  }
 
   // Quick Date Range Helpers
   const handleSetToday = () => {
@@ -253,11 +290,12 @@ export function PurchasesPage() {
           <table className="w-full min-w-[740px] text-xs">
             <thead className="bg-surface/60 border-b border-border text-muted font-medium">
               <tr>
-                <th className="px-4 py-3 text-left w-20 whitespace-nowrap">STT</th>
-                <th className="px-4 py-3 text-left whitespace-nowrap">Ngày nhập kho</th>
+                <th className="px-4 py-3 text-left w-24 whitespace-nowrap">Mã phiếu</th>
+                <th className="px-4 py-3 text-left whitespace-nowrap">Ngày nhập</th>
                 <th className="px-4 py-3 text-left whitespace-nowrap">Người tạo</th>
                 <th className="px-4 py-3 text-left">Ghi chú</th>
                 <th className="px-4 py-3 text-right whitespace-nowrap">Tổng tiền</th>
+                <th className="px-4 py-3 text-center whitespace-nowrap">Trạng thái</th>
                 <th className="px-4 py-3 text-left whitespace-nowrap">Thời gian ghi nhận</th>
                 <th className="px-4 py-3 text-right whitespace-nowrap">Thao tác</th>
               </tr>
@@ -265,7 +303,7 @@ export function PurchasesPage() {
             <tbody className="divide-y divide-border">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-muted">
+                  <td colSpan={8} className="py-16 text-center text-muted">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <RefreshCw className="w-6 h-6 animate-spin text-primary" />
                       <span>Đang tải danh sách phiếu nhập...</span>
@@ -274,7 +312,7 @@ export function PurchasesPage() {
                 </tr>
               ) : purchases.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-16 text-center text-muted">
+                  <td colSpan={8} className="py-16 text-center text-muted">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <ShoppingBag className="w-8 h-8 text-muted/40" />
                       <span className="font-medium text-sm text-text">Chưa có phiếu nhập hàng nào</span>
@@ -294,14 +332,16 @@ export function PurchasesPage() {
                   </td>
                 </tr>
               ) : (
-                purchases.map((purchase, index) => (
+                purchases.map((purchase) => {
+                  const isCancelled = purchase.status === 'CANCELLED'
+                  return (
                   <tr
                     key={purchase.id}
                     className="hover:bg-muted-bg/40 transition-colors cursor-pointer"
                     onClick={() => navigate(`/inventory/purchases/${purchase.id}`)}
                   >
                     <td className="px-4 py-3 font-mono font-semibold text-primary whitespace-nowrap">
-                      {page * pageSize + index + 1}
+                      #{purchase.id}
                     </td>
 
                     <td className="px-4 py-3 font-medium text-text tabular-nums whitespace-nowrap">
@@ -324,12 +364,30 @@ export function PurchasesPage() {
                     </td>
 
                     <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <span className="font-semibold text-status-completed text-sm tabular-nums">
+                      <span
+                        className={`font-semibold text-sm tabular-nums ${
+                          isCancelled ? 'line-through text-muted' : 'text-status-completed'
+                        }`}
+                      >
                         {new Intl.NumberFormat('vi-VN', {
                           style: 'currency',
                           currency: 'VND',
                         }).format(purchase.totalAmount)}
                       </span>
+                    </td>
+
+                    <td className="px-4 py-3 text-center whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                      {isCancelled ? (
+                        <Badge
+                          variant="cancelled"
+                          className="cursor-pointer"
+                          onClick={() => setViewingCancelReason(purchase)}
+                        >
+                          Đã hủy
+                        </Badge>
+                      ) : (
+                        <Badge variant="ready">Hoạt động</Badge>
+                      )}
                     </td>
 
                     <td className="px-4 py-3 text-muted tabular-nums whitespace-nowrap">
@@ -340,15 +398,42 @@ export function PurchasesPage() {
                     </td>
 
                     <td className="px-4 py-3 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      <Link to={`/inventory/purchases/${purchase.id}`}>
-                        <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs gap-1">
-                          <span>Chi tiết</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Button>
-                      </Link>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <Link to={`/inventory/purchases/${purchase.id}`}>
+                          <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs gap-1">
+                            <span>Chi tiết</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Button>
+                        </Link>
+                        {isOwner && !isCancelled && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setCancellingPurchase(purchase)}
+                            className="h-8 w-8 p-0 text-status-cancelled hover:text-status-cancelled/80 hover:bg-status-cancelled/10"
+                            title="Hủy phiếu nhập"
+                          >
+                            <Ban className="w-4 h-4" />
+                          </Button>
+                        )}
+                        {isCancelled && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setViewingCancelReason(purchase)}
+                            className="h-8 px-2 text-xs text-muted hover:text-text"
+                            title="Xem lý do hủy"
+                          >
+                            <Info className="w-3.5 h-3.5" />
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
-                ))
+                  )
+                })
               )}
             </tbody>
           </table>
@@ -393,6 +478,63 @@ export function PurchasesPage() {
           </div>
         )}
       </div>
+
+      {/* Cancel Purchase Modal (Owner only) */}
+      <CancelPurchaseModal
+        isOpen={Boolean(cancellingPurchase)}
+        onClose={() => setCancellingPurchase(null)}
+        onConfirm={handleConfirmCancel}
+        purchase={cancellingPurchase}
+        isLoading={cancelMutation.isPending}
+      />
+
+      {/* Cancel Details Modal */}
+      {viewingCancelReason && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-card border border-border rounded-xl p-5 max-w-sm w-full shadow-2xl flex flex-col gap-3 text-left">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-full bg-status-cancelled/15 text-status-cancelled">
+                <AlertCircle className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="font-bold text-sm text-text">Thông tin hủy phiếu nhập</h4>
+                <p className="text-[11px] text-muted">Phiếu nhập #{viewingCancelReason.id}</p>
+              </div>
+            </div>
+
+            <div className="bg-muted-bg/50 border border-border rounded-lg p-3 text-xs flex flex-col gap-2">
+              <div>
+                <span className="text-muted block">Người hủy:</span>
+                <span className="font-semibold text-text">{viewingCancelReason.cancelledByName || 'Chủ quán'}</span>
+              </div>
+              <div>
+                <span className="text-muted block">Thời gian hủy:</span>
+                <span className="text-text">
+                  {viewingCancelReason.cancelledAt
+                    ? new Date(viewingCancelReason.cancelledAt).toLocaleString('vi-VN')
+                    : '—'}
+                </span>
+              </div>
+              <div>
+                <span className="text-muted block">Lý do hủy:</span>
+                <span className="text-status-cancelled font-medium">
+                  {viewingCancelReason.cancelReason || 'Không có lý do'}
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setViewingCancelReason(null)}
+              className="mt-1"
+            >
+              Đóng
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

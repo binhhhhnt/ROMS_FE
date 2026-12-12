@@ -219,7 +219,7 @@ export function OwnerDashboardPage() {
 
             <div className="flex flex-col gap-2 mt-4 text-xs font-semibold">
               <Link
-                to="/owner/expenses"
+                to="/expenses"
                 className="flex items-center justify-between p-2.5 rounded-lg border border-border hover:bg-surface/50 text-text transition-colors"
               >
                 <div className="flex items-center gap-2">
