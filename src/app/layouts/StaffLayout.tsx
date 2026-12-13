@@ -169,7 +169,7 @@ export function StaffLayout() {
       title: 'Kho & Nhập hàng',
       items: [
         { to: '/inventory/ingredients', label: 'Nguyên vật liệu & Tồn kho', icon: Boxes, visible: isInventoryOrOwner },
-        { to: '/inventory/production-batches', label: 'Phiếu chế biến BTS', icon: Flame, visible: isInventoryOrOwner },
+        { to: '/inventory/production-batches', label: 'Phiếu chế biến BTP', icon: Flame, visible: isInventoryOrOwner },
         { to: '/inventory/purchases', label: 'Phiếu nhập hàng', icon: ShoppingBag, visible: isInventoryOrOwner },
         { to: '/inventory/checks', label: 'Kiểm kê kho', icon: ClipboardCheck, visible: isInventoryOrOwner },
         { to: '/inventory/movements', label: 'Biến động kho', icon: History, visible: isInventoryOrOwner },

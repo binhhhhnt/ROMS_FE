@@ -323,7 +323,7 @@ export function KitchenLayout() {
 
   const extraNavItems: KdsNavItem[] = [
     { label: 'Trạng thái món', path: '/kitchen/menu-availability', icon: UtensilsCrossed },
-    { label: 'Phiếu chế biến BTS', path: '/kitchen/production-batches', icon: Flame },
+    { label: 'Phiếu chế biến BTP', path: '/kitchen/production-batches', icon: Flame },
     { label: 'Công thức (BOM)', path: '/kitchen/recipes', icon: BookOpen },
     { label: 'Cài đặt máy in', path: '/kitchen/printer-settings', icon: Printer },
   ]
@@ -521,7 +521,6 @@ export function KitchenLayout() {
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-text">
                       {alert.tableName}{' '}
-                      <span className="font-mono text-muted">#{alert.orderId}</span>
                     </span>
                     <span className="font-mono font-bold text-status-cancelled">
                       Xin hủy {alert.requestedQuantity}x
