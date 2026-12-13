@@ -221,7 +221,7 @@ export function KitchenCookingOrderCard({
                     )}
                   </div>
                   {item.note && (
-                    <p className="text-xs text-text mt-1">
+                    <p className="text-xs text-text mt-1 break-words">
                       <span className="font-semibold">Ghi chú:</span> {item.note}
                     </p>
                   )}

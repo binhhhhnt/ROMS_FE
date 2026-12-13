@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { formatLocalDate } from '@/shared/utils/date'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { reportApi } from '@/features/reports/api/reportApi'
 import { getApiErrorMessage } from '@/shared/lib/axios'
@@ -19,8 +20,8 @@ export function OperationsReportPage() {
     const past = new Date()
     past.setDate(today.getDate() - 30)
     return {
-      startDate: past.toISOString().split('T')[0],
-      endDate: today.toISOString().split('T')[0],
+      startDate: formatLocalDate(past),
+      endDate: formatLocalDate(today),
     }
   })
 

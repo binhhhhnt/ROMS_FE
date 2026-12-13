@@ -124,6 +124,9 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   EXPENSE_NOT_FOUND: 'Không tìm thấy phiếu chi phí yêu cầu.',
   EXPENSE_ALREADY_CANCELLED: 'Phiếu chi phí này đã được hủy trước đó.',
   INVALID_EXPENSE_STATUS_FILTER: 'Bộ lọc trạng thái chi phí không hợp lệ.',
+  EXPENSE_CASHIER_DATE_MUST_BE_TODAY: 'Thu ngân chỉ được ghi nhận hoặc chỉnh sửa chi phí cho ngày hôm nay.',
+  EXPENSE_EDIT_FORBIDDEN_NOT_CREATOR: 'Bạn chỉ có thể chỉnh sửa khoản chi phí do chính mình tạo.',
+  EXPENSE_EDIT_DATE_EXPIRED: 'Thu ngân chỉ được chỉnh sửa khoản chi phí được tạo trong ngày hôm nay.',
   BILL_ALREADY_EXISTS: 'Phiên phục vụ này đã được xuất hóa đơn trước đó.',
   EMPTY_BILL: 'Không thể tạo hóa đơn khi phiên chưa có món hợp lệ.',
   DUPLICATE_SPLIT_ITEM: 'Danh sách tách hóa đơn có món bị trùng lặp.',
@@ -148,6 +151,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   PURCHASE_NOT_FOUND: 'Không tìm thấy phiếu nhập hàng yêu cầu.',
   PURCHASE_ITEM_NOT_FOUND: 'Không tìm thấy dòng nguyên vật liệu trong phiếu nhập hàng.',
   PURCHASE_ALREADY_CANCELLED: 'Phiếu nhập hàng này đã được hủy trước đó.',
+  PURCHASE_STAFF_DATE_MUST_BE_TODAY: 'Nhân viên kho chỉ được tạo phiếu nhập hàng cho ngày hôm nay.',
   INSUFFICIENT_STOCK: 'Nguyên vật liệu trong kho không đủ để đáp ứng yêu cầu.',
   INGREDIENT_IN_USE: 'Nguyên vật liệu đang được sử dụng trong công thức món, không thể tắt.',
   INGREDIENT_INACTIVE: 'Nguyên vật liệu đang tạm ngưng sử dụng.',
@@ -200,8 +204,12 @@ const PATTERN_TRANSLATIONS: Array<[RegExp, string]> = [
   [/access is denied|forbidden|is not permitted|cannot .* order|only .* can /i, 'Bạn không có quyền thực hiện thao tác này.'],
   [/unauthorized|authentication required/i, 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'],
   [/must not be blank|must not be empty|must not be null|cannot be blank|cannot be empty|cannot be null|is required/i, 'Vui lòng nhập đầy đủ thông tin bắt buộc.'],
-  [/reason must not exceed/i, 'Lý do điều chỉnh không được vượt quá 1000 ký tự.'],
-  [/cancel reason cannot exceed/i, 'Lý do hủy không được vượt quá 600 ký tự.'],
+  [/reason must not exceed 500/i, 'Lý do không được vượt quá 500 ký tự.'],
+  [/reason must not exceed/i, 'Lý do không được vượt quá 1000 ký tự.'],
+  [/cancel reason cannot exceed/i, 'Lý do hủy không được vượt quá 1000 ký tự.'],
+  [/note (?:must not|cannot) exceed 500/i, 'Ghi chú không được vượt quá 500 ký tự.'],
+  [/note (?:must not|cannot) exceed/i, 'Ghi chú không được vượt quá 1000 ký tự.'],
+  [/description (?:must not|cannot) exceed/i, 'Mô tả không được vượt quá 1000 ký tự.'],
   [/must not exceed|cannot exceed/i, 'Dữ liệu nhập vào vượt quá độ dài cho phép.'],
   [/must be positive|must be greater than 0/i, 'Giá trị nhập vào phải lớn hơn 0.'],
   [/must be at least|must be >=|greater than or equal to/i, 'Giá trị nhập vào không hợp lệ.'],
@@ -251,6 +259,16 @@ function translateRawMessage(message: string, status?: number): string {
   return getHttpStatusFallback(status)
 }
 
+function extractUniqueNames(items?: Array<{ name?: string }>): string[] {
+  return Array.from(
+    new Set(
+      (items ?? [])
+        .map((item) => item.name?.trim())
+        .filter((name): name is string => Boolean(name))
+    )
+  )
+}
+
 export function resolveApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
@@ -287,28 +305,27 @@ export function resolveApiErrorMessage(error: unknown): string {
         affectedMenuItems?: Array<{ name?: string }>
         insufficientIngredients?: Array<{ name?: string }>
       }
-      const dishNames = Array.from(
-        new Set(
-          (details.affectedMenuItems ?? [])
-            .map((item) => item.name?.trim())
-            .filter((name): name is string => Boolean(name))
-        )
-      )
+      const dishNames = extractUniqueNames(details.affectedMenuItems)
 
       if (dishNames.length > 0) {
         return `Không đủ nguyên liệu cho món: ${dishNames.join(', ')}.`
       }
 
-      const ingNames = Array.from(
-        new Set(
-          (details.insufficientIngredients ?? [])
-            .map((ing) => ing.name?.trim())
-            .filter((name): name is string => Boolean(name))
-        )
-      )
+      const ingNames = extractUniqueNames(details.insufficientIngredients)
 
       if (ingNames.length > 0) {
         return `Không đủ nguyên liệu trong kho: ${ingNames.join(', ')}.`
+      }
+    }
+
+    if (errorCode === 'INGREDIENT_INACTIVE' && errorDetails && typeof errorDetails === 'object') {
+      const details = errorDetails as {
+        inactiveIngredients?: Array<{ name?: string }>
+      }
+      const ingNames = extractUniqueNames(details.inactiveIngredients)
+
+      if (ingNames.length > 0) {
+        return `Nguyên vật liệu đang tạm ngưng sử dụng: ${ingNames.join(', ')}.`
       }
     }
 

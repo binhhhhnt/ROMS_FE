@@ -266,7 +266,7 @@ export function StockMovementsPage() {
 
                       {/* Diễn giải (Note snapshot) */}
                       <td className="py-3.5 px-4 text-xs text-text max-w-md">
-                        <span className="font-medium text-text leading-relaxed" title={item.note || ''}>
+                        <span className="font-medium text-text leading-relaxed break-words" title={item.note || ''}>
                           {item.note || '—'}
                         </span>
                       </td>

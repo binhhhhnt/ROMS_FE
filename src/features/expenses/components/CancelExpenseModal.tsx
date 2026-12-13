@@ -132,6 +132,7 @@ export function CancelExpenseModal({
           {selectedReason === 'Lý do khác (nhập bên dưới)' && (
             <textarea
               rows={2}
+              maxLength={1000}
               value={customReason}
               onChange={(e) => {
                 setCustomReason(e.target.value)

@@ -54,6 +54,7 @@ export function CartItemCard({ item }: CartItemCardProps) {
             <div className="flex items-center gap-2 mt-2">
               <input
                 type="text"
+                maxLength={500}
                 value={noteValue}
                 onChange={(e) => setNoteValue(e.target.value)}
                 placeholder="Ghi chú cho bếp (vd: không cay, ít đá...)"

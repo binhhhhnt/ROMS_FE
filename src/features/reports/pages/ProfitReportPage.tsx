@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatLocalDate } from '@/shared/utils/date'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { reportApi } from '@/features/reports/api/reportApi'
@@ -18,8 +19,8 @@ export function ProfitReportPage() {
     const past = new Date()
     past.setDate(today.getDate() - 30)
     return {
-      startDate: past.toISOString().split('T')[0],
-      endDate: today.toISOString().split('T')[0],
+      startDate: formatLocalDate(past),
+      endDate: formatLocalDate(today),
     }
   })
 
@@ -59,7 +60,7 @@ export function ProfitReportPage() {
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = `bao-cao-loi-nhuan-${new Date().toISOString().split('T')[0]}.xlsx`
+      link.download = `bao-cao-loi-nhuan-${formatLocalDate()}.xlsx`
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)

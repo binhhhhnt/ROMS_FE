@@ -339,7 +339,7 @@ export function TableItemReturnModal({
                                     setCustomReasons((prev) => ({ ...prev, [group.menuItemId]: e.target.value }))
                                   }}
                                   placeholder="Nhập lý do trả món..."
-                                  maxLength={255}
+                                  maxLength={500}
                                   className="h-8 flex-1 min-w-[160px] px-2.5 text-xs rounded-lg border border-border bg-background text-text focus:border-primary focus:outline-none"
                                 />
                               )}

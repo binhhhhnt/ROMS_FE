@@ -69,8 +69,7 @@ export function IngredientsPage() {
 
   // API Query
   const isOwner = user?.role === 'OWNER'
-  const isInventoryStaff = user?.role === 'INVENTORY_STAFF'
-  const canModify = isOwner || isInventoryStaff
+  const canModify = isOwner
 
   const activeParam =
     activeFilter === 'ACTIVE' ? true : activeFilter === 'INACTIVE' ? false : undefined
@@ -238,16 +237,18 @@ export function IngredientsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isDownloadingTemplate}
-            onClick={handleDownloadTemplate}
-            className="gap-1.5 text-xs font-semibold h-9"
-          >
-            <FileCheck className="h-3.5 w-3.5 text-accent" />
-            {isDownloadingTemplate ? 'Đang tải...' : 'Tải file mẫu'}
-          </Button>
+          {isOwner && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isDownloadingTemplate}
+              onClick={handleDownloadTemplate}
+              className="gap-1.5 text-xs font-semibold h-9"
+            >
+              <FileCheck className="h-3.5 w-3.5 text-accent" />
+              {isDownloadingTemplate ? 'Đang tải...' : 'Tải file mẫu'}
+            </Button>
+          )}
 
           <Button
             variant="outline"
@@ -437,7 +438,9 @@ export function IngredientsPage() {
                     <Boxes className="w-10 h-10 mx-auto text-muted/60 mb-2" />
                     <p className="font-medium">Không tìm thấy nguyên vật liệu phù hợp</p>
                     <p className="text-xs text-muted/80 mt-1">
-                      Thử điều chỉnh bộ lọc hoặc bấm "Thêm nguyên vật liệu" để bắt đầu.
+                      {canModify
+                        ? 'Thử điều chỉnh bộ lọc hoặc bấm "Thêm nguyên vật liệu" để bắt đầu.'
+                        : 'Thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm.'}
                     </p>
                   </td>
                 </tr>
@@ -628,12 +631,14 @@ export function IngredientsPage() {
         />
       )}
 
-      <IngredientFormModal
-        isOpen={isFormModalOpen}
-        onClose={() => setIsFormModalOpen(false)}
-        initialData={editingIngredient}
-        onSuccess={handleMutationSuccess}
-      />
+      {canModify && (
+        <IngredientFormModal
+          isOpen={isFormModalOpen}
+          onClose={() => setIsFormModalOpen(false)}
+          initialData={editingIngredient}
+          onSuccess={handleMutationSuccess}
+        />
+      )}
 
       <DeactivateIngredientModal
         isOpen={Boolean(deactivatingIngredient)}

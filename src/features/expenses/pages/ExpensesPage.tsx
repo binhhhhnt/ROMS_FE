@@ -1,8 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Banknote, CheckCircle2, XCircle, TrendingDown } from 'lucide-react'
-import { Badge } from '@/shared/components/ui/badge'
 import { useAuthStore } from '@/app/store/authStore'
 import { expenseApi } from '@/features/expenses/api/expenseApi'
 import { getApiErrorMessage } from '@/shared/lib/axios'
@@ -17,6 +15,15 @@ export function ExpensesPage() {
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
   const isOwner = user?.role === 'OWNER'
+  const now = new Date()
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+  const canEditExpense = (expense: ExpenseResponse) => {
+    if (isOwner) return true
+    if (expense.status === 'CANCELLED') return false
+    if (!user?.id || expense.createdById !== user.id) return false
+    return expense.expenseDate === todayStr && expense.createdAt?.slice(0, 10) === todayStr
+  }
 
   // Filters state
   const [startDate, setStartDate] = useState('')
@@ -128,28 +135,6 @@ export function ExpensesPage() {
     setPage(0)
   }
 
-  // Quick stats calculation for current page items
-  const stats = useMemo(() => {
-    const list = pageData?.content || []
-    const activeList = list.filter((item) => item.status === 'ACTIVE')
-    const cancelledList = list.filter((item) => item.status === 'CANCELLED')
-    const activeTotalAmount = activeList.reduce((sum, item) => sum + item.amount, 0)
-
-    return {
-      totalCount: pageData?.totalElements || 0,
-      activeCount: activeList.length,
-      cancelledCount: cancelledList.length,
-      activeTotalAmount,
-    }
-  }, [pageData])
-
-  const formatVND = (num: number) => {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-    }).format(num)
-  }
-
   return (
     <div className="flex flex-col gap-5 text-left max-w-7xl mx-auto">
       {/* Tầng 1: Page Header */}
@@ -160,43 +145,6 @@ export function ExpensesPage() {
         <p className="text-xs text-muted mt-0.5">
           Ghi nhận và quản lý các khoản chi phí phát sinh trong quá trình vận hành nhà hàng.
         </p>
-      </div>
-
-      {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card border border-border rounded-lg p-4 flex items-center justify-between">
-          <div>
-            <span className="text-xs text-muted font-medium">Tổng chi trên trang hiện tại</span>
-            <div className="text-xl font-bold tabular-nums text-status-cancelled mt-1">
-              {formatVND(stats.activeTotalAmount)}
-            </div>
-          </div>
-          <TrendingDown className="w-5 h-5 text-status-cancelled/60 shrink-0" />
-        </div>
-
-        <div className="bg-card border border-border rounded-lg p-4 flex items-center justify-between">
-          <div>
-            <span className="text-xs text-muted font-medium">Tổng số khoản chi (Toàn hệ thống)</span>
-            <div className="text-xl font-bold tabular-nums text-primary mt-1">
-              {stats.totalCount} <span className="text-xs font-normal text-muted">khoản</span>
-            </div>
-          </div>
-          <Banknote className="w-5 h-5 text-primary/60 shrink-0" />
-        </div>
-
-        <div className="bg-card border border-border rounded-lg p-4 flex items-center justify-between">
-          <div>
-            <span className="text-xs text-muted font-medium">Trạng thái (Trên trang)</span>
-            <div className="mt-1.5 flex items-center gap-2">
-              <Badge variant="ready">
-                <CheckCircle2 className="w-3 h-3" /> {stats.activeCount} Hoạt động
-              </Badge>
-              <Badge variant="cancelled">
-                <XCircle className="w-3 h-3" /> {stats.cancelledCount} Đã hủy
-              </Badge>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Error state */}
@@ -238,6 +186,7 @@ export function ExpensesPage() {
         onPageChange={(newPage) => setPage(newPage)}
         onEdit={handleOpenEditModal}
         onCancel={isOwner ? handleOpenCancelModal : undefined}
+        canEdit={canEditExpense}
       />
 
       {/* Create / Edit Modal */}
@@ -250,6 +199,7 @@ export function ExpensesPage() {
         onSubmit={handleFormSubmit}
         expense={editingExpense}
         isLoading={createMutation.isPending || updateMutation.isPending}
+        isCashierRestricted={!isOwner}
       />
 
       {/* Cancel Modal */}

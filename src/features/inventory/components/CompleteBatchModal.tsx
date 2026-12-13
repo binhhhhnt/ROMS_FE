@@ -110,7 +110,7 @@ export function CompleteBatchModal({ isOpen, onClose, batch }: CompleteBatchModa
             <Input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              maxLength={500}
+              maxLength={1000}
               placeholder="Ghi chú thêm (nếu có)"
             />
           </div>

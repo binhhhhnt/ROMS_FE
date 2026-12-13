@@ -10,12 +10,21 @@ import {
 } from '@/features/expenses/schemas/expenseSchema'
 import type { ExpenseResponse } from '@/features/expenses/types/expense.types'
 
+function getTodayLocalDate(): string {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 interface ExpenseFormModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (values: ExpenseFormValues) => Promise<void>
   expense?: ExpenseResponse | null
   isLoading?: boolean
+  isCashierRestricted?: boolean
 }
 
 export function ExpenseFormModal({
@@ -24,8 +33,10 @@ export function ExpenseFormModal({
   onSubmit,
   expense,
   isLoading = false,
+  isCashierRestricted = false,
 }: ExpenseFormModalProps) {
   const isEditing = Boolean(expense)
+  const todayStr = getTodayLocalDate()
 
   const {
     register,
@@ -37,7 +48,7 @@ export function ExpenseFormModal({
     defaultValues: {
       name: '',
       amount: 0,
-      expenseDate: new Date().toISOString().split('T')[0],
+      expenseDate: todayStr,
       note: '',
     },
   })
@@ -55,7 +66,7 @@ export function ExpenseFormModal({
         reset({
           name: '',
           amount: 0,
-          expenseDate: new Date().toISOString().split('T')[0],
+          expenseDate: getTodayLocalDate(),
           note: '',
         })
       }
@@ -152,9 +163,14 @@ export function ExpenseFormModal({
                 type="date"
                 leftIcon={<Calendar className="w-4 h-4 text-muted" />}
                 error={Boolean(errors.expenseDate)}
-                disabled={isLoading}
+                disabled={isLoading || isCashierRestricted}
                 {...register('expenseDate')}
               />
+              {isCashierRestricted && (
+                <span className="text-[11px] text-muted">
+                  Thu ngân chỉ được ghi nhận chi phí cho ngày hôm nay.
+                </span>
+              )}
               {errors.expenseDate && (
                 <span className="text-xs text-status-cancelled">{errors.expenseDate.message}</span>
               )}
@@ -170,6 +186,7 @@ export function ExpenseFormModal({
               <textarea
                 id="expense-note"
                 rows={3}
+                maxLength={1000}
                 placeholder="Nhập thông tin hóa đơn, nhà cung cấp hoặc lưu ý kèm theo..."
                 className="w-full text-xs p-3 rounded-md border border-border bg-card text-text placeholder:text-muted focus-visible:outline-none focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent transition-colors resize-none disabled:opacity-50"
                 disabled={isLoading}

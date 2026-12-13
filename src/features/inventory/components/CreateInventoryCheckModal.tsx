@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useAuthStore } from '@/app/store/authStore'
+import { formatLocalDateTimeInput } from '@/shared/utils/date'
 import {
   X,
   Plus,
@@ -42,16 +44,19 @@ export function CreateInventoryCheckModal({
   onClose,
   onSuccess,
 }: CreateInventoryCheckModalProps) {
+  const { user } = useAuthStore()
+  const isOwner = user?.role === 'OWNER'
   const [note, setNote] = useState('')
-  const [checkDate, setCheckDate] = useState(() => {
-    const now = new Date()
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 16)
-  })
+  const [checkDate, setCheckDate] = useState(() => formatLocalDateTimeInput())
   const [items, setItems] = useState<CheckDraftItem[]>([])
   const [selectedIngredientId, setSelectedIngredientId] = useState<string>('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (isOpen) {
+      setCheckDate(formatLocalDateTimeInput())
+    }
+  }, [isOpen])
 
   // Fetch all ingredients for selection
   const { data: ingredientsData } = useQuery({
@@ -136,7 +141,7 @@ export function CreateInventoryCheckModal({
     try {
       await inventoryCheckApi.createInventoryCheck({
         note: note.trim() || null,
-        checkedAt: checkDate ? new Date(checkDate).toISOString() : null,
+        checkedAt: checkDate ? (checkDate.length === 16 ? `${checkDate}:00` : checkDate) : null,
         items: items.map((i) => ({
           ingredientId: i.ingredient.id,
           actualQuantity: Number(i.actualQuantity),
@@ -192,7 +197,13 @@ export function CreateInventoryCheckModal({
                 type="datetime-local"
                 value={checkDate}
                 onChange={(e) => setCheckDate(e.target.value)}
+                disabled={!isOwner || isSubmitting}
               />
+              {!isOwner && (
+                <span className="text-[11px] text-muted">
+                  Nhân viên kho ghi nhận theo thời điểm hiện tại.
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -201,6 +212,7 @@ export function CreateInventoryCheckModal({
               </label>
               <Input
                 placeholder="Ví dụ: Kiểm kê định kỳ cuối ca tối, Kiểm đếm đột xuất kho mát..."
+                maxLength={1000}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
@@ -322,8 +334,8 @@ export function CreateInventoryCheckModal({
                               diff > 0
                                 ? 'text-status-ready'
                                 : diff < 0
-                                ? 'text-status-cancelled'
-                                : 'text-muted'
+                                  ? 'text-status-cancelled'
+                                  : 'text-muted'
                             }
                           >
                             {diff > 0 && '+'}
@@ -336,6 +348,7 @@ export function CreateInventoryCheckModal({
                           <div className="flex flex-col gap-1">
                             <input
                               list={`reasons-${index}`}
+                              maxLength={1000}
                               value={item.reason}
                               onChange={(e) => handleReasonChange(index, e.target.value)}
                               placeholder={isDiff ? 'Bắt buộc nhập lý do chênh lệch' : 'Khớp tồn kho'}
@@ -371,7 +384,7 @@ export function CreateInventoryCheckModal({
           <div className="p-3 bg-status-pending/10 border border-status-pending/30 rounded-xl flex items-start gap-2 text-xs text-text shrink-0">
             <AlertCircle className="w-4 h-4 text-status-pending shrink-0 mt-0.5" />
             <span>
-              <strong>Lưu ý:</strong> Khi hoàn tất, hệ thống sẽ ghi nhận số dư tồn kho mới bằng đúng <em>Thực tế đếm</em>. Các chênh lệch sẽ tự động được ghi vết vào Lịch sử Biến động Kho dưới loại <code>INVENTORY_ADJUSTMENT</code>.
+              <strong>Lưu ý:</strong> Khi hoàn tất, hệ thống sẽ ghi nhận số dư tồn kho mới bằng đúng <em>Thực tế đếm</em>. Các chênh lệch sẽ tự động được ghi vết vào Lịch sử Biến động Kho.
             </span>
           </div>
 
