@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatLocalDate } from '@/shared/utils/date'
 import { Calendar, Download, RotateCcw } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 
@@ -25,7 +26,7 @@ export function DashboardDateFilter({
 }: DashboardDateFilterProps) {
   const [selectedPreset, setSelectedPreset] = useState<PresetOption>('30_days')
 
-  const formatDate = (d: Date) => d.toISOString().split('T')[0]
+  const formatDate = (d: Date) => formatLocalDate(d)
 
   const handleSelectPreset = (preset: PresetOption) => {
     setSelectedPreset(preset)

@@ -15,6 +15,7 @@ interface ExpenseTableProps {
   onPageChange: (newPage: number) => void
   onEdit: (expense: ExpenseResponse) => void
   onCancel?: (expense: ExpenseResponse) => void
+  canEdit?: (expense: ExpenseResponse) => boolean
 }
 
 export function ExpenseTable({
@@ -27,6 +28,7 @@ export function ExpenseTable({
   onPageChange,
   onEdit,
   onCancel,
+  canEdit = () => true,
 }: ExpenseTableProps) {
   const [viewingCancelReason, setViewingCancelReason] = useState<ExpenseResponse | null>(null)
 
@@ -156,16 +158,18 @@ export function ExpenseTable({
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       {!isCancelled ? (
                         <div className="flex items-center justify-center gap-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => onEdit(item)}
-                            className="h-8 w-8 p-0 text-accent hover:text-accent-hover hover:bg-surface/50"
-                            title="Chỉnh sửa khoản chi"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
+                          {canEdit(item) && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => onEdit(item)}
+                              className="h-8 w-8 p-0 text-accent hover:text-accent-hover hover:bg-surface/50"
+                              title="Chỉnh sửa khoản chi"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </Button>
+                          )}
                           {onCancel && (
                             <Button
                               type="button"
@@ -177,6 +181,9 @@ export function ExpenseTable({
                             >
                               <Ban className="w-4 h-4" />
                             </Button>
+                          )}
+                          {!canEdit(item) && !onCancel && (
+                            <span className="text-[11px] text-muted">—</span>
                           )}
                         </div>
                       ) : (

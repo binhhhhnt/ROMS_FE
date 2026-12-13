@@ -242,7 +242,7 @@ function QrCartItemRow({
               if (e.key === 'Enter') handleSaveNote()
               else if (e.key === 'Escape') handleCancelNote()
             }}
-            maxLength={255}
+            maxLength={500}
             placeholder="Ghi chú cho bếp (vd: không cay, ít đá...)"
             className="min-w-0 flex-1 h-9 px-3 rounded-xl border border-accent bg-background text-base md:text-xs text-text focus:outline-none focus:ring-2 focus:ring-accent"
             autoFocus

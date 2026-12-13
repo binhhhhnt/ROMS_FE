@@ -39,7 +39,7 @@ export function RecipeEditorDrawer({
   onRecipeUpdated,
 }: RecipeEditorDrawerProps) {
   const { user } = useAuthStore()
-  const canManage = user?.role === 'OWNER' || user?.role === 'KITCHEN_STAFF'
+  const canManage = user?.role === 'OWNER'
   const queryClient = useQueryClient()
 
   // Add Item Form State
@@ -218,7 +218,7 @@ export function RecipeEditorDrawer({
             <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-800 dark:text-amber-300 text-xs flex items-center gap-2.5">
               <ShieldAlert className="w-4 h-4 flex-shrink-0" />
               <span>
-                <strong>Chế độ Chỉ đọc:</strong> Chỉ Quản lý (OWNER) hoặc Đầu bếp (KITCHEN_STAFF) mới có quyền thêm, sửa hoặc xóa định lượng nguyên vật liệu cho món này.
+                <strong>Chế độ Chỉ đọc:</strong> Chỉ Quản lý (OWNER) mới có quyền tạo, thêm, sửa hoặc xóa định lượng nguyên vật liệu cho món này.
               </span>
             </div>
           )}

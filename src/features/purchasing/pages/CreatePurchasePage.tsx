@@ -1,6 +1,8 @@
 import { useState, useMemo, type ChangeEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAuthStore } from '@/app/store/authStore'
+import { formatLocalDate } from '@/shared/utils/date'
 import { purchaseApi } from '@/features/purchasing/api/purchaseApi'
 import { ImportPurchaseModal } from '@/features/purchasing/components/ImportPurchaseModal'
 import { ingredientApi } from '@/features/inventory/api/ingredientApi'
@@ -31,6 +33,8 @@ const EMPTY_INGREDIENTS: IngredientResponse[] = []
 export function CreatePurchasePage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { user } = useAuthStore()
+  const isOwner = user?.role === 'OWNER'
   const [isImportModalOpen, setIsImportModalOpen] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
@@ -38,9 +42,7 @@ export function CreatePurchasePage() {
   const [importFileName, setImportFileName] = useState('')
 
   // Form general state
-  const [purchaseDate, setPurchaseDate] = useState<string>(
-    new Date().toISOString().split('T')[0]
-  )
+  const [purchaseDate, setPurchaseDate] = useState<string>(() => formatLocalDate())
   const [note, setNote] = useState<string>('')
 
   // Item rows state (starts with 1 empty row)
@@ -306,21 +308,27 @@ export function CreatePurchasePage() {
                   type="date"
                   value={purchaseDate}
                   onChange={(e) => setPurchaseDate(e.target.value)}
+                  disabled={!isOwner}
                   required
                   className="h-9 text-xs"
                 />
+                {!isOwner && (
+                  <p className="text-[11px] text-muted">
+                    Nhân viên kho chỉ được nhập hàng cho ngày hôm nay.
+                  </p>
+                )}
               </div>
 
               {/* Note */}
               <div className="sm:col-span-8 space-y-1.5">
                 <label className="text-xs font-medium text-text flex items-center gap-1">
                   <FileText className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>Ghi chú / Nguồn nhập (Tối đa 255 ký tự)</span>
+                  <span>Ghi chú / Nguồn nhập (Tối đa 1000 ký tự)</span>
                 </label>
                 <Input
                   type="text"
                   placeholder="VD: Nhập thịt bò tươi sáng sớm từ chợ đầu mối..."
-                  maxLength={255}
+                  maxLength={1000}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   className="h-9 text-xs"

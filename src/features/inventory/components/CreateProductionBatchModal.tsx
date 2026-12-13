@@ -265,7 +265,7 @@ export function CreateProductionBatchModal({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Ví dụ: Nấu ca sáng..."
-                  maxLength={500}
+                  maxLength={1000}
                 />
               </div>
             </>

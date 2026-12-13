@@ -96,8 +96,8 @@ export function CategoryFormModal({ category, onClose, onSave, onDeleted }: Cate
           </div>
           <div>
             <label htmlFor="category-description" className="mb-2 block text-sm font-semibold">Mô tả</label>
-            <textarea id="category-description" rows={3} maxLength={255} aria-invalid={!!errors.description} aria-describedby="category-description-help category-description-error" className="w-full resize-y rounded-md border border-border bg-card p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" {...register('description')} />
-            <p id="category-description-help" className="mt-1 text-xs text-muted">Tối đa 255 ký tự.</p>
+            <textarea id="category-description" rows={3} maxLength={1000} aria-invalid={!!errors.description} aria-describedby="category-description-help category-description-error" className="w-full resize-y rounded-md border border-border bg-card p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" {...register('description')} />
+            <p id="category-description-help" className="mt-1 text-xs text-muted">Tối đa 1000 ký tự.</p>
             {errors.description && <p id="category-description-error" className="mt-1 text-sm text-status-cancelled">{errors.description.message}</p>}
           </div>
           <div>

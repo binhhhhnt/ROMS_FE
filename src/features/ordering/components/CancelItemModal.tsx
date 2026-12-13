@@ -181,6 +181,7 @@ export function CancelItemModal({
           {selectedReason === 'Lý do khác' && (
             <textarea
               rows={2}
+              maxLength={500}
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
               placeholder="Nhập lý do cụ thể..."

@@ -434,6 +434,7 @@ export function StaffQrOrdersPage() {
               </label>
               <textarea
                 rows={3}
+                maxLength={500}
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="Ví dụ: Khách quét nhầm QR bàn khác..."

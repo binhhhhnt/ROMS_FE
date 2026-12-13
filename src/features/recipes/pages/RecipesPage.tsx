@@ -34,7 +34,7 @@ export function RecipesPage() {
   const location = useLocation()
   const isKitchenMode = location.pathname.startsWith('/kitchen')
   const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
-  const canManage = user?.role === 'OWNER' || user?.role === 'KITCHEN_STAFF'
+  const canManage = user?.role === 'OWNER'
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL')
@@ -141,7 +141,7 @@ export function RecipesPage() {
               {canManage ? (
                 <span className="flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
-                  Quyền Quản lý ({user?.role === 'OWNER' ? 'OWNER' : 'KITCHEN'})
+                  Quyền Quản lý (OWNER)
                 </span>
               ) : (
                 <span className="flex items-center gap-1">

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatLocalDate } from '@/shared/utils/date'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
@@ -31,8 +32,8 @@ export function OwnerDashboardPage() {
     const past = new Date()
     past.setDate(today.getDate() - 30)
     return {
-      startDate: past.toISOString().split('T')[0],
-      endDate: today.toISOString().split('T')[0],
+      startDate: formatLocalDate(past),
+      endDate: formatLocalDate(today),
     }
   })
 
@@ -81,7 +82,7 @@ export function OwnerDashboardPage() {
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = `daily-financial-report-${new Date().toISOString().split('T')[0]}.xlsx`
+      link.download = `daily-financial-report-${formatLocalDate()}.xlsx`
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)

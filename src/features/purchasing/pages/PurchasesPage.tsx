@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { scrollPageToTop } from '@/shared/utils/pagination'
+import { formatLocalDate } from '@/shared/utils/date'
 import { useAuthStore } from '@/app/store/authStore'
 import { purchaseApi } from '@/features/purchasing/api/purchaseApi'
 import type { PurchaseResponse } from '@/features/purchasing/types/purchase.types'
@@ -94,7 +95,7 @@ export function PurchasesPage() {
 
   // Quick Date Range Helpers
   const handleSetToday = () => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = formatLocalDate()
     setFromDate(today)
     setToDate(today)
     setPage(0)
@@ -104,16 +105,16 @@ export function PurchasesPage() {
     const today = new Date()
     const past = new Date()
     past.setDate(today.getDate() - 7)
-    setFromDate(past.toISOString().split('T')[0])
-    setToDate(today.toISOString().split('T')[0])
+    setFromDate(formatLocalDate(past))
+    setToDate(formatLocalDate(today))
     setPage(0)
   }
 
   const handleSetThisMonth = () => {
     const today = new Date()
     const firstDay = new Date(today.getFullYear(), today.getMonth(), 1)
-    setFromDate(firstDay.toISOString().split('T')[0])
-    setToDate(today.toISOString().split('T')[0])
+    setFromDate(formatLocalDate(firstDay))
+    setToDate(formatLocalDate(today))
     setPage(0)
   }
 

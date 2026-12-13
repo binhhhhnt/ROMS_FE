@@ -99,7 +99,7 @@ export function InventoryCheckDetailDrawer({
                 <FileText className="w-4 h-4 text-accent shrink-0" />
                 <div>
                   <span className="text-muted block text-[11px]">Ghi chú biên bản</span>
-                  <span className="font-semibold text-text">{check.note || 'Không có ghi chú'}</span>
+                  <span className="font-semibold text-text break-words">{check.note || 'Không có ghi chú'}</span>
                 </div>
               </div>
             </div>
@@ -157,9 +157,6 @@ export function InventoryCheckDetailDrawer({
                         <tr key={item.id} className="hover:bg-surface/20">
                           <td className="py-2.5 px-3">
                             <span className="font-semibold text-text">{item.ingredientName}</span>
-                            <span className="text-[11px] font-mono text-muted block">
-                              Mã NL: #{item.ingredientId}
-                            </span>
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono text-muted">
                             {item.systemQuantity.toLocaleString('vi-VN')} {item.unit}
@@ -173,15 +170,15 @@ export function InventoryCheckDetailDrawer({
                                 diff > 0
                                   ? 'text-status-ready'
                                   : diff < 0
-                                  ? 'text-status-cancelled'
-                                  : 'text-muted'
+                                    ? 'text-status-cancelled'
+                                    : 'text-muted'
                               }
                             >
                               {diff > 0 && '+'}
                               {diff.toLocaleString('vi-VN', { maximumFractionDigits: 3 })} {item.unit}
                             </span>
                           </td>
-                          <td className="py-2.5 px-3 text-muted">
+                          <td className="py-2.5 px-3 text-muted break-words">
                             {item.reason || '—'}
                           </td>
                         </tr>

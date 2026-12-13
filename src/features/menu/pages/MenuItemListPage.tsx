@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, RefreshCw, Upload, FileSpreadsheet, FileCheck } from 'lucide-react'
+import { Plus, RefreshCw, Upload, FileSpreadsheet, FileCheck, Info } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 import { toast } from 'sonner'
@@ -77,6 +77,12 @@ export function MenuItemListPage() {
           <h1 className="text-2xl font-bold text-primary">Danh sách món</h1>
           <p className="mt-2 text-sm text-muted">
             Theo dõi món, danh mục, giá bán và xuất nhập file Excel.
+          </p>
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/60 px-3 py-1.5 text-xs text-muted">
+            <Info className="h-3.5 w-3.5 shrink-0 text-accent" />
+            <span>
+              Lưu ý: Chỉ những món đã có công thức định lượng (BOM) và ở trạng thái Đang bán / Tạm ngưng mới hiển thị trên thực đơn gọi món và màn hình Bếp.
+            </span>
           </p>
         </div>
 
