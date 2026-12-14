@@ -171,7 +171,9 @@ export function CreateProductionBatchModal({
 
         <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 flex flex-col gap-4 pr-1">
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-text">Bán thành phẩm</label>
+            <label className="text-xs font-semibold text-text">
+              Bán thành phẩm <span className="text-status-cancelled">*</span>
+            </label>
             <select
               value={selectedPrepId}
               onChange={(e) => setSelectedPrepId(e.target.value)}
@@ -190,7 +192,7 @@ export function CreateProductionBatchModal({
             <>
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-semibold text-text">
-                  Số lượng {selectedPrep?.name} muốn chế biến ({selectedPrep?.unit})
+                  Số lượng {selectedPrep?.name} muốn chế biến ({selectedPrep?.unit}) <span className="text-status-cancelled">*</span>
                 </label>
                 <Input
                   type="number"

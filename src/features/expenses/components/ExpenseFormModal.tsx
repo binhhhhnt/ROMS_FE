@@ -113,9 +113,8 @@ export function ExpenseFormModal({
         <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6 flex flex-col gap-4">
           {/* Name */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="expense-name" className="text-xs font-semibold text-text flex items-center justify-between">
-              <span>Tên khoản chi / Mục đích</span>
-              <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
+            <label htmlFor="expense-name" className="text-xs font-semibold text-text">
+              Tên khoản chi / Mục đích <span className="text-status-cancelled">*</span>
             </label>
             <Input
               id="expense-name"
@@ -133,9 +132,8 @@ export function ExpenseFormModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Amount */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="expense-amount" className="text-xs font-semibold text-text flex items-center justify-between">
-                <span>Số tiền (VNĐ)</span>
-                <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
+              <label htmlFor="expense-amount" className="text-xs font-semibold text-text">
+                Số tiền (VNĐ) <span className="text-status-cancelled">*</span>
               </label>
               <Input
                 id="expense-amount"
@@ -154,9 +152,8 @@ export function ExpenseFormModal({
 
             {/* Date */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="expense-date" className="text-xs font-semibold text-text flex items-center justify-between">
-                <span>Ngày phát sinh</span>
-                <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
+              <label htmlFor="expense-date" className="text-xs font-semibold text-text">
+                Ngày phát sinh <span className="text-status-cancelled">*</span>
               </label>
               <Input
                 id="expense-date"

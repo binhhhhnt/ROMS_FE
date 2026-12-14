@@ -239,7 +239,9 @@ export function RecipeEditorDrawer({
               <form onSubmit={handleAddSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 {/* Ingredient select */}
                 <div className="sm:col-span-6 space-y-1">
-                  <label className="text-xs font-medium text-text">Chọn nguyên vật liệu</label>
+                  <label className="text-xs font-medium text-text">
+                    Chọn nguyên vật liệu <span className="text-status-cancelled">*</span>
+                  </label>
                   <select
                     value={selectedIngredientId}
                     onChange={(e) => setSelectedIngredientId(e.target.value)}
@@ -258,7 +260,7 @@ export function RecipeEditorDrawer({
                 {/* Quantity */}
                 <div className="sm:col-span-4 space-y-1">
                   <label className="text-xs font-medium text-text flex items-center justify-between">
-                    <span>Định lượng cần</span>
+                    <span>Định lượng cần <span className="text-status-cancelled">*</span></span>
                     {selectedIngredientObj && (
                       <span className="text-accent font-semibold">({selectedIngredientObj.unit})</span>
                     )}

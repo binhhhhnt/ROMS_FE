@@ -9,6 +9,7 @@ export interface IngredientImportRow {
   name: string
   unit: string
   minimumStock: string
+  ingredientTypeLabel?: string
   cellError?: string
 }
 
@@ -37,11 +38,12 @@ export async function readIngredientExcel(data: ArrayBuffer): Promise<Ingredient
   if (sheet.rowCount > MAX_IMPORT_ROWS + 1) {
     throw new Error(`File chỉ được có tối đa ${MAX_IMPORT_ROWS} dòng nguyên vật liệu. Hãy chia nhỏ file.`)
   }
-  const columns: Partial<Record<'name' | 'unit' | 'minimumStock', number>> = {}
-  const aliases: Record<string, 'name' | 'unit' | 'minimumStock'> = {
+  const columns: Partial<Record<'name' | 'unit' | 'minimumStock' | 'ingredientTypeLabel', number>> = {}
+  const aliases: Record<string, 'name' | 'unit' | 'minimumStock' | 'ingredientTypeLabel'> = {
     tennguyenvatlieu: 'name', nguyenvatlieu: 'name', tennguyenlieu: 'name', name: 'name',
     donvitinh: 'unit', donvi: 'unit', unit: 'unit',
     muctontoithieu: 'minimumStock', dinhmuctontoithieu: 'minimumStock', tontoithieu: 'minimumStock', minimumstock: 'minimumStock',
+    loai: 'ingredientTypeLabel', phanloai: 'ingredientTypeLabel', type: 'ingredientTypeLabel', ingredienttype: 'ingredientTypeLabel',
   }
   sheet.getRow(1).eachCell((cell, col) => {
     const key = aliases[normalizeHeader(cellText(cell.value))]
@@ -55,8 +57,8 @@ export async function readIngredientExcel(data: ArrayBuffer): Promise<Ingredient
   const rows: IngredientImportRow[] = []
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return
-    const parsed: IngredientImportRow = { rowNumber, name: '', unit: '', minimumStock: '' }
-    for (const key of ['name', 'unit', 'minimumStock'] as const) {
+    const parsed: IngredientImportRow = { rowNumber, name: '', unit: '', minimumStock: '', ingredientTypeLabel: '' }
+    for (const key of ['name', 'unit', 'minimumStock', 'ingredientTypeLabel'] as const) {
       const column = columns[key]
       if (!column) continue
       try {
@@ -80,6 +82,12 @@ export function validateImportRow(row: IngredientImportRow, selectedRows: Ingred
       || Number(row.minimumStock.replace(',', '.')) > 999999999.999)) {
     errors.push('Tồn tối thiểu phải từ 0 đến 999999999,999; tối đa 3 số thập phân, không dùng dấu phân cách hàng nghìn.')
   }
+  if (row.ingredientTypeLabel) {
+    const normalizedType = normalizeHeader(row.ingredientTypeLabel)
+    if (normalizedType !== 'nguyenlieutho' && normalizedType !== 'raw') {
+      errors.push('Bán thành phẩm không thể nhập qua Excel; vui lòng tạo kèm công thức trên giao diện.')
+    }
+  }
   if (row.name && selectedRows.filter((other) => other.name.toLocaleLowerCase('vi') === row.name.toLocaleLowerCase('vi')).length > 1) {
     errors.push('Trùng tên với dòng khác đang chọn.')
   }
@@ -91,5 +99,6 @@ export function toIngredientRequest(row: IngredientImportRow): CreateIngredientR
     name: row.name,
     unit: row.unit,
     minimumStock: row.minimumStock ? Number(row.minimumStock.replace(',', '.')) : null,
+    ingredientType: 'RAW',
   }
 }

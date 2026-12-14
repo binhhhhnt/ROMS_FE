@@ -109,24 +109,30 @@ export function AreaManagementModal({ isOpen, onClose, areas }: AreaManagementMo
         </div>
 
         {/* Create new area */}
-        <form onSubmit={handleCreate} className="p-4 border-b border-border bg-surface/20 flex gap-2">
-          <Input
-            placeholder="Nhập tên khu vực mới (ví dụ: Tầng 2, Sân vườn)..."
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            maxLength={100}
-            className="flex-1"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            isLoading={createMutation.isPending}
-            className="h-10 px-3.5 shrink-0"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            Thêm
-          </Button>
+        <form onSubmit={handleCreate} className="p-4 border-b border-border bg-surface/20 flex flex-col gap-1.5">
+          <label htmlFor="new-area-name" className="text-xs font-semibold text-text">
+            Tên khu vực mới <span className="text-status-cancelled">*</span>
+          </label>
+          <div className="flex gap-2">
+            <Input
+              id="new-area-name"
+              placeholder="Nhập tên khu vực mới (ví dụ: Tầng 2, Sân vườn)..."
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              maxLength={100}
+              className="flex-1"
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              isLoading={createMutation.isPending}
+              className="h-10 px-3.5 shrink-0"
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              Thêm
+            </Button>
+          </div>
         </form>
 
         {/* Area list */}

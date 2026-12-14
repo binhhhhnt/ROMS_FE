@@ -128,7 +128,7 @@ export function TableModal({
           {/* Table Code */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="tableCode" className="text-xs font-semibold text-text flex justify-between">
-              <span>Mã số bàn</span>
+              <span>Mã số bàn <span className="text-status-cancelled">*</span></span>
               <span className="text-[11px] font-normal text-muted">Ví dụ: T01, VIP-1</span>
             </label>
             <Input
@@ -147,7 +147,7 @@ export function TableModal({
           {/* Capacity */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="capacity" className="text-xs font-semibold text-text flex justify-between">
-              <span>Sức chứa tối đa (Khách)</span>
+              <span>Sức chứa tối đa (Khách) <span className="text-status-cancelled">*</span></span>
               <span className="text-[11px] font-normal text-muted">1 - 50 người</span>
             </label>
             <Input
@@ -168,7 +168,7 @@ export function TableModal({
           {/* Area */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="areaId" className="text-xs font-semibold text-text flex justify-between items-center">
-              <span>Khu vực (Area)</span>
+              <span>Khu vực (Area) <span className="text-status-cancelled">*</span></span>
               {onManageAreas && (
                 <button
                   type="button"

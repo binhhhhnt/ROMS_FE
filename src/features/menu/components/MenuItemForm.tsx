@@ -137,13 +137,12 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
         {/* Tax Category */}
         <div>
           <label htmlFor="menu-item-tax" className="mb-2 block text-sm font-semibold">
-            Thuế suất VAT (%) <span className="text-status-cancelled">*</span>
+            Thuế suất VAT (%)
           </label>
           <select
             id="menu-item-tax"
             className={menuControlClass}
             disabled={isLoadingTax}
-            aria-required="true"
             aria-invalid={!!errors.taxCategoryId}
             aria-describedby="menu-item-tax-error"
             value={selectedTaxCategoryId ?? ''}

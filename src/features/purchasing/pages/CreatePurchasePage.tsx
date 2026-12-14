@@ -390,11 +390,11 @@ export function CreatePurchasePage() {
                 <thead className="bg-surface/60 border-b border-border text-muted font-medium">
                   <tr>
                     <th className="px-3 py-2.5 text-center w-10">STT</th>
-                    <th className="px-3 py-2.5 text-left min-w-[200px]">Nguyên vật liệu</th>
+                    <th className="px-3 py-2.5 text-left min-w-[200px]">Nguyên vật liệu <span className="text-status-cancelled">*</span></th>
                     <th className="px-3 py-2.5 text-center w-20">ĐVT</th>
                     <th className="px-3 py-2.5 text-right w-24">Tồn hiện tại</th>
-                    <th className="px-3 py-2.5 text-right min-w-[110px]">Số lượng nhập</th>
-                    <th className="px-3 py-2.5 text-right min-w-[150px]">Tổng tiền (VNĐ)</th>
+                    <th className="px-3 py-2.5 text-right min-w-[110px]">Số lượng nhập <span className="text-status-cancelled">*</span></th>
+                    <th className="px-3 py-2.5 text-right min-w-[150px]">Tổng tiền (VNĐ) <span className="text-status-cancelled">*</span></th>
                     <th className="px-2 py-2.5 text-center w-10"></th>
                   </tr>
                 </thead>

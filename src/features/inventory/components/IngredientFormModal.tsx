@@ -291,7 +291,9 @@ export function IngredientFormModal({
           {/* Loại nguyên vật liệu */}
           {!isEdit && isOwner && (
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-text">Phân loại</label>
+              <label className="text-xs font-semibold text-text">
+                Phân loại <span className="text-status-cancelled">*</span>
+              </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -321,12 +323,8 @@ export function IngredientFormModal({
 
           {/* Tên nguyên vật liệu */}
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="name"
-              className="text-xs font-semibold text-text flex items-center justify-between"
-            >
-              <span>Tên nguyên vật liệu</span>
-              <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
+            <label htmlFor="name" className="text-xs font-semibold text-text">
+              Tên nguyên vật liệu <span className="text-status-cancelled">*</span>
             </label>
             <Input
               id="name"
@@ -349,12 +347,8 @@ export function IngredientFormModal({
           {/* Đơn vị tính & Mức tồn tối thiểu */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="unit"
-                className="text-xs font-semibold text-text flex items-center justify-between"
-              >
-                <span>Đơn vị tính</span>
-                <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
+              <label htmlFor="unit" className="text-xs font-semibold text-text">
+                Đơn vị tính <span className="text-status-cancelled">*</span>
               </label>
               <Input
                 id="unit"
@@ -400,12 +394,8 @@ export function IngredientFormModal({
           {isPreparation && (
             <>
               <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="expectedYield"
-                  className="text-xs font-semibold text-text flex items-center justify-between"
-                >
-                  <span>Sản lượng định mức mỗi lần chế biến</span>
-                  <span className="text-[11px] font-normal text-status-cancelled">* Bắt buộc</span>
+                <label htmlFor="expectedYield" className="text-xs font-semibold text-text">
+                  Sản lượng định mức mỗi lần chế biến <span className="text-status-cancelled">*</span>
                 </label>
                 <Input
                   id="expectedYield"
@@ -438,8 +428,8 @@ export function IngredientFormModal({
                 ) : (
                   <div className="flex flex-col gap-2 bg-surface/30 border border-border rounded-xl p-3">
                     <div className="grid grid-cols-12 gap-2 text-[11px] font-semibold text-muted px-1">
-                      <span className="col-span-7">Nguyên liệu đầu vào</span>
-                      <span className="col-span-4">Định lượng</span>
+                      <span className="col-span-7">Nguyên liệu đầu vào <span className="text-status-cancelled">*</span></span>
+                      <span className="col-span-4">Định lượng <span className="text-status-cancelled">*</span></span>
                       <span className="col-span-1"></span>
                     </div>
 

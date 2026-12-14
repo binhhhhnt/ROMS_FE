@@ -179,9 +179,8 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
           {/* Username (Only when Creating) */}
           {!isEditMode && (
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="username" className="text-xs font-semibold text-text flex justify-between">
-                <span>Tên đăng nhập (Username)</span>
-                <span className="text-[11px] font-normal text-muted">Bắt buộc</span>
+              <label htmlFor="username" className="text-xs font-semibold text-text">
+                Tên đăng nhập (Username) <span className="text-status-cancelled">*</span>
               </label>
               <Input
                 id="username"
@@ -201,7 +200,7 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
           {!isEditMode && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="password" className="text-xs font-semibold text-text flex justify-between">
-                <span>Mật khẩu ban đầu</span>
+                <span>Mật khẩu ban đầu <span className="text-status-cancelled">*</span></span>
                 <span className="text-[11px] font-normal text-muted">Tối thiểu 6 ký tự</span>
               </label>
               <Input
@@ -231,9 +230,8 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
 
           {/* Full Name */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="fullName" className="text-xs font-semibold text-text flex justify-between">
-              <span>Họ và tên hiển thị</span>
-              <span className="text-[11px] font-normal text-muted">Bắt buộc</span>
+            <label htmlFor="fullName" className="text-xs font-semibold text-text">
+              Họ và tên hiển thị <span className="text-status-cancelled">*</span>
             </label>
             <Input
               id="fullName"
@@ -269,7 +267,7 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
           {/* Role Selection */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="role" className="text-xs font-semibold text-text">
-              Vai trò (Role)
+              Vai trò (Role) <span className="text-status-cancelled">*</span>
             </label>
             <select
               id="role"
@@ -290,7 +288,7 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
             <div className="flex flex-col gap-1.5 p-3.5 bg-surface/40 border border-accent/30 rounded-xl animate-in fade-in-50 duration-200">
               <label htmlFor="tableId" className="text-xs font-semibold text-accent flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5" />
-                <span>Liên kết Bàn ăn (Bắt buộc cho Tablet)</span>
+                <span>Liên kết Bàn ăn <span className="text-status-cancelled">*</span></span>
               </label>
               <select
                 {...register('tableId', {
