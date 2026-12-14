@@ -78,8 +78,8 @@ export function MenuItemListPage() {
           <p className="mt-2 text-sm text-muted">
             Theo dõi món, danh mục, giá bán và xuất nhập file Excel.
           </p>
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/60 px-3 py-1.5 text-xs text-muted">
-            <Info className="h-3.5 w-3.5 shrink-0 text-accent" />
+          <p className="mt-2 inline-flex items-center gap-2 rounded-lg border border-status-cancelled/30 bg-status-cancelled/10 px-3.5 py-2 text-sm font-medium text-status-cancelled">
+            <Info className="h-4 w-4 shrink-0 text-status-cancelled" />
             <span>
               Lưu ý: Chỉ những món đã có công thức định lượng (BOM) và ở trạng thái Đang bán / Tạm ngưng mới hiển thị trên thực đơn gọi món và màn hình Bếp.
             </span>

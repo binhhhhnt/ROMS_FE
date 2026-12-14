@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
 import axios from 'axios'
-import { Download, FileSpreadsheet, Trash2, X } from 'lucide-react'
+import { FileSpreadsheet, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { ingredientApi } from '@/features/inventory/api/ingredientApi'
 import {
@@ -25,7 +25,6 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
   const [duplicateNames, setDuplicateNames] = useState<Set<string>>(new Set())
   const [isReading, setIsReading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isDownloading, setIsDownloading] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
   const submitLock = useRef(false)
   const busy = isReading || isSubmitting
@@ -142,23 +141,6 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
     }
   }
 
-  const downloadTemplate = async () => {
-    setIsDownloading(true)
-    try {
-      const blob = await ingredientApi.downloadTemplate()
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'ingredients_template.xlsx'
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch {
-      toast.error('Không tải được file mẫu. Vui lòng thử lại.')
-    } finally {
-      setIsDownloading(false)
-    }
-  }
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="import-ingredients-title"
@@ -185,11 +167,6 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={downloadTemplate} disabled={busy || isDownloading}
-                className="gap-1.5 text-xs font-semibold">
-                <Download className="h-3.5 w-3.5 text-accent" />
-                {isDownloading ? 'Đang tải...' : 'Tải file mẫu'}
-              </Button>
               <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover">
                 <FileSpreadsheet className="h-3.5 w-3.5" />
                 {fileName ? 'Đổi file khác' : 'Chọn file Excel'}

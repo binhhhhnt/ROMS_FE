@@ -1,19 +1,17 @@
 import { useEffect, useRef, type ChangeEvent, type KeyboardEvent } from 'react'
-import { Download, FileSpreadsheet, X } from 'lucide-react'
+import { FileSpreadsheet, X } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 
 interface Props {
   isImporting: boolean
-  isDownloading: boolean
   error: string
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => Promise<void>
-  onDownload: () => Promise<void>
   onClose: () => void
 }
 
-export function ImportPurchaseModal({ isImporting, isDownloading, error, onFileChange, onDownload, onClose }: Props) {
+export function ImportPurchaseModal({ isImporting, error, onFileChange, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
-  const busy = isImporting || isDownloading
+  const busy = isImporting
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null
@@ -74,16 +72,13 @@ export function ImportPurchaseModal({ isImporting, isDownloading, error, onFileC
             <p>Dòng đầu gồm <strong>Tên nguyên vật liệu</strong>, <strong>Đơn vị tính</strong>, <strong>Số lượng nhập</strong> và <strong>Tổng tiền</strong>.</p>
             <p className="mt-1 text-xs text-muted">Đọc trang tính đầu tiên, tối đa 500 dòng và 5 MB. Thay các dòng ví dụ trong file mẫu bằng dữ liệu của bạn.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-text">
+          <div className="flex flex-col gap-1.5">
+            <label className="flex flex-1 min-w-0 flex-col gap-1.5 text-sm font-medium text-text">
               Chọn file Excel (.xlsx)
               <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 disabled={busy} onChange={onFileChange}
-                className="max-w-full rounded-lg border border-border p-2 text-xs file:mr-3 file:rounded file:border-0 file:bg-surface file:px-3 file:py-1 file:text-primary disabled:opacity-50" />
+                className="h-10 w-full rounded-lg border border-border px-2.5 py-1.5 text-xs file:mr-3 file:rounded file:border-0 file:bg-surface file:px-3 file:py-1 file:text-primary disabled:opacity-50" />
             </label>
-            <Button type="button" variant="outline" size="sm" onClick={onDownload} disabled={busy}>
-              <Download className="mr-2 h-4 w-4" />{isDownloading ? 'Đang tạo file mẫu...' : 'Tải file mẫu'}
-            </Button>
           </div>
           {isImporting && <p role="status" className="text-sm text-muted">Đang đọc file và đối chiếu danh mục kho...</p>}
           {error && <p role="alert" className="rounded-lg border border-status-cancelled/30 bg-status-cancelled/10 p-3 text-sm text-status-cancelled">{error}</p>}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react'
-import { Download, FileSpreadsheet, X, AlertCircle, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { FileSpreadsheet, X, AlertCircle, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { menuApi } from '../api/menuApi'
 import { useMenuCategoryOptions } from '../hooks/useMenu'
@@ -28,7 +28,6 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
   const [serverErrors, setServerErrors] = useState<string[]>([])
   const [isReading, setIsReading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isDownloading, setIsDownloading] = useState(false)
   const dialogRef = useRef<HTMLDivElement>(null)
   const submitLock = useRef(false)
 
@@ -43,7 +42,18 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
   ).length
 
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) {
+      setFile(null)
+      setRows([])
+      setSelected(new Set())
+      setFileName('')
+      setError('')
+      setServerErrors([])
+      setIsReading(false)
+      setIsSubmitting(false)
+      submitLock.current = false
+      return
+    }
     const previousFocus = document.activeElement as HTMLElement | null
     dialogRef.current?.focus()
     const previousOverflow = document.body.style.overflow
@@ -132,26 +142,6 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
     }
   }
 
-  const handleDownloadTemplate = async () => {
-    try {
-      setIsDownloading(true)
-      const blob = await menuApi.downloadTemplate()
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'menu_items_template.xlsx'
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      window.URL.revokeObjectURL(url)
-      toast.success('Đã tải file mẫu Excel thực đơn!')
-    } catch (err) {
-      toast.error('Lỗi khi tải file mẫu: ' + getApiErrorMessage(err))
-    } finally {
-      setIsDownloading(false)
-    }
-  }
-
   const confirmImport = async () => {
     if (submitLock.current || busy || !selectedRows.length || invalidCount || !file) return
     submitLock.current = true
@@ -229,18 +219,6 @@ export function MenuExcelImportModal({ isOpen, onClose, onSuccess }: Props) {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleDownloadTemplate}
-                disabled={isDownloading || busy}
-                className="gap-1.5 text-xs font-semibold"
-              >
-                <Download className="h-3.5 w-3.5 text-accent" />
-                {isDownloading ? 'Đang tải...' : 'Tải file mẫu'}
-              </Button>
-
               <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover">
                 <FileSpreadsheet className="h-3.5 w-3.5" />
                 {fileName ? 'Đổi file khác' : 'Chọn file Excel'}

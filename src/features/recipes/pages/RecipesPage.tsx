@@ -19,7 +19,6 @@ import {
   ChefHat,
   CheckCircle2,
   XCircle,
-  ShieldCheck,
   Eye,
   SlidersHorizontal,
   AlertCircle,
@@ -126,31 +125,9 @@ export function RecipesPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-text">
-              Quản lý Công thức Món (BOM)
-            </h1>
-            <Badge
-              variant="outline"
-              className={
-                canManage
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'bg-surface text-muted-foreground border-border'
-              }
-            >
-              {canManage ? (
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" />
-                  Quyền Quản lý (OWNER)
-                </span>
-              ) : (
-                <span className="flex items-center gap-1">
-                  <Eye className="w-3 h-3" />
-                  Chỉ đọc ({user?.role})
-                </span>
-              )}
-            </Badge>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight text-text">
+            Quản lý Công thức Món (BOM)
+          </h1>
           <p className="text-sm text-muted-foreground">
             Thiết lập định lượng nguyên vật liệu tiêu hao cho từng món để tự động tính toán tồn kho và khấu trừ khi bán hàng.
           </p>

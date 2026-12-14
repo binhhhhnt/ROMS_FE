@@ -12,7 +12,6 @@ import {
   ClipboardList,
   CookingPot,
   ArrowRight,
-  ShieldCheck,
 } from 'lucide-react'
 import { dashboardApi } from '@/features/dashboard/api/dashboardApi'
 import { getApiErrorMessage } from '@/shared/lib/axios'
@@ -111,9 +110,6 @@ export function OwnerDashboardPage() {
             <h1 className="text-2xl font-black text-text tracking-tight">
               Tổng quan hoạt động Nhà hàng
             </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
-              <ShieldCheck className="w-3.5 h-3.5" /> Quản trị viên
-            </span>
           </div>
           <p className="text-xs text-muted">
             Theo dõi bức tranh tài chính, doanh thu bán hàng và hiệu suất phục vụ theo thời gian thực.
