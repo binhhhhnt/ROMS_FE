@@ -39,9 +39,7 @@ export function TabletCheckoutPage() {
     enabled: !!tableId,
   })
 
-  // Fallback sessionId for non-table users or custom testing
-  const [manualSessionId, setManualSessionId] = useState<number>(1)
-  const effectiveSessionId = table?.activeSessionId || (user?.role === 'TABLE_ACCOUNT' ? table?.activeSessionId : manualSessionId)
+  const effectiveSessionId = table?.activeSessionId
 
   const formatPrice = (amount: number) => {
     return new Intl.NumberFormat('vi-VN', {
@@ -108,13 +106,14 @@ export function TabletCheckoutPage() {
 
       const createdOrder = await orderApi.createOrder(orderPayload)
 
+      void queryClient.invalidateQueries({ queryKey: ['orders'] })
       clearCart()
 
       // Navigate to order-success screen (FE-004)
       navigate('/tablet/order-success', {
         state: {
           orderId: createdOrder.id,
-          tableCode: createdOrder.tableCode || user?.tableName || `Bàn ${user?.tableId}`,
+          tableCode: createdOrder.tableCode || table?.tableCode || user?.tableName || `Bàn ${user?.tableId}`,
           totalAmount: createdOrder.totalAmount,
           itemCount: createdOrder.items?.reduce(
             (total, item) => total + item.quantity,
@@ -214,7 +213,9 @@ export function TabletCheckoutPage() {
 
         {/* Table Badge */}
         <div className="px-3.5 py-1.5 bg-surface text-primary rounded-lg font-bold text-sm border border-border shadow-sm">
-          {user?.tableName ? `Bàn ${user.tableName}` : `Bàn #${user?.tableId || 'T01'}`}
+          {table?.tableCode || user?.tableName
+            ? `Bàn ${table?.tableCode || user?.tableName}`
+            : `Bàn #${user?.tableId || '—'}`}
         </div>
       </div>
 
@@ -254,11 +255,8 @@ export function TabletCheckoutPage() {
       {/* Order Review Card */}
       <Card className="shadow-md">
         <CardHeader className="border-b border-border bg-surface/20">
-          <CardTitle className="text-base font-semibold flex items-center justify-between">
-            <span>Chi tiết các món yêu cầu ({getTotalItemCount()} phần)</span>
-            <span className="text-xs font-normal text-muted">
-              Phiên phục vụ: {effectiveSessionId ? (table?.activeSessionCode || `#${effectiveSessionId}`) : 'Tự động mở khi gửi đơn'}
-            </span>
+          <CardTitle className="text-base font-semibold">
+            Chi tiết các món yêu cầu ({getTotalItemCount()} phần)
           </CardTitle>
         </CardHeader>
 
@@ -303,27 +301,6 @@ export function TabletCheckoutPage() {
             <span className="font-black text-2xl text-primary">
               {formatPrice(getTotalAmount())}
             </span>
-          </div>
-
-          {/* Session ID display / input */}
-          <div className="w-full flex items-center justify-between text-xs text-muted pt-2 border-t border-border/50">
-            <span>Mã phiên phục vụ hiện tại:</span>
-            {user?.role === 'TABLE_ACCOUNT' ? (
-              <span className="font-bold text-primary">
-                {table?.activeSessionId ? `Phiên ${table.activeSessionCode || `#${table.activeSessionId}`} (Đang mở)` : 'Tự động mở khi gửi đơn'}
-              </span>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-text">Session ID:</span>
-                <input
-                  type="number"
-                  min="1"
-                  value={effectiveSessionId || ''}
-                  onChange={(e) => setManualSessionId(Number(e.target.value) || 1)}
-                  className="w-16 px-2 py-1 border border-border rounded bg-card text-center font-bold text-primary focus:outline-none focus:border-accent"
-                />
-              </div>
-            )}
           </div>
 
           {/* Action Buttons */}

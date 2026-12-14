@@ -15,6 +15,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: 'Tên đăng nhập hoặc mật khẩu không đúng.',
   UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
   FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
+  RESOURCE_NOT_FOUND: 'Không tìm thấy dữ liệu yêu cầu.',
   ACCOUNT_INACTIVE: 'Tài khoản đã bị khóa hoặc tạm ngưng hoạt động.',
   INVALID_OTP: 'Mã OTP không chính xác. Vui lòng kiểm tra lại.',
   OTP_EXPIRED_OR_INVALID: 'Mã OTP đã hết hạn hoặc không hợp lệ. Vui lòng yêu cầu mã mới.',

@@ -10,12 +10,14 @@ import { Button } from '@/shared/components/ui/button'
 
 interface OrderProgressCardProps {
   order: OrderResponse
-  onCancelItem: (orderId: number, item: OrderItemResponse) => void
-  onCancelOrder: (order: OrderResponse) => void
+  canCancel?: boolean
+  onCancelItem?: (orderId: number, item: OrderItemResponse) => void
+  onCancelOrder?: (order: OrderResponse) => void
 }
 
 export function OrderProgressCard({
   order,
+  canCancel = false,
   onCancelItem,
   onCancelOrder,
 }: OrderProgressCardProps) {
@@ -98,8 +100,8 @@ export function OrderProgressCard({
         <div className="flex items-center gap-2">
           {getOrderStatusBadge(order.status)}
 
-          {/* Cancel Entire Order (Only when Order is PENDING) */}
-          {isOrderPending && (
+          {/* Cancel Entire Order (Only when Order is PENDING and cancelling is allowed) */}
+          {canCancel && isOrderPending && onCancelOrder && (
             <Button
               type="button"
               variant="outline"
@@ -164,8 +166,8 @@ export function OrderProgressCard({
               <div className="flex items-center gap-2">
                 {getItemStatusBadge(item.status)}
 
-                {/* Cancel single item button: ONLY when item is PENDING */}
-                {item.status === 'PENDING' && (
+                {/* Cancel single item button: ONLY when item is PENDING and cancelling is allowed */}
+                {canCancel && item.status === 'PENDING' && onCancelItem && (
                   <Button
                     type="button"
                     variant="ghost"

@@ -1,20 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import { Utensils, Clock, AlertCircle } from 'lucide-react'
 
 import { useAuthStore } from '@/app/store/authStore'
 import { orderApi } from '@/features/ordering/api/orderApi'
-import type {
-  OrderResponse,
-  OrderItemResponse,
-  OrderStatus,
-} from '@/features/ordering/types/ordering.types'
+import type { OrderStatus } from '@/features/ordering/types/ordering.types'
 import { subscribeToTopic } from '@/shared/lib/stomp'
-import { getApiErrorMessage } from '@/shared/lib/axios'
 import { OrderProgressCard } from '@/features/ordering/components/OrderProgressCard'
-import { CancelItemModal } from '@/features/ordering/components/CancelItemModal'
 import { tableApi } from '@/features/tables/api/tableApi'
 import { Button } from '@/shared/components/ui/button'
 
@@ -32,19 +25,6 @@ export function TabletOrderTrackingPage() {
 
   const activeSessionId = table?.activeSessionId
 
-  // Cancel modal state
-  const [modalState, setModalState] = useState<{
-    isOpen: boolean
-    type: 'item' | 'order'
-    orderId: number
-    item?: OrderItemResponse
-  }>({
-    isOpen: false,
-    type: 'item',
-    orderId: 0,
-  })
-  const [isCancelling, setIsCancelling] = useState(false)
-
   // Query orders for current tablet (only when activeSessionId exists)
   const {
     data: orders = [],
@@ -54,6 +34,7 @@ export function TabletOrderTrackingPage() {
     queryKey: ['orders', 'tablet', user?.tableId, activeSessionId],
     queryFn: () => (activeSessionId ? orderApi.getOrders(activeSessionId) : Promise.resolve([])),
     enabled: !!activeSessionId,
+    refetchOnMount: 'always',
     refetchInterval: 5000,
   })
 
@@ -72,55 +53,6 @@ export function TabletOrderTrackingPage() {
       unsubscribeSession()
     }
   }, [activeSessionId, refetch])
-
-  // Open cancel modal for single item
-  const handleOpenCancelItem = (orderId: number, item: OrderItemResponse) => {
-    setModalState({
-      isOpen: true,
-      type: 'item',
-      orderId,
-      item,
-    })
-  }
-
-  // Open cancel modal for entire order
-  const handleOpenCancelOrder = (order: OrderResponse) => {
-    setModalState({
-      isOpen: true,
-      type: 'order',
-      orderId: order.id,
-    })
-  }
-
-  // Execute cancel request
-  const handleConfirmCancel = async (reason: string, quantity?: number) => {
-    setIsCancelling(true)
-    try {
-      if (modalState.type === 'item' && modalState.item) {
-        await orderApi.cancelOrderItem(
-          modalState.orderId,
-          modalState.item.id,
-          reason,
-          quantity
-        )
-        toast.success(
-          quantity && quantity < modalState.item.quantity
-            ? `Đã hủy ${quantity} phần "${modalState.item.menuItemName}" thành công!`
-            : `Đã hủy món "${modalState.item.menuItemName}" thành công!`
-        )
-      } else if (modalState.type === 'order') {
-        await orderApi.cancelOrder(modalState.orderId, reason)
-        toast.success(`Đã hủy đơn hàng #${modalState.orderId} thành công!`)
-      }
-      await refetch()
-    } catch (err) {
-      const msg = getApiErrorMessage(err)
-      toast.error(msg)
-    } finally {
-      setIsCancelling(false)
-      setModalState((prev) => ({ ...prev, isOpen: false }))
-    }
-  }
 
   // Filter orders by status tab
   const filteredOrders = orders.filter((order) => {
@@ -164,7 +96,9 @@ export function TabletOrderTrackingPage() {
           <p className="text-xs text-muted mt-0.5">
             Cập nhật tiến độ chế biến và phục vụ tại{' '}
             <strong className="text-text font-semibold">
-              {user?.tableName ? `Bàn ${user.tableName}` : `Bàn #${user?.tableId || 'T01'}`}
+              {table?.tableCode || user?.tableName
+                ? `Bàn ${table?.tableCode || user?.tableName}`
+                : `Bàn #${user?.tableId || '—'}`}
             </strong>
           </p>
         </div>
@@ -242,31 +176,11 @@ export function TabletOrderTrackingPage() {
             <OrderProgressCard
               key={order.id}
               order={order}
-              onCancelItem={handleOpenCancelItem}
-              onCancelOrder={handleOpenCancelOrder}
+              canCancel={false}
             />
           ))}
         </div>
       )}
-
-      {/* Cancel Item / Order Modal */}
-      <CancelItemModal
-        isOpen={modalState.isOpen}
-        onClose={() => setModalState((prev) => ({ ...prev, isOpen: false }))}
-        onConfirm={handleConfirmCancel}
-        title={
-          modalState.type === 'item'
-            ? 'Xác nhận hủy món'
-            : `Xác nhận hủy toàn bộ đơn #${modalState.orderId}`
-        }
-        itemName={
-          modalState.type === 'item' ? modalState.item?.menuItemName : undefined
-        }
-        maxQuantity={
-          modalState.type === 'item' ? modalState.item?.quantity : undefined
-        }
-        isLoading={isCancelling}
-      />
     </div>
   )
 }
