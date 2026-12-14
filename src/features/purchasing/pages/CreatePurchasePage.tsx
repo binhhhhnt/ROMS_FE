@@ -23,6 +23,7 @@ import {
   AlertCircle,
   CheckCircle2,
   FileSpreadsheet,
+  FileCheck,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import type { AxiosError } from 'axios'
@@ -71,7 +72,10 @@ export function CreatePurchasePage() {
     })
 
   const allIngredients = ingredientsData ?? EMPTY_INGREDIENTS
-  const ingredients = useMemo(() => allIngredients.filter((item) => item.isActive), [allIngredients])
+  const ingredients = useMemo(
+    () => allIngredients.filter((item) => item.isActive && item.ingredientType !== 'PREPARATION'),
+    [allIngredients]
+  )
   const rowIssues = useMemo(() => rows.map((row) => getPurchaseRowIssues(row, allIngredients)), [rows, allIngredients])
   const invalidRowCount = rowIssues.filter((issues) => issues.length > 0).length
 
@@ -270,10 +274,23 @@ export function CreatePurchasePage() {
               Ghi nhận nguyên vật liệu mua vào thực tế để tăng số lượng tồn kho tương ứng.
             </p>
           </div>
-          <Button type="button" variant="outline" size="sm" className="h-9 px-3 text-xs" disabled={isImporting || createMutation.isPending}
-            onClick={() => { setImportError(''); setIsImportModalOpen(true) }}>
-            <FileSpreadsheet className="w-4 h-4 mr-1.5" />Nhập Excel
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isDownloading || isImporting || createMutation.isPending}
+              onClick={handleDownloadTemplate}
+              className="gap-1.5 text-xs font-semibold h-9"
+            >
+              <FileCheck className="h-3.5 w-3.5 text-accent" />
+              {isDownloading ? 'Đang tải...' : 'Tải file mẫu'}
+            </Button>
+            <Button type="button" variant="outline" size="sm" className="h-9 px-3 text-xs font-semibold gap-1.5" disabled={isImporting || createMutation.isPending}
+              onClick={() => { setImportError(''); setIsImportModalOpen(true) }}>
+              <FileSpreadsheet className="w-4 h-4 text-status-ready" />Nhập Excel
+            </Button>
+          </div>
         </div>
         {ingredientLoadError && <div role="alert" className="mt-3 flex items-center gap-3 text-sm text-status-cancelled">
           Không tải được danh mục nguyên vật liệu.
@@ -283,8 +300,8 @@ export function CreatePurchasePage() {
 
       {isImportModalOpen && (
         <ImportPurchaseModal
-          isImporting={isImporting} isDownloading={isDownloading} error={importError}
-          onFileChange={handleImportFile} onDownload={handleDownloadTemplate}
+          isImporting={isImporting} error={importError}
+          onFileChange={handleImportFile}
           onClose={() => setIsImportModalOpen(false)}
         />
       )}

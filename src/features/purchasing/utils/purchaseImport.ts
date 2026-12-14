@@ -109,7 +109,9 @@ export function matchPurchaseRows(rows: PurchaseExcelRow[], ingredients: Ingredi
       else if (!matches.length) ingredientIssue = `Không tìm thấy nguyên vật liệu "${row.name}" trong kho.`
       else if (!active.length) ingredientIssue = `Nguyên vật liệu "${row.name}" đã ngưng sử dụng.`
       else if (active.length > 1) ingredientIssue = 'Có nhiều nguyên vật liệu trùng tên. Vui lòng chọn đúng nguyên vật liệu kho.'
-      else if (row.unit && normalizeName(row.unit) !== normalizeName(active[0].unit)) {
+      else if (active[0].ingredientType === 'PREPARATION') {
+        ingredientIssue = `"${active[0].name}" là bán thành phẩm, không thể nhập mua trực tiếp (vui lòng dùng phiếu chế biến).`
+      } else if (row.unit && normalizeName(row.unit) !== normalizeName(active[0].unit)) {
         ingredientIssue = `Đơn vị trong file là "${row.unit}", trong kho là "${active[0].unit}". Kiểm tra số lượng và chọn lại nguyên vật liệu.`
       } else ingredientId = active[0].id
     }
@@ -127,6 +129,7 @@ export function getPurchaseRowIssues(row: PurchaseFormRow, ingredients: Ingredie
   if (row.ingredientIssue) issues.push(row.ingredientIssue)
   else if (!ingredient) issues.push('Vui lòng chọn nguyên vật liệu có trong kho.')
   else if (!ingredient.isActive) issues.push('Nguyên vật liệu đã ngưng sử dụng; vui lòng chọn nguyên vật liệu khác.')
+  else if (ingredient.ingredientType === 'PREPARATION') issues.push('Bán thành phẩm không thể nhập mua trực tiếp, vui lòng tạo phiếu chế biến.')
   if (row.quantityIssue) issues.push(`Số lượng: ${row.quantityIssue}`)
   else if (!/^\d+(?:\.\d{1,3})?$/.test(row.quantity) || Number(row.quantity) <= 0 || Number(row.quantity) > 999999999.999) {
     issues.push('Số lượng phải lớn hơn 0 (tối đa 3 chữ số thập phân).')
