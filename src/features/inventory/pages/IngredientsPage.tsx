@@ -323,7 +323,7 @@ export function IngredientsPage() {
 
         <div className="bg-card border border-border rounded-xl p-4 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted">Sắp hết hàng (LOW)</p>
+            <p className="text-xs font-medium text-muted">Sắp hết hàng</p>
             <p className="text-2xl font-black text-status-pending mt-1">{stats.low}</p>
           </div>
           <div className="w-10 h-10 rounded-lg bg-status-pending/15 flex items-center justify-center text-status-pending">
@@ -333,7 +333,7 @@ export function IngredientsPage() {
 
         <div className="bg-card border border-border rounded-xl p-4 shadow-xs flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium text-muted">Hết hàng (OUT OF STOCK)</p>
+            <p className="text-xs font-medium text-muted">Hết hàng</p>
             <p className="text-2xl font-black text-status-cancelled mt-1">{stats.out}</p>
           </div>
           <div className="w-10 h-10 rounded-lg bg-status-cancelled/15 flex items-center justify-center text-status-cancelled">
