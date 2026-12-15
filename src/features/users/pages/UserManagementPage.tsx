@@ -228,7 +228,7 @@ export function UserManagementPage() {
   const roleLabel = (role: UserRole): string => {
     switch (role) {
       case 'OWNER':
-        return 'Quản trị viên'
+        return 'Chủ'
       case 'SERVICE_STAFF':
         return 'Nhân viên phục vụ'
       case 'CASHIER_STAFF':
@@ -287,8 +287,8 @@ export function UserManagementPage() {
           type="button"
           onClick={() => setActiveTab('staff')}
           className={`flex items-center gap-2 py-3 px-5 text-sm font-semibold transition-all border-b-2 -mb-px rounded-t-lg ${activeTab === 'staff'
-              ? 'border-primary text-primary bg-primary/5'
-              : 'border-transparent text-muted hover:text-text hover:bg-surface/50'
+            ? 'border-primary text-primary bg-primary/5'
+            : 'border-transparent text-muted hover:text-text hover:bg-surface/50'
             }`}
         >
           <Users className="w-4 h-4" />
@@ -299,8 +299,8 @@ export function UserManagementPage() {
           type="button"
           onClick={() => setActiveTab('tablet')}
           className={`flex items-center gap-2 py-3 px-5 text-sm font-semibold transition-all border-b-2 -mb-px rounded-t-lg ${activeTab === 'tablet'
-              ? 'border-accent text-accent bg-accent/5'
-              : 'border-transparent text-muted hover:text-text hover:bg-surface/50'
+            ? 'border-accent text-accent bg-accent/5'
+            : 'border-transparent text-muted hover:text-text hover:bg-surface/50'
             }`}
         >
           <Tablet className="w-4 h-4" />
@@ -338,7 +338,7 @@ export function UserManagementPage() {
               }
             >
               <option value="">Tất cả vai trò nhân viên</option>
-              <option value="OWNER">Quản trị viên (OWNER)</option>
+              <option value="OWNER">Chủ (OWNER)</option>
               <option value="SERVICE_STAFF">Nhân viên phục vụ (SERVICE_STAFF)</option>
               <option value="CASHIER_STAFF">Nhân viên thu ngân (CASHIER_STAFF)</option>
               <option value="KITCHEN_STAFF">Nhân viên bếp (KITCHEN_STAFF)</option>
@@ -511,30 +511,32 @@ export function UserManagementPage() {
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStatus(item)}
-                            className={`p-1.5 rounded-md transition-colors ${item.isActive
-                                ? 'text-muted hover:text-status-cancelled hover:bg-status-cancelled/10'
-                                : 'text-status-completed hover:bg-status-completed/10'
-                              }`}
-                            title={item.isActive ? 'Vô hiệu hóa tài khoản' : 'Kích hoạt tài khoản'}
-                          >
-                            {item.isActive ? (
-                              <Lock className="w-4 h-4" />
-                            ) : (
-                              <Unlock className="w-4 h-4" />
-                            )}
-                          </button>
                           {item.id !== currentUser?.id && (
-                            <button
-                              type="button"
-                              onClick={() => setDeleteConfirmUser(item)}
-                              className="p-1.5 text-muted hover:text-status-cancelled hover:bg-status-cancelled/10 rounded-md transition-colors"
-                              title="Xóa tài khoản"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleStatus(item)}
+                                className={`p-1.5 rounded-md transition-colors ${item.isActive
+                                  ? 'text-muted hover:text-status-cancelled hover:bg-status-cancelled/10'
+                                  : 'text-status-completed hover:bg-status-completed/10'
+                                  }`}
+                                title={item.isActive ? 'Vô hiệu hóa tài khoản' : 'Kích hoạt tài khoản'}
+                              >
+                                {item.isActive ? (
+                                  <Lock className="w-4 h-4" />
+                                ) : (
+                                  <Unlock className="w-4 h-4" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteConfirmUser(item)}
+                                className="p-1.5 text-muted hover:text-status-cancelled hover:bg-status-cancelled/10 rounded-md transition-colors"
+                                title="Xóa tài khoản"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>

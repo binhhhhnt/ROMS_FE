@@ -136,7 +136,7 @@ export function StaffUserModal({
               <p className="text-xs text-muted">
                 {isEditMode
                   ? `Cập nhật thông tin cho @${userToEdit?.username}`
-                  : 'Tạo tài khoản dành cho Quản trị viên, Phục vụ, Bếp hoặc Kho'}
+                  : 'Tạo tài khoản dành cho Chủ, Phục vụ, Bếp hoặc Kho'}
               </p>
             </div>
           </div>
@@ -244,7 +244,7 @@ export function StaffUserModal({
                 <option value="CASHIER_STAFF">Nhân viên thu ngân (CASHIER_STAFF)</option>
                 <option value="KITCHEN_STAFF">Nhân viên bếp (KITCHEN_STAFF)</option>
                 <option value="INVENTORY_STAFF">Nhân viên kho (INVENTORY_STAFF)</option>
-                <option value="OWNER">Quản trị viên nhà hàng (OWNER)</option>
+                <option value="OWNER">Chủ (OWNER)</option>
               </select>
               <Shield className="w-4 h-4 text-muted absolute right-3 top-3 pointer-events-none" />
             </div>
