@@ -248,7 +248,7 @@ export function StaffOrderModal({
             {!initialSessionId && (
               <div className="mb-4">
                 <label className="text-xs font-semibold text-text block mb-1.5">
-                  Chọn bàn đang phục vụ (*):
+                  Chọn bàn đang phục vụ <span className="text-status-cancelled">*</span>:
                 </label>
                 {activeTables.length === 0 ? (
                   <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-700 flex items-center gap-2">

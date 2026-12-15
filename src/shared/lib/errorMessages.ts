@@ -15,6 +15,7 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: 'Tên đăng nhập hoặc mật khẩu không đúng.',
   UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
   FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
+  RESOURCE_NOT_FOUND: 'Không tìm thấy dữ liệu yêu cầu.',
   ACCOUNT_INACTIVE: 'Tài khoản đã bị khóa hoặc tạm ngưng hoạt động.',
   INVALID_OTP: 'Mã OTP không chính xác. Vui lòng kiểm tra lại.',
   OTP_EXPIRED_OR_INVALID: 'Mã OTP đã hết hạn hoặc không hợp lệ. Vui lòng yêu cầu mã mới.',
@@ -162,6 +163,8 @@ export const ERROR_CODE_MESSAGES: Record<string, string> = {
 
   // 8. Bán thành phẩm (Preparation) & Phiếu chế biến
   INVALID_EXPECTED_YIELD: 'Sản lượng dự kiến mỗi lần chế biến của bán thành phẩm phải lớn hơn 0.',
+  PREPARATION_EXCEL_IMPORT_NOT_SUPPORTED:
+    'Không hỗ trợ nhập bán thành phẩm qua Excel, vui lòng tạo kèm công thức trên giao diện.',
   PREPARATION_CANNOT_BE_PURCHASED:
     'Bán thành phẩm không thể nhập mua trực tiếp, vui lòng tạo phiếu chế biến.',
   NOT_A_PREPARATION: 'Mặt hàng được chọn không phải là bán thành phẩm.',

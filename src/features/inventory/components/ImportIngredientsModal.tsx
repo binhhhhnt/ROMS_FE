@@ -163,7 +163,7 @@ export function ImportIngredientsModal({ onClose, onSuccess }: Props) {
             <div className="flex flex-col gap-1">
               <span className="text-sm font-semibold text-text">Chọn file Excel dữ liệu nguyên vật liệu</span>
               <span className="text-xs text-muted">
-                Hỗ trợ định dạng .xlsx. Gồm Tên nguyên vật liệu, Đơn vị tính và Mức tồn tối thiểu (tối đa {MAX_IMPORT_ROWS} dòng, 5 MB).
+                Hỗ trợ định dạng .xlsx. Chỉ dùng để nhập danh mục <strong>Nguyên liệu thô</strong> gồm Tên nguyên vật liệu, Đơn vị tính và Mức tồn tối thiểu (tối đa {MAX_IMPORT_ROWS} dòng, 5 MB).
               </span>
             </div>
             <div className="flex items-center gap-2">

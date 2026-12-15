@@ -267,7 +267,9 @@ export function CreateInventoryCheckModal({
                 <tr>
                   <th className="py-2.5 px-3">Nguyên vật liệu</th>
                   <th className="py-2.5 px-3 w-28 text-right">Tồn hệ thống</th>
-                  <th className="py-2.5 px-3 w-36 text-right">Thực tế đếm</th>
+                  <th className="py-2.5 px-3 w-36 text-right">
+                    Thực tế đếm <span className="text-status-cancelled">*</span>
+                  </th>
                   <th className="py-2.5 px-3 w-28 text-right">Chênh lệch</th>
                   <th className="py-2.5 px-3">Lý do điều chỉnh</th>
                   <th className="py-2.5 px-3 w-24 text-center">

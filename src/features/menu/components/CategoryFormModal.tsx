@@ -107,7 +107,7 @@ export function CategoryFormModal({ category, onClose, onSave, onDeleted }: Cate
             {errors.displayOrder && <p id="category-order-error" className="mt-1 text-sm text-status-cancelled">{errors.displayOrder.message}</p>}
           </div>
           <div>
-            <label htmlFor="category-serving-status" className="mb-2 block text-sm font-semibold">Trạng thái phục vụ</label>
+            <label htmlFor="category-serving-status" className="mb-2 block text-sm font-semibold">Trạng thái phục vụ <span className="text-status-cancelled">*</span></label>
             <select id="category-serving-status" value={isActive ? 'serving' : 'paused'}
               onChange={(event) => setValue('isActive', event.target.value === 'serving', { shouldDirty: true, shouldValidate: true })}
               className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">

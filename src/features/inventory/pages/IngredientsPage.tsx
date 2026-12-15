@@ -230,7 +230,7 @@ export function IngredientsPage() {
                 Nguyên vật liệu & Tồn kho
               </h1>
               <p className="text-xs md:text-sm text-muted">
-                Quản lý danh mục nguyên vật liệu, theo dõi mức tồn thực tế và xuất nhập file Excel.
+                Quản lý danh mục nguyên vật liệu, theo dõi mức tồn thực tế và xuất nhập file Excel. Nhập Excel chỉ áp dụng cho Nguyên liệu thô.
               </p>
             </div>
           </div>
