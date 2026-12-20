@@ -78,7 +78,7 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
         aria-label={sellable ? `Xem chi tiết ${item.name}` : `${item.name} đã hết món`}
         tabIndex={sellable ? 0 : -1}
       >
-        <MenuImage src={orderedMenuImages(item.images)[0]?.imageUrl} name={item.name} className="aspect-[16/10] w-full" />
+        <MenuImage src={orderedMenuImages(item.images)[0]?.imageUrl} name={item.name} className="aspect-[16/9] w-full" />
         {item.isFeatured && (
           <span className="absolute left-3 top-3 rounded-md bg-card/95 px-2.5 py-1.5 text-[10px] font-bold tracking-wider text-primary shadow-sm">
             Nổi bật
@@ -92,9 +92,9 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
           </div>
         )}
       </Link>
-      <div className="flex flex-1 flex-col p-4 xl:p-5">
+      <div className="flex flex-1 flex-col p-3.5">
         <p className="text-xs text-muted">{item.category.name}</p>
-        <h3 className="mt-1.5 text-lg font-bold leading-snug text-primary">
+        <h3 className="mt-1 text-base font-bold leading-snug text-primary">
           <Link
             to={sellable ? `/tablet/menu/${item.id}` : '#'}
             onClick={(e) => {
@@ -107,8 +107,8 @@ export function TabletMenuCard({ item }: { item: MenuItemReadResponse }) {
             {item.name}
           </Link>
         </h3>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <strong className={`text-lg font-bold tracking-tight ${sellable ? 'text-primary' : 'text-muted line-through'}`}>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+          <strong className={`text-base font-bold tracking-tight ${sellable ? 'text-primary' : 'text-muted line-through'}`}>
             {formatMenuPrice(item.price)}
           </strong>
           {sellable ? (

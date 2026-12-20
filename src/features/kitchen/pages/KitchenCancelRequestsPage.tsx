@@ -6,7 +6,6 @@ import { Ban, Check, X, Clock, AlertTriangle } from 'lucide-react'
 import { kitchenApi } from '@/features/kitchen/api/kitchenApi'
 import type { KitchenCancelRequestItem } from '@/features/kitchen/types/kitchen.types'
 import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
-import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
 import { subscribeToTopic } from '@/shared/lib/stomp'
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { Button } from '@/shared/components/ui/button'
@@ -22,8 +21,6 @@ const QUICK_REJECT_REASONS = [
 export function KitchenCancelRequestsPage() {
   const queryClient = useQueryClient()
   const selectedStationIds = useKdsSettingsStore((s) => s.selectedStationIds)
-  const { data: activeStations = [] } = useActiveKitchenStations()
-  const showStationBadge = activeStations.length >= 2
 
   const [processingItemId, setProcessingItemId] = useState<number | null>(null)
   const [rejectTarget, setRejectTarget] = useState<KitchenCancelRequestItem | null>(null)
@@ -170,18 +167,13 @@ export function KitchenCancelRequestsPage() {
                       <h3 className="font-bold text-sm text-text leading-snug">
                         {req.menuItemName}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        {isPartial && (
+                      {isPartial && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
                           <Badge variant="pending">
                             Xin hủy {req.cancelRequestQuantity}/{req.currentQuantity} phần
                           </Badge>
-                        )}
-                        {showStationBadge && req.stationName && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-accent/10 text-accent">
-                            {req.stationName}
-                          </span>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </div>
 

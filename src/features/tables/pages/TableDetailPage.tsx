@@ -697,7 +697,7 @@ export function TableDetailPage() {
                   variant="primary"
                   size="sm"
                   onClick={handleCompleteAllReady}
-                  disabled={isServingAll}
+                  disabled={isServingAll || servingItemId !== null}
                   className="h-9 px-3 text-xs font-semibold shrink-0"
                 >
                   <CheckCircle2 className="w-4 h-4 mr-1.5" />
@@ -760,6 +760,7 @@ export function TableDetailPage() {
                     orders={sessionOrders}
                     isLoading={isOrdersLoading}
                     servingItemId={servingItemId}
+                    isServingAll={isServingAll}
                     formatPrice={formatPrice}
                     onCompleteItem={handleCompleteItem}
                     onSelectCancelTarget={setCancelTarget}

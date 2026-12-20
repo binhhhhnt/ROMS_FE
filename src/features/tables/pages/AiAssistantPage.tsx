@@ -8,7 +8,6 @@ import {
   User,
   RotateCcw,
   PlusCircle,
-  CheckCircle2,
   Flame,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -27,15 +26,13 @@ import {
 import { getApiErrorMessage } from '@/shared/lib/axios'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
-import { Badge } from '@/shared/components/ui/badge'
 
 const QUICK_PROMPTS = [
-  'Gợi ý combo món ngon cho 4 người ăn gia đình 👨‍👩‍👧‍👦',
-  'Tìm các món thanh đạm, ít dầu mỡ và không cay 🥗',
-  'Món nhậu hấp dẫn cùng bạn bè 🍻',
-  'Bữa ăn ấm cúng dưới 500.000đ cho 2 người 💸',
-  'Các món hải sản đặc sắc tươi ngon nhất 🦞',
-  'Đồ uống thanh mát và món tráng miệng ngọt dịu 🍹',
+  'Gợi ý combo món ngon cho 4 người ăn gia đình',
+  'Tìm các món thanh đạm, ít dầu mỡ và không cay',
+  'Món nhậu hấp dẫn cùng bạn bè',
+  'Bữa ăn ấm cúng dưới 500.000đ cho 2 người',
+  'Các món hải sản đặc sắc tươi ngon nhất',
 ]
 
 export function AiAssistantPage() {
@@ -229,9 +226,6 @@ export function AiAssistantPage() {
             <div className="flex items-center gap-2">
               <h1 className="text-lg font-bold tracking-tight">Trợ lý Ẩm thực ROMS AI</h1>
             </div>
-            <p className="text-xs text-white/80">
-              Gợi ý món chuẩn vị • Kiểm tra nguyên vật liệu tồn kho theo thời gian thực
-            </p>
           </div>
         </div>
 
@@ -341,13 +335,8 @@ export function AiAssistantPage() {
                           )}
                         </div>
 
-                        <div className="pt-3 border-t border-border/60 mt-3 flex items-center justify-between">
-                          <Badge variant="ready" className="text-[10px] py-0 px-2">
-                            <CheckCircle2 className="w-3 h-3 mr-1" />
-                            Đang sẵn sàng
-                          </Badge>
-
-                          {isTablet && (
+                        {isTablet && (
+                          <div className="pt-3 border-t border-border/60 mt-3 flex items-center justify-end">
                             <Button
                               size="sm"
                               variant="outline"
@@ -357,8 +346,8 @@ export function AiAssistantPage() {
                               <PlusCircle className="w-3.5 h-3.5 mr-1" />
                               Thêm vào giỏ
                             </Button>
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -377,7 +366,7 @@ export function AiAssistantPage() {
             <div className="bg-card border border-border p-4 rounded-2xl rounded-tl-xs shadow-xs space-y-2">
               <div className="flex items-center gap-2 text-xs text-primary font-medium">
                 <Sparkles className="w-3.5 h-3.5 animate-spin" />
-                AI đang rà soát thực đơn & kiểm tra tồn kho nguyên vật liệu...
+                Đang tìm món phù hợp cho quý khách...
               </div>
               <div className="flex items-center gap-1.5 py-1">
                 <span className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
