@@ -5,6 +5,7 @@ import { billApi } from '@/features/billing/api/billApi'
 import { settingsApi } from '@/features/settings/api/settingsApi'
 import { resolveLocalPrintConfig } from '@/shared/utils/localPrintSettings'
 import { printReceiptViaBrowser, groupBillingItems } from '@/features/billing/utils/receiptPrinter'
+import { getApiErrorMessage } from '@/shared/lib/axios'
 import type { BillResponse } from '@/features/billing/types/bill.types'
 
 interface BillDetailModalProps {
@@ -29,10 +30,15 @@ export function BillDetailModal({ isOpen, onClose, bill }: BillDetailModalProps)
   }
 
   const handlePrint = async () => {
-    const agentOnline = await settingsApi.isPrintAgentOnline()
-    if (agentOnline) {
-      await billApi.printBill(bill.id)
-      toast.success(`Đã gửi lệnh in hóa đơn ${bill.billCode} tới Print Agent`)
+    try {
+      const agentOnline = await settingsApi.isPrintAgentOnline()
+      if (agentOnline) {
+        await billApi.printBill(bill.id)
+        toast.success(`Đã gửi lệnh in hóa đơn ${bill.billCode}`)
+        return
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err) || 'Gửi lệnh in hóa đơn thất bại')
       return
     }
     printReceiptViaBrowser({

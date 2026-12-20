@@ -57,17 +57,17 @@ export function OrderProgressCard({
   const getItemStatusBadge = (status: OrderItemStatus) => {
     switch (status) {
       case 'PENDING':
-        return <Badge variant="pending" className="text-[11px]">Chờ tiếp nhận</Badge>
+        return <Badge variant="pending" className="text-xs">Chờ tiếp nhận</Badge>
       case 'COOKING':
-        return <Badge variant="cooking" className="text-[11px]">Đang xử lý</Badge>
+        return <Badge variant="cooking" className="text-xs">Đang xử lý</Badge>
       case 'READY':
-        return <Badge variant="ready" className="text-[11px]">Sẵn sàng phục vụ</Badge>
+        return <Badge variant="ready" className="text-xs">Sẵn sàng phục vụ</Badge>
       case 'COMPLETED':
-        return <Badge variant="completed" className="text-[11px]">Hoàn thành</Badge>
+        return <Badge variant="completed" className="text-xs">Hoàn thành</Badge>
       case 'CANCELLED':
-        return <Badge variant="cancelled" className="text-[11px]">Đã hủy</Badge>
+        return <Badge variant="cancelled" className="text-xs">Đã hủy</Badge>
       default:
-        return <Badge variant="outline" className="text-[11px]">{status}</Badge>
+        return <Badge variant="outline" className="text-xs">{status}</Badge>
     }
   }
 
@@ -133,23 +133,23 @@ export function OrderProgressCard({
           >
             {/* Item Info */}
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm text-text">
+              <div className="flex items-baseline gap-2">
+                <span className="font-semibold text-base text-text">
                   {item.menuItemName}
                 </span>
-                <span className="text-xs font-bold text-accent">
+                <span className="text-sm sm:text-base font-bold text-accent">
                   &times; {item.quantity}
                 </span>
               </div>
 
               {item.note && (
-                <p className="text-xs text-muted italic mt-0.5">
+                <p className="text-xs sm:text-sm text-muted italic mt-1">
                   Ghi chú: {item.note}
                 </p>
               )}
 
               {item.status === 'CANCELLED' && item.terminationReason && (
-                <p className="text-[11px] text-status-cancelled mt-0.5">
+                <p className="text-xs text-status-cancelled mt-1">
                   Lý do hủy: {item.terminationReason}
                 </p>
               )}
@@ -158,7 +158,7 @@ export function OrderProgressCard({
             {/* Status & Cancel Action */}
             <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
               <div className="text-right sm:mr-2">
-                <span className="font-bold text-sm text-text">
+                <span className="font-bold text-base text-text tabular-nums">
                   {formatPrice(item.subtotal || item.unitPrice * item.quantity)}
                 </span>
               </div>

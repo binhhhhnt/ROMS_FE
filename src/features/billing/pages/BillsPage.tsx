@@ -89,10 +89,15 @@ export function BillsPage() {
   }
 
   const handleQuickPrint = async (bill: BillResponse) => {
-    const agentOnline = await settingsApi.isPrintAgentOnline()
-    if (agentOnline) {
-      await billApi.printBill(bill.id)
-      toast.success(`Đã gửi lệnh in hóa đơn ${bill.billCode} tới Print Agent`)
+    try {
+      const agentOnline = await settingsApi.isPrintAgentOnline()
+      if (agentOnline) {
+        await billApi.printBill(bill.id)
+        toast.success(`Đã gửi lệnh in hóa đơn ${bill.billCode}`)
+        return
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err) || 'Gửi lệnh in hóa đơn thất bại')
       return
     }
     printReceiptViaBrowser({

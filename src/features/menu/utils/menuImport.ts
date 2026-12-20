@@ -1,7 +1,7 @@
 import type { CellValue } from 'exceljs'
 
 export const MAX_IMPORT_ROWS = 1000
-export const MAX_IMPORT_BYTES = 10 * 1024 * 1024
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024
 
 export interface MenuImportRow {
   rowNumber: number
@@ -27,11 +27,20 @@ const normalizeHeader = (value: string) =>
 
 function cellText(value: CellValue): string {
   if (value === null || value === undefined) return ''
-  if (typeof value === 'string' || typeof value === 'number') return String(value).trim()
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value).trim()
+  }
   if (typeof value === 'object' && 'richText' in value) {
     return value.richText.map((part) => part.text).join('').trim()
   }
-  return String(value).trim()
+  if (typeof value === 'object' && 'result' in value) {
+    const res = value.result
+    return res !== null && res !== undefined ? String(res).trim() : ''
+  }
+  if (typeof value === 'object' && 'text' in value) {
+    return String(value.text ?? '').trim()
+  }
+  throw new Error('Dữ liệu ô không hợp lệ; chỉ dùng văn bản hoặc số.')
 }
 
 export async function readMenuExcel(data: ArrayBuffer): Promise<MenuImportRow[]> {
@@ -113,16 +122,27 @@ export async function readMenuExcel(data: ArrayBuffer): Promise<MenuImportRow[]>
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return
 
-    const name = columns.name ? cellText(row.getCell(columns.name).value) : ''
-    const category = columns.category ? cellText(row.getCell(columns.category).value) : ''
-    const price = columns.price ? cellText(row.getCell(columns.price).value) : ''
-    const vatRate = columns.vatRate ? cellText(row.getCell(columns.vatRate).value) : '8'
-    const description = columns.description ? cellText(row.getCell(columns.description).value) : ''
-    const statusRaw = columns.status ? cellText(row.getCell(columns.status).value).trim().toUpperCase() : ''
-    const featuredRaw = columns.isFeatured ? cellText(row.getCell(columns.isFeatured).value).toUpperCase() : ''
-    const directSaleRaw = columns.isDirectSale ? cellText(row.getCell(columns.isDirectSale).value).toUpperCase() : ''
+    let cellError: string | undefined
+    const readCell = (col?: number, fallback = '') => {
+      if (!col) return fallback
+      try {
+        return cellText(row.getCell(col).value)
+      } catch (err) {
+        cellError = (err as Error).message
+        return fallback
+      }
+    }
 
-    if (!name && !category && !price) return
+    const name = readCell(columns.name)
+    const category = readCell(columns.category)
+    const price = readCell(columns.price)
+    const vatRate = readCell(columns.vatRate, '8')
+    const description = readCell(columns.description)
+    const statusRaw = readCell(columns.status).toUpperCase()
+    const featuredRaw = readCell(columns.isFeatured).toUpperCase()
+    const directSaleRaw = readCell(columns.isDirectSale).toUpperCase()
+
+    if (!name && !category && !price && !cellError) return
 
     const isFeatured = ['CÓ', 'CO', 'YES', 'TRUE', '1'].includes(featuredRaw)
     const isDirectSale = ['CÓ', 'CO', 'YES', 'TRUE', '1'].includes(directSaleRaw)
@@ -148,6 +168,7 @@ export async function readMenuExcel(data: ArrayBuffer): Promise<MenuImportRow[]>
       status,
       isFeatured,
       isDirectSale,
+      cellError,
     })
   })
 

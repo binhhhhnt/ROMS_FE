@@ -3,7 +3,6 @@ import { Printer } from 'lucide-react'
 import type { KitchenOrderResponse } from '@/features/kitchen/types/kitchen.types'
 import type { OrderItemStatus } from '@/features/ordering/types/ordering.types'
 import { useKdsSettingsStore } from '@/features/kitchen/store/kdsSettingsStore'
-import { useActiveKitchenStations } from '@/features/kitchen/hooks/useKitchenStations'
 import { Button } from '@/shared/components/ui/button'
 import { PartialReadyModal } from '@/features/kitchen/components/PartialReadyModal'
 
@@ -35,8 +34,6 @@ export function KitchenCookingOrderCard({
     quantity: number
   } | null>(null)
   const overdueMinutes = useKdsSettingsStore((s) => s.overdueMinutes)
-  const { data: activeStations = [] } = useActiveKitchenStations()
-  const showStationBadge = activeStations.length >= 2
 
   const handleUpdateItem = async (
     itemId: number,
@@ -210,16 +207,9 @@ export function KitchenCookingOrderCard({
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-semibold text-sm text-text leading-snug">
-                      {item.menuItemName}
-                    </span>
-                    {showStationBadge && item.stationName && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-accent/10 text-accent">
-                        {item.stationName}
-                      </span>
-                    )}
-                  </div>
+                  <span className="font-semibold text-sm text-text leading-snug block">
+                    {item.menuItemName}
+                  </span>
                   {item.note && (
                     <p className="text-xs text-text mt-1 break-words">
                       <span className="font-semibold">Ghi chú:</span> {item.note}

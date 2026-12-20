@@ -9,6 +9,7 @@ import {
   type CategoryImportRow,
 } from '../utils/categoryImport'
 import { getApiErrorMessage } from '@/shared/lib/axios'
+import { filterExcelFileRows } from '@/shared/utils/excelFilter'
 import { Button } from '@/shared/components/ui/button'
 import { Badge } from '@/shared/components/ui/badge'
 
@@ -99,7 +100,7 @@ export function CategoryExcelImportModal({ isOpen, onClose, onSuccess }: Props) 
       return
     }
     if (selectedFile.size > MAX_CATEGORY_IMPORT_BYTES) {
-      setError('File quá lớn. Dung lượng tối đa là 10 MB.')
+      setError('File quá lớn. Dung lượng tối đa là 5 MB.')
       return
     }
 
@@ -144,7 +145,11 @@ export function CategoryExcelImportModal({ isOpen, onClose, onSuccess }: Props) 
     setError('')
     setServerErrors([])
     try {
-      const result = await categoryApi.importExcel(file)
+      const uploadFile =
+        selectedRows.length < rows.length
+          ? await filterExcelFileRows(file, selected)
+          : file
+      const result = await categoryApi.importExcel(uploadFile)
       const successCount = result.insertedCount + result.updatedCount
       if (result.errorCount === 0) {
         toast.success(`Đã nhập thành công ${successCount} danh mục!`)
@@ -152,11 +157,8 @@ export function CategoryExcelImportModal({ isOpen, onClose, onSuccess }: Props) 
         onClose()
         return
       }
-      if (successCount > 0) {
-        onSuccess()
-      }
-      toast.warning(`Hoàn tất nhập: ${successCount} danh mục thành công, ${result.errorCount} lỗi.`)
-      setError(`Có ${result.errorCount} dòng bị lỗi khi nhập trên máy chủ${successCount > 0 ? ` (${successCount} danh mục hợp lệ đã được lưu)` : ''}:`)
+      toast.error(`Có ${result.errorCount} dòng bị lỗi, chưa lưu dữ liệu nào.`)
+      setError(`Có ${result.errorCount} dòng bị lỗi khi kiểm tra trên máy chủ (chưa có danh mục nào được lưu):`)
       setServerErrors(result.errors ?? [])
     } catch (err) {
       setError(`${getApiErrorMessage(err)} Vui lòng kiểm tra lại danh sách trước khi xác nhận.`)

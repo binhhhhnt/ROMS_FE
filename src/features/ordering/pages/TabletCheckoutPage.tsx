@@ -267,26 +267,26 @@ export function TabletCheckoutPage() {
               className="p-4 sm:p-5 flex items-center justify-between gap-4"
             >
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-sm text-text">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-semibold text-base text-text">
                     {item.name}
                   </span>
-                  <span className="text-xs text-accent font-bold">
+                  <span className="text-sm sm:text-base text-accent font-bold">
                     &times; {item.quantity}
                   </span>
                 </div>
                 {item.note && (
-                  <p className="text-xs text-muted italic mt-0.5">
+                  <p className="text-xs sm:text-sm text-muted italic mt-1">
                     Ghi chú: {item.note}
                   </p>
                 )}
               </div>
 
               <div className="text-right">
-                <span className="font-bold text-sm text-text">
+                <span className="font-bold text-base text-text tabular-nums">
                   {formatPrice(item.price * item.quantity)}
                 </span>
-                <div className="text-[11px] text-muted">
+                <div className="text-xs text-muted mt-0.5 tabular-nums">
                   {formatPrice(item.price)} / phần
                 </div>
               </div>

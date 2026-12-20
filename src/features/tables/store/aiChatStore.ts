@@ -19,7 +19,7 @@ export const createInitialChatData = (): SessionChatData => ({
     {
       id: 'welcome-msg',
       sender: 'bot',
-      text: 'Xin chào quý khách! Tôi là Trợ lý Ẩm thực AI thông minh của nhà hàng ROMS. Hãy trò chuyện với tôi về khẩu vị, sở thích món, số lượng người hoặc bất kỳ yêu cầu nào (dị ứng, ngân sách...), tôi sẽ ghi nhớ xuyên suốt bữa ăn và gợi ý thực đơn phù hợp nhất!',
+      text: 'Xin chào quý khách! Tôi là Trợ lý Ẩm thực của nhà hàng ROMS. Hãy cho tôi biết khẩu vị, số lượng người, ngân sách hoặc món cần kiêng để tôi gợi ý thực đơn phù hợp nhất nhé!',
       timestamp: new Date().toISOString(),
     },
   ],

@@ -214,7 +214,6 @@ export function SessionCheckoutPage() {
     const agentOnline = await settingsApi.isPrintAgentOnline()
     if (agentOnline) {
       await billApi.printBill(savedBill.id)
-      toast.success(`Đã gửi lệnh in hóa đơn tới Print Agent! Mã HĐ: ${savedBill.billCode}`)
       return
     }
 
@@ -277,11 +276,16 @@ export function SessionCheckoutPage() {
     },
     onSuccess: async (savedBill, variables) => {
       if (shouldPrintOnSuccess) {
-        await printSavedBill(
-          savedBill,
-          tabTaxBreakdowns.map((t) => ({ rate: t.rate, amount: t.taxAmount }))
-        )
-        toast.success(`Thanh toán và in hóa đơn thành công! Mã HĐ: ${savedBill.billCode}`)
+        try {
+          await printSavedBill(
+            savedBill,
+            tabTaxBreakdowns.map((t) => ({ rate: t.rate, amount: t.taxAmount }))
+          )
+          toast.success(`Thanh toán và in hóa đơn thành công! Mã HĐ: ${savedBill.billCode}`)
+        } catch (err) {
+          toast.success(`Thanh toán thành công! Mã HĐ: ${savedBill.billCode}`)
+          toast.error(getApiErrorMessage(err) || 'Gửi lệnh in hóa đơn thất bại')
+        }
       } else {
         toast.success(`Thanh toán thành công! Mã HĐ: ${savedBill.billCode}`)
       }
@@ -324,13 +328,18 @@ export function SessionCheckoutPage() {
   const handlePrintProforma = async () => {
     if (!preview || !hasBillableItems) return
 
-    const agentOnline = await settingsApi.isPrintAgentOnline()
-    if (agentOnline && !activeSplitTab && splitTabs.length === 0) {
-      await billApi.printProforma(parsedSessionId, {
-        promotionCode: activePromo?.code,
-        discountAmount,
-      })
-      toast.success('Đã gửi lệnh in phiếu tạm tính tới Print Agent')
+    try {
+      const agentOnline = await settingsApi.isPrintAgentOnline()
+      if (agentOnline && !activeSplitTab && splitTabs.length === 0) {
+        await billApi.printProforma(parsedSessionId, {
+          promotionCode: activePromo?.code,
+          discountAmount,
+        })
+        toast.success('Đã gửi lệnh in phiếu tạm tính')
+        return
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err) || 'Gửi lệnh in phiếu tạm tính thất bại')
       return
     }
 

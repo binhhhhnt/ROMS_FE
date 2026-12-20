@@ -145,10 +145,15 @@ export function KitchenCookingPage() {
       (i) => i.status === 'PENDING' || i.status === 'COOKING'
     )
     if (activeItems.length === 0) return
-    const agentOnline = await settingsApi.isPrintAgentOnline()
-    if (agentOnline) {
-      await kitchenApi.printOrderTicket(order.id, selectedStationIds)
-      toast.success('Đã gửi phiếu bếp tới Print Agent')
+    try {
+      const agentOnline = await settingsApi.isPrintAgentOnline()
+      if (agentOnline) {
+        await kitchenApi.printOrderTicket(order.id, selectedStationIds)
+        toast.success('Đã gửi lệnh in phiếu bếp')
+        return
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err) || 'Gửi lệnh in phiếu bếp thất bại')
       return
     }
     printKitchenOrderTicketViaBrowser({
