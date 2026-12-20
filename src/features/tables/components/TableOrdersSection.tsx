@@ -19,6 +19,7 @@ interface TableOrdersSectionProps {
   orders: OrderResponse[]
   isLoading: boolean
   servingItemId: number | null
+  isServingAll?: boolean
   formatPrice: (val: number) => string
   onCompleteItem: (orderId: number, itemId: number) => void
   onSelectCancelTarget: (target: CancelOrderOrItemTarget) => void
@@ -28,6 +29,7 @@ export function TableOrdersSection({
   orders,
   isLoading,
   servingItemId,
+  isServingAll = false,
   formatPrice,
   onCompleteItem,
   onSelectCancelTarget,
@@ -196,7 +198,7 @@ export function TableOrdersSection({
                                 variant="primary"
                                 size="sm"
                                 onClick={() => onCompleteItem(order.id, item.id)}
-                                disabled={servingItemId === item.id}
+                                disabled={isServingAll || servingItemId !== null}
                                 className="h-9 px-3.5 text-xs font-semibold"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5 mr-1" />

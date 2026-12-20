@@ -278,7 +278,7 @@ export function StaffOrderDetailPage() {
             <Button
               variant="primary"
               onClick={handleCompleteAllReady}
-              disabled={isServingAll}
+              disabled={isServingAll || servingItemId !== null}
               className="h-11 px-4 text-sm font-semibold shrink-0"
             >
               <CheckCircle2 className="w-4 h-4 mr-1.5" />
@@ -440,11 +440,11 @@ export function StaffOrderDetailPage() {
                         variant="primary"
                         size="sm"
                         onClick={() => handleCompleteItem(item.id, item.menuItemName)}
-                        disabled={servingItemId === item.id}
+                        disabled={isServingAll || servingItemId !== null}
                         className="h-9 px-3.5 text-xs font-semibold"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                        Đã trả
+                        Trả
                       </Button>
                     ) : (
                       <>
