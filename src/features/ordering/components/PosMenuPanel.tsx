@@ -160,9 +160,6 @@ export function PosMenuPanel({
                       </Badge>
                     )}
                   </div>
-                  {item.description && (
-                    <p className="text-xs text-muted line-clamp-1 mt-1">{item.description}</p>
-                  )}
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-border">
