@@ -17,7 +17,9 @@ function isDestinationPermitted(destination: string): boolean {
   const role = useAuthStore.getState().user?.role
   if (!role) return true // If unauthenticated / test mode, allow attempt
   if (role === 'OWNER') return true
-  if (destination.startsWith('/topic/kitchen')) return role === 'KITCHEN_STAFF'
+  if (destination.startsWith('/topic/kitchen')) {
+    return role === 'KITCHEN_STAFF' || role === 'SERVICE_STAFF' || role === 'CASHIER_STAFF'
+  }
   if (destination.startsWith('/topic/tables')) {
     return role === 'SERVICE_STAFF' || role === 'CASHIER_STAFF' || role === 'TABLE_ACCOUNT'
   }

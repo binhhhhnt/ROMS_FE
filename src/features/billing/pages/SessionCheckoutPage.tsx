@@ -294,7 +294,7 @@ export function SessionCheckoutPage() {
       setCustomPromoCode('')
 
       queryClient.invalidateQueries({ queryKey: ['tablesOverview'] })
-      queryClient.invalidateQueries({ queryKey: ['tablesOverviewReadyOrders'] })
+      queryClient.invalidateQueries({ queryKey: ['readyDishesPanelOrders'] })
       queryClient.invalidateQueries({ queryKey: ['tableDetail'] })
       queryClient.invalidateQueries({ queryKey: ['sessionDetail', parsedSessionId] })
 
