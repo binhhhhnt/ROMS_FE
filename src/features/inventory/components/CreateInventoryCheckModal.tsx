@@ -130,6 +130,10 @@ export function CreateInventoryCheckModal({
     }
 
     for (const item of items) {
+      if (item.actualQuantity.trim() === '') {
+        toast.error(`Vui lòng nhập số lượng thực tế cho "${item.ingredient.name}"`)
+        return
+      }
       const parsed = Number(item.actualQuantity)
       if (isNaN(parsed) || parsed < 0) {
         toast.error(`Số lượng thực tế của "${item.ingredient.name}" phải là số >= 0`)
@@ -353,7 +357,7 @@ export function CreateInventoryCheckModal({
                               maxLength={1000}
                               value={item.reason}
                               onChange={(e) => handleReasonChange(index, e.target.value)}
-                              placeholder={isDiff ? 'Bắt buộc nhập lý do chênh lệch' : 'Khớp tồn kho'}
+                              placeholder={isDiff ? 'Nhập lý do chênh lệch (tùy chọn)' : 'Khớp tồn kho'}
                               className="w-full text-xs border border-border rounded px-2 py-1 bg-background text-text focus:outline-none focus:border-accent"
                             />
                             <datalist id={`reasons-${index}`}>

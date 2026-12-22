@@ -133,6 +133,7 @@ export function ForgotPasswordForm() {
         <Input
           id="email"
           type="email"
+          maxLength={255}
           autoComplete="email"
           placeholder="ví dụ: owner@roms.vn hoặc email của bạn"
           leftIcon={<Mail className="w-4 h-4 text-muted" />}

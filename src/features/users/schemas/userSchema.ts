@@ -23,10 +23,12 @@ export const staffUserModalSchema = z.object({
   password: z.string().max(100, 'Mật khẩu tối đa 100 ký tự').optional(),
   fullName: z
     .string()
+    .trim()
     .min(1, 'Họ và tên không được để trống')
     .max(255, 'Họ và tên tối đa 255 ký tự'),
   email: z
     .string()
+    .trim()
     .min(1, 'Email không được để trống')
     .email('Địa chỉ email không đúng định dạng')
     .max(255, 'Email tối đa 255 ký tự'),
@@ -41,6 +43,7 @@ export const tableAccountModalSchema = z.object({
   password: z.string().max(100, 'Mật khẩu tối đa 100 ký tự').optional(),
   fullName: z
     .string()
+    .trim()
     .min(1, 'Tên định danh không được để trống')
     .max(255, 'Tên tối đa 255 ký tự'),
   tableId: z
@@ -72,10 +75,12 @@ export const userModalSchema = z.object({
   password: z.string().max(100, 'Mật khẩu tối đa 100 ký tự').optional(),
   fullName: z
     .string()
+    .trim()
     .min(1, 'Họ và tên không được để trống')
     .max(255, 'Họ và tên tối đa 255 ký tự'),
   email: z
     .string()
+    .trim()
     .email('Email không đúng định dạng')
     .max(255, 'Email tối đa 255 ký tự')
     .optional()

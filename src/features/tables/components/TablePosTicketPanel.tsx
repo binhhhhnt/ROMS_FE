@@ -117,6 +117,7 @@ export function TablePosTicketPanel({
 
                 <input
                   type="text"
+                  maxLength={500}
                   value={item.note}
                   onChange={(e) => onUpdateCartNote(item.menuItemId, e.target.value)}
                   placeholder="Ghi chú món (ít cay, không hành...)"

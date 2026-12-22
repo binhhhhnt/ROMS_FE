@@ -135,6 +135,11 @@ export function RestaurantSettingsPage() {
   })
 
   const handleSaveAllSettings = () => {
+    if (!restaurantName.trim()) {
+      toast.error('Tên nhà hàng / Quán ăn không được để trống!')
+      return
+    }
+
     updateMutation.mutate({
       menuPriceIncludesVat: includesVat,
       restaurantName: restaurantName.trim(),

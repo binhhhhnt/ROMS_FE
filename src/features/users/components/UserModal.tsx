@@ -184,6 +184,7 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
               </label>
               <Input
                 id="username"
+                maxLength={50}
                 autoComplete="off"
                 placeholder="ví dụ: service_hoa, table_t01"
                 leftIcon={<User className="w-4 h-4 text-muted" />}
@@ -205,6 +206,7 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
               </label>
               <Input
                 id="password"
+                maxLength={100}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
                 placeholder="Nhập mật khẩu cấp cho nhân viên"
@@ -235,6 +237,7 @@ export function UserModal({ isOpen, onClose, onSuccess, userToEdit }: UserModalP
             </label>
             <Input
               id="fullName"
+              maxLength={255}
               placeholder="ví dụ: Nguyễn Văn An hoặc Tablet Bàn 01"
               leftIcon={<User className="w-4 h-4 text-muted" />}
               error={!!errors.fullName}

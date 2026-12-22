@@ -193,7 +193,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
         {/* Price */}
         <div>
           <label htmlFor="menu-item-price" className="mb-2 block text-sm font-semibold">Giá (VND) <span className="text-status-cancelled">*</span></label>
-          <Input id="menu-item-price" inputMode="numeric" numericMode="integer" placeholder="Ví dụ: 65000" aria-required="true" aria-invalid={!!errors.price} aria-describedby="menu-item-price-error" {...register('price')} />
+          <Input id="menu-item-price" maxLength={10} inputMode="numeric" numericMode="integer" placeholder="Ví dụ: 65000" aria-required="true" aria-invalid={!!errors.price} aria-describedby="menu-item-price-error" {...register('price')} />
           <p id="menu-item-price-error" className="mt-1 text-sm text-status-cancelled">{errors.price?.message}</p>
           <p className="mt-1 text-xs text-muted">Nhập số nguyên (VNĐ), không dùng dấu phân cách hàng nghìn.</p>
         </div>
@@ -234,7 +234,7 @@ export function MenuItemForm({ item, onSave, onDeleted }: {
         {/* Description */}
         <div className="md:col-span-2">
           <label htmlFor="menu-item-description" className="mb-2 block text-sm font-semibold">Mô tả</label>
-          <textarea id="menu-item-description" rows={4} className={menuControlClass} aria-invalid={!!errors.description} aria-describedby="menu-item-description-error" {...register('description')} />
+          <textarea id="menu-item-description" rows={4} maxLength={1000} className={menuControlClass} aria-invalid={!!errors.description} aria-describedby="menu-item-description-error" {...register('description')} />
           <p id="menu-item-description-error" className="mt-1 text-sm text-status-cancelled">{errors.description?.message}</p>
         </div>
       </fieldset>

@@ -44,7 +44,7 @@ export function TablesOverviewPage() {
   } = useQuery({
     queryKey: ['tablesOverview'],
     queryFn: () => tableApi.getTables({ size: 100 }),
-    refetchInterval: 10000,
+    refetchInterval: 30000,
     staleTime: 0,
     refetchOnMount: 'always',
   })
@@ -59,9 +59,10 @@ export function TablesOverviewPage() {
     isFetching: isFetchingReadyOrders,
     refetch: refetchReadyOrders,
   } = useQuery({
-    queryKey: ['tablesOverviewReadyOrders'],
+    queryKey: ['readyDishesPanelOrders'],
     queryFn: () => kitchenApi.getKitchenOrders(),
-    refetchInterval: 10000,
+    staleTime: 5000,
+    refetchInterval: 30000,
     refetchOnMount: 'always',
   })
 

@@ -222,14 +222,14 @@ export function CreatePurchasePage() {
       }
 
       const q = Number(row.quantity)
-      if (isNaN(q) || q <= 0) {
-        toast.error(`Dòng ${i + 1}: Số lượng nhập phải lớn hơn 0`)
+      if (row.quantity.trim() === '' || isNaN(q) || q < 0.001) {
+        toast.error(`Dòng ${i + 1}: Số lượng nhập phải từ 0.001 trở lên`)
         return
       }
 
       const s = Number(row.subtotal)
-      if (isNaN(s) || s < 0) {
-        toast.error(`Dòng ${i + 1}: Tổng tiền không được âm`)
+      if (row.subtotal.trim() === '' || isNaN(s) || s < 0) {
+        toast.error(`Dòng ${i + 1}: Tổng tiền phải là số >= 0`)
         return
       }
 

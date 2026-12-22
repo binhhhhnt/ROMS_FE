@@ -58,7 +58,7 @@ export function KitchenNotificationsPanel({
     queryKey: ['readyDishesPanelOrders'],
     queryFn: () => kitchenApi.getKitchenOrders(),
     staleTime: 5000,
-    refetchInterval: 15000,
+    refetchInterval: 30000,
   })
 
   // Đồng bộ orders lấy từ API vào Store (kể cả khi danh sách về rỗng)
@@ -76,7 +76,7 @@ export function KitchenNotificationsPanel({
       queryClient.invalidateQueries({ queryKey: ['billPreview'] })
       queryClient.invalidateQueries({ queryKey: ['tableDetail'] })
       queryClient.invalidateQueries({ queryKey: ['tablesOverview'] })
-      queryClient.invalidateQueries({ queryKey: ['tablesOverviewReadyOrders'] })
+      queryClient.invalidateQueries({ queryKey: ['readyDishesPanelOrders'] })
     }
 
     // Topic Bếp ra món & cập nhật món đã bưng/hủy: /topic/service/ready-dishes

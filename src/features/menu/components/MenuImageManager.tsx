@@ -34,8 +34,8 @@ export function MenuImageManager({ menuItemId, images, onChanged }: {
     if (!file || saving.current) return
     const fileError = menuImageFileError(file)
     const displayOrder = Number(order)
-    if (fileError || !/^-?\d+$/.test(order) || !Number.isInteger(displayOrder) || displayOrder < -2147483648 || displayOrder > 2147483647) {
-      setError(fileError ?? 'Thứ tự ảnh phải là số nguyên trong phạm vi cho phép.')
+    if (fileError || !/^\d+$/.test(order) || !Number.isInteger(displayOrder) || displayOrder < 0 || displayOrder > 2147483647) {
+      setError(fileError ?? 'Thứ tự ảnh phải là số nguyên không âm trong phạm vi cho phép.')
       return
     }
     saving.current = true
@@ -83,7 +83,7 @@ export function MenuImageManager({ menuItemId, images, onChanged }: {
               setFile(invalid ? null : selected)
             }} />
         </div>
-        <div className="w-36"><label htmlFor="menu-image-order" className="mb-2 block text-sm font-semibold">Thứ tự ảnh</label><Input id="menu-image-order" type="number" step="1" value={order} onChange={(event) => setOrder(event.target.value)} disabled={busy} /></div>
+        <div className="w-36"><label htmlFor="menu-image-order" className="mb-2 block text-sm font-semibold">Thứ tự ảnh</label><Input id="menu-image-order" type="number" min={0} step="1" value={order} error={Boolean(error && (!file || !menuImageFileError(file)))} onChange={(event) => setOrder(event.target.value)} disabled={busy} /></div>
         <Button onClick={() => void upload()} disabled={!file} isLoading={busy}><ImagePlus className="h-4 w-4" />Tải ảnh</Button>
       </div>
       {file && <div className="mt-4 flex items-center gap-3"><SelectedImagePreview file={file} /><p className="break-all text-sm text-muted">{file.name}</p></div>}

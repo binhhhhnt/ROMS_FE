@@ -52,9 +52,13 @@ export function CancelItemModal({
 
   const canSelectQuantity = typeof maxQuantity === 'number' && maxQuantity > 1
 
+  const isCustomReasonMissing =
+    selectedReason === 'Lý do khác' && !customReason.trim()
+
   const handleConfirm = async () => {
+    if (isCustomReasonMissing) return
     const finalReason =
-      selectedReason === 'Lý do khác' && customReason.trim()
+      selectedReason === 'Lý do khác'
         ? customReason.trim()
         : selectedReason
     const qtyToPass =
@@ -207,6 +211,7 @@ export function CancelItemModal({
             variant="destructive"
             size="sm"
             isLoading={isLoading}
+            disabled={isCustomReasonMissing}
             onClick={handleConfirm}
             className="h-9 px-4 text-xs font-semibold"
           >

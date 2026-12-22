@@ -328,6 +328,7 @@ export function IngredientFormModal({
             </label>
             <Input
               id="name"
+              maxLength={255}
               placeholder={
                 isPreparation
                   ? 'Ví dụ: Cơm trắng, Pate, Nước dùng phở...'
@@ -352,6 +353,7 @@ export function IngredientFormModal({
               </label>
               <Input
                 id="unit"
+                maxLength={20}
                 placeholder={isPreparation ? 'Ví dụ: bát, kg, lít...' : 'Ví dụ: kg, g, lít, quả...'}
                 error={Boolean(errors.unit)}
                 {...register('unit')}

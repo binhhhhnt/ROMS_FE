@@ -193,7 +193,6 @@ export function TableDetailPage() {
       await refetchOrders()
       queryClient.invalidateQueries({ queryKey: ['billPreview', activeSessionId] })
       queryClient.invalidateQueries({ queryKey: ['tablesOverview'] })
-      queryClient.invalidateQueries({ queryKey: ['tablesOverviewReadyOrders'] })
       queryClient.invalidateQueries({ queryKey: ['readyDishesPanelOrders'] })
     } catch (err) {
       toast.error(getApiErrorMessage(err))
@@ -219,7 +218,6 @@ export function TableDetailPage() {
       await refetchOrders()
       queryClient.invalidateQueries({ queryKey: ['billPreview', activeSessionId] })
       queryClient.invalidateQueries({ queryKey: ['tablesOverview'] })
-      queryClient.invalidateQueries({ queryKey: ['tablesOverviewReadyOrders'] })
       queryClient.invalidateQueries({ queryKey: ['readyDishesPanelOrders'] })
     } catch (err) {
       toast.error(getApiErrorMessage(err))
