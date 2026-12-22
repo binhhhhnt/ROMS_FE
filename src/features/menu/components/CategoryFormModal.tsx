@@ -55,7 +55,7 @@ export function CategoryFormModal({ category, onClose, onSave, onDeleted }: Cate
         if (details && typeof details === 'object') {
           const messages: Record<keyof CategoryFormValues, string> = {
             name: 'Tên danh mục chưa hợp lệ (bắt buộc, tối đa 100 ký tự).',
-            description: 'Mô tả chưa hợp lệ (tối đa 255 ký tự).',
+            description: 'Mô tả chưa hợp lệ (tối đa 1000 ký tự).',
             displayOrder: 'Thứ tự hiển thị phải là số nguyên trong phạm vi cho phép.',
             isActive: 'Vui lòng chọn trạng thái danh mục hợp lệ.',
           }
@@ -102,7 +102,7 @@ export function CategoryFormModal({ category, onClose, onSave, onDeleted }: Cate
           </div>
           <div>
             <label htmlFor="category-display-order" className="mb-2 block text-sm font-semibold">Thứ tự hiển thị <span className="text-status-cancelled">*</span></label>
-            <Input id="category-display-order" type="number" step="1" aria-required="true" aria-invalid={!!errors.displayOrder} aria-describedby="category-order-help category-order-error" error={!!errors.displayOrder} {...register('displayOrder', { valueAsNumber: true })} />
+            <Input id="category-display-order" type="number" min={0} step="1" aria-required="true" aria-invalid={!!errors.displayOrder} aria-describedby="category-order-help category-order-error" error={!!errors.displayOrder} {...register('displayOrder', { valueAsNumber: true })} />
             <p id="category-order-help" className="mt-1 text-xs text-muted">Số nhỏ hơn được hiển thị trước.</p>
             {errors.displayOrder && <p id="category-order-error" className="mt-1 text-sm text-status-cancelled">{errors.displayOrder.message}</p>}
           </div>

@@ -223,12 +223,16 @@ export function TableAccountModal({
               Tên đăng nhập <span className="text-status-cancelled">*</span>
             </label>
             <Input
+              maxLength={50}
               {...register('username')}
               disabled={isEditMode}
               placeholder="VD: tablet_t01, tablet15"
               leftIcon={<Tablet className="w-4 h-4 text-muted" />}
               error={!!errors.username}
             />
+            {errors.username && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.username.message}</p>
+            )}
             {isEditMode && (
               <span className="text-[11px] text-muted mt-1 block">
                 Tên đăng nhập là định danh cố định của thiết bị.
@@ -242,10 +246,14 @@ export function TableAccountModal({
               Tên định danh thiết bị <span className="text-status-cancelled">*</span>
             </label>
             <Input
+              maxLength={255}
               {...register('fullName')}
               placeholder="VD: Máy tính bảng Bàn T01"
               error={!!errors.fullName}
             />
+            {errors.fullName && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.fullName.message}</p>
+            )}
           </div>
 
           {/* Password (only in create mode) */}
@@ -257,6 +265,7 @@ export function TableAccountModal({
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
+                  maxLength={100}
                   {...register('password')}
                   placeholder="Tối thiểu 6 ký tự"
                   leftIcon={<Lock className="w-4 h-4 text-muted" />}
@@ -271,6 +280,9 @@ export function TableAccountModal({
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              {errors.password && (
+                <p className="mt-1 text-xs text-status-cancelled">{errors.password.message}</p>
+              )}
             </div>
           )}
 

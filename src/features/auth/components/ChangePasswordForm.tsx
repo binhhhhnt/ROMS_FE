@@ -68,6 +68,7 @@ export function ChangePasswordForm() {
         </label>
         <Input
           id="currentPassword"
+          maxLength={100}
           type={showCurrentPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="Nhập mật khẩu đang sử dụng"
@@ -103,6 +104,7 @@ export function ChangePasswordForm() {
         </label>
         <Input
           id="newPassword"
+          maxLength={100}
           type={showNewPassword ? 'text' : 'password'}
           autoComplete="new-password"
           placeholder="Tối thiểu 6 ký tự"
@@ -136,6 +138,7 @@ export function ChangePasswordForm() {
         </label>
         <Input
           id="confirmPassword"
+          maxLength={100}
           type={showConfirmPassword ? 'text' : 'password'}
           autoComplete="new-password"
           placeholder="Nhập lại mật khẩu mới"

@@ -48,8 +48,8 @@ export function CancelPurchaseModal({
       return
     }
 
-    if (finalReason.length > 600) {
-      setError('Lý do hủy không được vượt quá 600 ký tự.')
+    if (finalReason.length > 1000) {
+      setError('Lý do hủy không được vượt quá 1000 ký tự.')
       return
     }
 

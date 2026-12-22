@@ -65,12 +65,13 @@ export function KitchenCancelRequestsPage() {
 
   const handleConfirmReject = async () => {
     if (!rejectTarget) return
+    if (selectedRejectReason === 'Lý do khác' && !customRejectReason.trim()) {
+      return
+    }
     const finalReason =
-      selectedRejectReason === 'Lý do khác' && customRejectReason.trim()
+      selectedRejectReason === 'Lý do khác'
         ? customRejectReason.trim()
-        : selectedRejectReason === 'Lý do khác'
-          ? 'Bếp đang chế biến / không thể hủy'
-          : selectedRejectReason
+        : selectedRejectReason
 
     setProcessingItemId(rejectTarget.orderItemId)
     try {
@@ -269,6 +270,7 @@ export function KitchenCancelRequestsPage() {
               {selectedRejectReason === 'Lý do khác' && (
                 <textarea
                   rows={2}
+                  maxLength={500}
                   value={customRejectReason}
                   onChange={(e) => setCustomRejectReason(e.target.value)}
                   placeholder="Nhập lý do cụ thể..."
@@ -292,6 +294,7 @@ export function KitchenCancelRequestsPage() {
                 type="button"
                 variant="primary"
                 size="sm"
+                disabled={selectedRejectReason === 'Lý do khác' && !customRejectReason.trim()}
                 isLoading={processingItemId === rejectTarget.orderItemId}
                 onClick={handleConfirmReject}
                 className="h-9 px-4 text-xs font-semibold"

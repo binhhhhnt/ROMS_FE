@@ -144,8 +144,8 @@ export function RecipeEditorDrawer({
       return
     }
     const qty = parseFloat(quantityRequired)
-    if (isNaN(qty) || qty <= 0) {
-      toast.error('Định lượng phải lớn hơn 0 (tối thiểu 0.001)')
+    if (isNaN(qty) || qty < 0.001) {
+      toast.error('Định lượng phải từ 0.001 trở lên')
       return
     }
 
@@ -167,8 +167,8 @@ export function RecipeEditorDrawer({
 
   const handleSaveEdit = (ingredientId: number) => {
     const qty = parseFloat(editingQuantity)
-    if (isNaN(qty) || qty <= 0) {
-      toast.error('Định lượng phải lớn hơn 0 (tối thiểu 0.001)')
+    if (isNaN(qty) || qty < 0.001) {
+      toast.error('Định lượng phải từ 0.001 trở lên')
       return
     }
     updateMutation.mutate({ ingredientId, quantity: qty })

@@ -110,7 +110,7 @@ export function ExpenseFormModal({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="p-6 flex flex-col gap-4">
+        <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="p-6 flex flex-col gap-4">
           {/* Name */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="expense-name" className="text-xs font-semibold text-text">
@@ -118,6 +118,7 @@ export function ExpenseFormModal({
             </label>
             <Input
               id="expense-name"
+              maxLength={255}
               placeholder="Ví dụ: Mua đá lạnh, Mua gas, Nước rửa chén, Tiền điện..."
               error={Boolean(errors.name)}
               disabled={isLoading}

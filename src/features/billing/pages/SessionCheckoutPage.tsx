@@ -659,6 +659,7 @@ export function SessionCheckoutPage() {
                   <div className="flex gap-2">
                     <input
                       type="text"
+                      maxLength={50}
                       placeholder="Hoặc nhập mã code..."
                       value={customPromoCode}
                       onChange={(e) => {

@@ -116,6 +116,7 @@ export function TableLogoutConfirmModal({
               </label>
               <Input
                 id="table-logout-password"
+                maxLength={100}
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => {

@@ -98,6 +98,7 @@ export function ResetPasswordForm() {
         <Input
           id="email"
           type="email"
+          maxLength={255}
           autoComplete="email"
           placeholder="Nhập email nhận OTP"
           leftIcon={<Mail className="w-4 h-4 text-muted" />}
@@ -129,6 +130,7 @@ export function ResetPasswordForm() {
           id="otp"
           maxLength={6}
           inputMode="numeric"
+          numericMode="integer"
           autoComplete="one-time-code"
           placeholder="Ví dụ: 868686"
           leftIcon={<KeyRound className="w-4 h-4 text-muted" />}

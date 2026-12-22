@@ -163,12 +163,16 @@ export function StaffUserModal({
               Tên đăng nhập <span className="text-status-cancelled">*</span>
             </label>
             <Input
+              maxLength={50}
               {...register('username')}
               disabled={isEditMode}
               placeholder="VD: service02, chef02"
               leftIcon={<User className="w-4 h-4 text-muted" />}
               error={!!errors.username}
             />
+            {errors.username && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.username.message}</p>
+            )}
             {isEditMode && (
               <span className="text-[11px] text-muted mt-1 block">
                 Tên đăng nhập là định danh cố định không thể chỉnh sửa.
@@ -184,6 +188,7 @@ export function StaffUserModal({
             </label>
             <Input
               type="password"
+              maxLength={100}
               {...register('password')}
               placeholder={
                 isEditMode
@@ -193,6 +198,9 @@ export function StaffUserModal({
               leftIcon={<Lock className="w-4 h-4 text-muted" />}
               error={!!errors.password}
             />
+            {errors.password && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.password.message}</p>
+            )}
             {isEditMode && (
               <span className="text-[11px] text-muted mt-1 block">
                 Nếu nhập mật khẩu mới, hệ thống sẽ mã hóa và đăng xuất các phiên hiện tại của nhân viên.
@@ -206,11 +214,15 @@ export function StaffUserModal({
               Họ và tên nhân viên <span className="text-status-cancelled">*</span>
             </label>
             <Input
+              maxLength={255}
               {...register('fullName')}
               placeholder="VD: Nguyễn Văn A"
               leftIcon={<User className="w-4 h-4 text-muted" />}
               error={!!errors.fullName}
             />
+            {errors.fullName && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.fullName.message}</p>
+            )}
           </div>
 
           {/* Email */}
@@ -220,11 +232,15 @@ export function StaffUserModal({
             </label>
             <Input
               type="email"
+              maxLength={255}
               {...register('email')}
               placeholder="VD: staff@roms.vn"
               leftIcon={<Mail className="w-4 h-4 text-muted" />}
               error={!!errors.email}
             />
+            {errors.email && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.email.message}</p>
+            )}
             <span className="text-[11px] text-muted mt-1 block">
               Email dùng để nhận mã khôi phục mật khẩu và thông báo hệ thống.
             </span>

@@ -87,6 +87,7 @@ export function LoginForm() {
         </label>
         <Input
           id="username"
+          maxLength={255}
           autoComplete="username"
           placeholder="Nhập tên đăng nhập hoặc email"
           leftIcon={<User className="w-4 h-4 text-muted" />}
@@ -117,6 +118,7 @@ export function LoginForm() {
         </div>
         <Input
           id="password"
+          maxLength={100}
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           leftIcon={<Lock className="w-4 h-4 text-muted" />}

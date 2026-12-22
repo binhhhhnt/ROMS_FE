@@ -133,6 +133,7 @@ export function TableModal({
             </label>
             <Input
               id="tableCode"
+              maxLength={20}
               placeholder="Nhập mã bàn..."
               leftIcon={<Layers className="w-4 h-4 text-muted" />}
               className="uppercase font-semibold tracking-wider"

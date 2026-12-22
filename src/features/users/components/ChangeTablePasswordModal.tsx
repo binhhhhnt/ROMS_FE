@@ -123,6 +123,7 @@ export function ChangeTablePasswordModal({
             <div className="relative">
               <Input
                 type={showPassword ? 'text' : 'password'}
+                maxLength={100}
                 {...register('password')}
                 placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
                 leftIcon={<Lock className="w-4 h-4 text-muted" />}
@@ -137,6 +138,9 @@ export function ChangeTablePasswordModal({
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            {errors.password && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.password.message}</p>
+            )}
           </div>
 
           {/* Confirm Password */}
@@ -147,6 +151,7 @@ export function ChangeTablePasswordModal({
             <div className="relative">
               <Input
                 type={showConfirmPassword ? 'text' : 'password'}
+                maxLength={100}
                 {...register('confirmPassword')}
                 placeholder="Nhập lại mật khẩu mới"
                 leftIcon={<Lock className="w-4 h-4 text-muted" />}
@@ -161,6 +166,9 @@ export function ChangeTablePasswordModal({
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            {errors.confirmPassword && (
+              <p className="mt-1 text-xs text-status-cancelled">{errors.confirmPassword.message}</p>
+            )}
           </div>
 
           <div className="p-3 rounded-lg bg-surface/70 border border-border text-[11px] text-muted space-y-1">

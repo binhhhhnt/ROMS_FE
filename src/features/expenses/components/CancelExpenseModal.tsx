@@ -42,8 +42,8 @@ export function CancelExpenseModal({
       return
     }
 
-    if (finalReason.length > 255) {
-      setError('Lý do hủy không được vượt quá 255 ký tự.')
+    if (finalReason.length > 1000) {
+      setError('Lý do hủy không được vượt quá 1000 ký tự.')
       return
     }
 

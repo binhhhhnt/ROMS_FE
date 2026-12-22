@@ -158,6 +158,7 @@ export function ProfileForm() {
         </label>
         <Input
           id="fullName"
+          maxLength={255}
           autoComplete="name"
           placeholder="Nhập họ và tên đầy đủ"
           leftIcon={<User className="w-4 h-4 text-muted" />}
@@ -178,6 +179,7 @@ export function ProfileForm() {
         <Input
           id="email"
           type="email"
+          maxLength={255}
           autoComplete="email"
           placeholder="Nhập email cá nhân"
           leftIcon={<Mail className="w-4 h-4 text-muted" />}

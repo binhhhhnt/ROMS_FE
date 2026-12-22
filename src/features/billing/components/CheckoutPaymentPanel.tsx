@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import type { PaymentItemDto } from '@/features/billing/types/bill.types'
 import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
 
 type PaymentTab = 'CASH' | 'BANK_TRANSFER' | 'SPLIT'
 
@@ -143,14 +144,14 @@ export function CheckoutPaymentPanel({
               <label className="text-xs font-semibold text-text block">
                 Tiền khách đưa (VNĐ) — tùy chọn
               </label>
-              <input
+              <Input
                 type="number"
                 min={0}
                 step={1000}
                 placeholder={totalAmount.toLocaleString('vi-VN')}
                 value={cashTenderedInput}
                 onChange={(e) => setCashTenderedInput(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-base font-bold tabular-nums bg-card border border-border rounded-md text-text focus:outline-hidden focus:ring-2 focus:ring-accent"
+                className="h-auto px-3.5 py-2.5 text-base font-bold tabular-nums"
               />
             </div>
 
@@ -222,14 +223,26 @@ export function CheckoutPaymentPanel({
               <label className="text-xs font-semibold text-text block">
                 Số tiền mặt (VNĐ):
               </label>
-              <input
+              <Input
                 type="number"
                 min={0}
                 max={totalAmount}
                 step={1000}
                 value={cashPartInput}
-                onChange={(e) => setCashPartInput(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm font-bold tabular-nums bg-card border border-border rounded-md text-text focus:outline-hidden focus:ring-2 focus:ring-accent"
+                onChange={(e) => {
+                  const val = e.target.value
+                  if (val === '') {
+                    setCashPartInput('')
+                    return
+                  }
+                  const num = Number(val)
+                  if (Number.isFinite(num) && num > totalAmount) {
+                    setCashPartInput(String(totalAmount))
+                  } else {
+                    setCashPartInput(val)
+                  }
+                }}
+                className="h-auto px-3.5 py-2.5 text-sm font-bold tabular-nums"
               />
             </div>
             <div className="p-3.5 rounded-md bg-surface/40 border border-border flex items-center justify-between">

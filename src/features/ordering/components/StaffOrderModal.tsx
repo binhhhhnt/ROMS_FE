@@ -491,6 +491,7 @@ export function StaffOrderModal({
 
                       <div className="flex-1">
                         <Input
+                          maxLength={500}
                           placeholder="Ghi chú (ít cay, không hành...)"
                           value={item.note}
                           onChange={(e) => handleUpdateNote(item.menuItemId, e.target.value)}

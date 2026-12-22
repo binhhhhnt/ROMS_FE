@@ -138,6 +138,7 @@ export function PromotionFormModal({
               Tên chương trình <span className="text-error">*</span>
             </label>
             <Input
+              maxLength={255}
               {...register('name')}
               placeholder="VD: Tri ân khách hàng thân thiết"
               className={errors.name ? 'border-error focus-visible:ring-error' : ''}
@@ -154,6 +155,7 @@ export function PromotionFormModal({
             </label>
             <div className="relative">
               <Input
+                maxLength={50}
                 {...register('code')}
                 onChange={(e) => setValue('code', e.target.value.toUpperCase())}
                 placeholder="VD: VIP10, GIAM50K"
@@ -244,6 +246,8 @@ export function PromotionFormModal({
                 <Input
                   type="number"
                   step="any"
+                  min={discountType === 'PERCENT' ? '0.01' : 1}
+                  max={discountType === 'PERCENT' ? 100 : undefined}
                   numericMode={discountType === 'PERCENT' ? 'decimal' : 'integer'}
                   {...register('discountValue', { valueAsNumber: true })}
                   placeholder={discountType === 'PERCENT' ? '10' : '50000'}
@@ -265,6 +269,7 @@ export function PromotionFormModal({
               <div className="relative">
                 <Input
                   type="number"
+                  min={1}
                   {...register('maxUses', {
                     setValueAs: (v) => (v === '' || v === null || isNaN(v) ? null : Number(v)),
                   })}
